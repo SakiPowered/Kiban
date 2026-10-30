@@ -15,6 +15,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCl
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerShowDialog;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.menu.MenuModule;
+import gg.saki.kiban.menu.dialog.button.DialogCloseButton;
 import gg.saki.kiban.util.bukkit.ChatUtil;
 import gg.saki.kiban.util.bukkit.Packets;
 import org.bukkit.entity.Player;
@@ -22,7 +23,9 @@ import org.bukkit.event.inventory.InventoryType;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public abstract class DialogMenu {
@@ -31,7 +34,7 @@ public abstract class DialogMenu {
 
     private static final AtomicInteger SESSIONS = new AtomicInteger();
 
-    private static final DialogButton CLOSE_BUTTON = DialogButton.close("<red>Close");
+    private static final DialogButton CLOSE_BUTTON = new DialogCloseButton();
 
     private static final int BODY_WIDTH = 400;
 
@@ -42,7 +45,7 @@ public abstract class DialogMenu {
         return Collections.emptyList();
     }
 
-    public List<DialogInput> getInputs(Player player) {
+    public List<DialogInput<?>> getInputs(Player player) {
         return Collections.emptyList();
     }
 
@@ -69,12 +72,17 @@ public abstract class DialogMenu {
             player.closeInventory();
         }
 
-        this.show(player);
+        this.show(player, new HashMap<>());
     }
 
+    /**
+     * Re-renders the dialog if it is open, keeping the values the player has entered into its inputs.
+     */
     public void update(Player player) {
-        if (this.isOpen(player)) {
-            this.show(player);
+        OpenDialog open = module().getDialogById(player.getUniqueId());
+
+        if (open != null && open.getMenu() == this) {
+            this.show(player, open.getValues());
         }
     }
 
@@ -93,14 +101,15 @@ public abstract class DialogMenu {
         open.getMenu().onClose(player);
     }
 
-    private void show(Player player) {
+    private void show(Player player, Map<String, Object> values) {
         int session = SESSIONS.incrementAndGet();
 
         List<DialogButton> buttons = new ArrayList<>(this.getButtons(player));
         DialogButton exit = this.getExitButton(player);
         DialogButton confirm = this.getConfirmButton(player);
+        List<DialogInput<?>> inputs = List.copyOf(this.getInputs(player));
 
-        if (buttons.isEmpty() && exit == null) {
+        if (buttons.isEmpty() && confirm == null && exit == null) {
             exit = CLOSE_BUTTON;
         }
 
@@ -119,7 +128,7 @@ public abstract class DialogMenu {
                 false,
                 DialogAction.NONE,
                 this.toBody(this.getBody(player)),
-                this.getInputs(player).stream().map(DialogInput::getHandle).toList());
+                inputs.stream().map(input -> input.toPacket(player, values)).toList());
 
         Dialog dialog;
 
@@ -135,7 +144,7 @@ public abstract class DialogMenu {
                     : new MultiActionDialog(common, actions, exitAction, Math.max(1, this.getColumns(player)));
         }
 
-        module().setDialog(player.getUniqueId(), new OpenDialog(this, session, buttons, exit, confirm));
+        module().setDialog(player.getUniqueId(), new OpenDialog(this, session, buttons, exit, confirm, inputs, values));
         Packets.send(player, new WrapperPlayServerShowDialog(dialog));
     }
 

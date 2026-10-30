@@ -88,6 +88,12 @@ public final class DialogListener extends PacketListenerAbstract implements List
             return;
         }
 
+        boolean refresh = open.applyInputs(player, response);
+
+        if (module.getDialogById(player.getUniqueId()) != open) {
+            return;
+        }
+
         button.onClick(player, response);
 
         if (module.getDialogById(player.getUniqueId()) != open) {
@@ -96,7 +102,7 @@ public final class DialogListener extends PacketListenerAbstract implements List
 
         if (closing) {
             DialogMenu.close(player);
-        } else if (button.isRefresh(player)) {
+        } else if (refresh || button.isRefresh(player)) {
             open.getMenu().update(player);
         }
     }

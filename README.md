@@ -10,7 +10,7 @@ boilerplate most network plugins need, so your own plugins can stay focused on g
 - NPCs and holograms
 - Hotbar items and item layouts
 - Menus: normal, paginated, box and native dialogs
-- nametags, with Lunar Client support
+- Nametags, with Lunar Client (Apollo) support
 - Scoreboard
 - Tablist
 - Player timers and cooldowns
@@ -100,14 +100,14 @@ public class ExampleCommands {
         target.setGameMode(mode);
     }
 
-    @Command(names = "broadcast", permission = "example.broadcast")
+    @Command(names = {"broadcast"}, permission = "example.broadcast")
     public static void broadcast(CommandSender sender,
                                  @Option({"s", "silent"}) boolean silent,
                                  @Parameter(name = "message", wildcard = true) String message) {
         Bukkit.broadcastMessage((silent ? "" : "[Broadcast] ") + message);
     }
 
-    @Command(names = "kit give")
+    @Command(names = {"kit give"})
     public static void kitGive(Player player, @Parameter(name = "kit") Kit kit) {
         kit.give(player);
     }
@@ -305,41 +305,284 @@ public class CosmeticsMenu extends BoxMenu {
 }
 ```
 
+#### Buttons
+
+Every button extends `Button` and returns its item from `getItem`. It can override:
+- `onClick` to handle clicks.
+- `isRefresh` to redraw the menu after a click.
+- `isAllowedToInteract` to let the player take or place the item.
+
+Call `queueUpdate(player)` to redraw the menu on the next tick. `Button.fromItem(item)` makes a button that only shows an item, and `Button.EMPTY` is an empty slot.
+
+| Button | Does |
+| --- | --- |
+| `BackButton` | Reopens another menu (on the same page for a `PaginatedMenu`) |
+| `NumberButton` | Turns the click type into an amount: left +1, right −1, shift-left +10, shift-right −10, middle +5, or your own amounts |
+| `EditButton<T>` | Tests a `BiPredicate<T, ClickType>` and starts a conversation if it returns `false` |
+| `LoadingButton` | Runs a task off the main thread with `execute`, showing a *Loading...* item until it finishes |
+| `ListButton<T>` | Scrollable list in the item's lore. Left/right click scrolls, shift-left adds and shift-right deletes (after a confirm menu) |
+| `CountdownButton` | Animated number head (1–3) for countdowns |
+| `ConfirmMenu.ConfirmButton` | The confirm/cancel buttons used by `ConfirmMenu` |
+
+```java
+public class ShopMenu extends Menu {
+
+    private int amount = 1;
+
+    @Override
+    public String getTitle(Player player) {
+        return "<dark_gray>Shop";
+    }
+
+    @Override
+    public Map<Integer, Button> getButtons(Player player) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        buttons.put(0, new BackButton(new ProfileMenu()));
+
+        buttons.put(4, Button.fromItem(ItemBuilder.of(Material.EMERALD).name("<green>Balance: " + Economy.get(player)).build()));
+
+        buttons.put(11, new NumberButton() {
+            @Override
+            public ItemStack getItem(Player player) {
+                return ItemBuilder.of(Material.PAPER)
+                        .name("<yellow>Amount: " + ShopMenu.this.amount)
+                        .lore("<gray>Left/right click: +1/-1", "<gray>Shift click: +10/-10", "<gray>Middle click: +5")
+                        .build();
+            }
+
+            @Override
+            public void onClick(Player player, InventoryClickEvent event, Number amount) {
+                ShopMenu.this.amount = Math.max(1, ShopMenu.this.amount + amount.intValue());
+            }
+
+            @Override
+            public boolean isRefresh(Player player) {
+                return true;
+            }
+        });
+
+        buttons.put(13, new LoadingButton(this, 20L) {
+            @Override
+            public ItemStack getLoadedItem(Player player) {
+                return ItemBuilder.of(Material.DIAMOND).name("<aqua>Buy " + ShopMenu.this.amount + " diamonds").build();
+            }
+
+            @Override
+            public void onLoadedClick(Player player, InventoryClickEvent event) {
+                this.execute(player, () -> Shop.buy(player, Material.DIAMOND, ShopMenu.this.amount)); // runs async
+            }
+
+            @Override
+            public void onLoadingClick(Player player, InventoryClickEvent event) {
+                player.sendMessage("Still buying...");
+            }
+        });
+
+        buttons.put(15, new EditButton<>(player, "name", ItemBuilder.of(Material.NAME_TAG).name("<gold>Rename shop").build(),
+                (target, click) -> click != ClickType.LEFT, // returning false starts the conversation
+                new ConversationBuilder()
+                        .withFallBackMenu(this)
+                        .onFinish(lines -> {
+                            Shop.rename(player, lines[0]);
+                            return true;
+                        })) {});
+
+        buttons.put(22, new CountdownButton("<green>Restocking", 3));
+
+        return buttons;
+    }
+}
+```
+
+`ConversationBuilder` asks for text on a sign. `onFinish` gets the four sign lines, `executeAsync` runs it off the main thread, and the fallback menu reopens afterwards.
+
+`ListButton` shows a window of `length` entries around the selected one and cuts each entry's text at `characterLimit` characters. `addItem` and `removeItem` return the task to run while the button shows *Loading...*.
+
+```java
+public class HomesButton extends ListButton<Home> {
+
+    private final Player owner;
+
+    public HomesButton(Menu menu, Player owner) {
+        super(menu, 5, 24); // show 5 entries, cut text at 24 characters
+        this.owner = owner;
+    }
+
+    @Override public List<Home> getList() { return Homes.get(this.owner); }
+    @Override public Runnable addItem(Home home, Player player) { return () -> Homes.add(player, home); }
+    @Override public Runnable removeItem(Home home, Player player) { return () -> Homes.remove(player, home); }
+    @Override public boolean isModifiable() { return true; }
+
+    @Override
+    public void startAddConversation(Player player, Callback<Home> callback) {
+        new ConversationBuilder()
+                .withFallBackMenu(this.menu)
+                .onFinish(lines -> {
+                    callback.callback(new Home(lines[0], player.getLocation()));
+                    return true;
+                })
+                .build(player);
+    }
+
+    @Override
+    public Pair<String, String> getTextFormat(Home home) {
+        return Pair.of(home.getName(), "<gray>(" + home.getWorld() + ")"); // text (cut at the limit), suffix
+    }
+
+    @Override public ItemStack getItemStack(Player player) { return ItemBuilder.of(Material.RED_BED).name("<yellow>Homes").build(); }
+    @Override public List<String> getDescription(Player player) { return List.of("<gray>Your saved homes:"); }
+    @Override public List<String> getEmptyDescription(Player player) { return List.of("<gray>You have no homes."); }
+}
+```
+
+Confirm menu (confirm on the left, cancel on the right). Either button reopens the backup menu, or closes the menu if there is none, and the predicate only runs on confirm:
+
+```java
+new ConfirmMenu("<red>Delete your island?", confirmed -> {
+    Islands.delete(player);
+    return true;
+}, new ProfileMenu()) {}.open(player);
+```
+
 #### Dialog
 
 Uses the native dialog screen (1.21.6+).
 
+A dialog has a title, an optional body, inputs, buttons, and optional exit and confirm buttons.
+Return `null` from `getExitButton` to remove the default Close button.
+
+**Buttons** apply as soon as they are clicked:
+
+| Button | Does |
+| --- | --- |
+| `DialogActionButton` | Runs an action, optionally reading the input values from the `DialogResponse` |
+| `DialogOpenButton` | Opens another `DialogMenu` (and lists its buttons in the tooltip) or inventory `Menu` |
+| `DialogCloseButton` | Closes the dialog |
+| `DialogToggleButton` | Flips a setting on/off and refreshes the dialog |
+| `DialogCycleButton<T>` | Cycles a setting through a list of options and refreshes the dialog |
+
+**Inputs** are read when the player clicks any button. The client does not tell the server when an input changes, so each input's `onChange` fires on the next button click, before that button's `onClick`.
+Refreshing the dialog keeps what the player entered, while `open` starts from `getInitial` again.
+
+| Input | Value | Options |
+| --- | --- | --- |
+| `DialogTextInput` | `String` | `getMaxLength`, `getMaxLines` |
+| `DialogToggleInput` | `Boolean` | |
+| `DialogSliderInput` | `Float` | `getMin`, `getMax`, `getStep`, `getFormat` |
+| `DialogOptionsInput` | `String` (option id) | `getOptions` (id → label, use a `LinkedHashMap`) |
+
+Every input also has `getLabel`, `getInitial`, `getWidth`, `onChange` and `isRefresh` (redraw the dialog when its value changes).
+
 ```java
-public class ReportDialog extends DialogMenu {
+public class SettingsDialog extends DialogMenu {
 
     @Override
     public String getTitle(Player player) {
-        return "<red>Report a player";
+        return "<gold>Settings";
     }
 
     @Override
-    public List<DialogInput> getInputs(Player player) {
+    public List<String> getBody(Player player) {
+        return List.of("<gray>Change how the server behaves for you.");
+    }
+
+    @Override
+    public List<DialogInput<?>> getInputs(Player player) {
         return List.of(
-                DialogInput.text("reason", "Reason", "", 256),
-                DialogInput.toggle("anonymous", "Stay anonymous", false)
+                new DialogTextInput("nickname") {
+                    public String getLabel(Player player) { return "Nickname"; }
+                    public String getInitial(Player player) { return Settings.getNickname(player); }
+                    public int getMaxLength(Player player) { return 16; }
+                    public void onChange(Player player, String value) { Settings.setNickname(player, value); }
+                },
+                new DialogToggleInput("messages") {
+                    public String getLabel(Player player) { return "Private messages"; }
+                    public Boolean getInitial(Player player) { return Settings.isMessages(player); }
+                    public void onChange(Player player, Boolean value) { Settings.setMessages(player, value); }
+                },
+                new DialogSliderInput("view_distance") {
+                    public String getLabel(Player player) { return "View distance"; }
+                    public float getMin(Player player) { return 2; }
+                    public float getMax(Player player) { return 16; }
+                    public Float getInitial(Player player) { return (float) Settings.getViewDistance(player); }
+                    public void onChange(Player player, Float value) { Settings.setViewDistance(player, value.intValue()); }
+                },
+                new DialogOptionsInput("language") {
+                    public String getLabel(Player player) { return "Language"; }
+                    public Map<String, String> getOptions(Player player) {
+                        Map<String, String> options = new LinkedHashMap<>();
+                        options.put("en", "English");
+                        options.put("es", "Español");
+                        return options;
+                    }
+                    public String getInitial(Player player) { return Settings.getLanguage(player); }
+                    public void onChange(Player player, String value) { Settings.setLanguage(player, value); }
+                }
         );
     }
 
     @Override
     public List<DialogButton> getButtons(Player player) {
-        return List.of(DialogButton.of("<green>Submit", (clicker, response) -> {
-            Reports.create(clicker, response.getText("reason"), response.getBoolean("anonymous"));
-            DialogMenu.close(clicker);
-        }));
+        return List.of(
+                new DialogToggleButton() {
+                    public String getName(Player player) { return "Fly"; }
+                    public boolean isEnabled(Player player) { return player.getAllowFlight(); }
+                    public void setEnabled(Player player, boolean enabled) { player.setAllowFlight(enabled); }
+                    public List<String> getDescription(Player player) { return List.of("<gray>Fly around the lobby."); }
+                },
+                new DialogCycleButton<GameMode>() {
+                    public String getName(Player player) { return "Game mode"; }
+                    public List<GameMode> getOptions(Player player) { return List.of(GameMode.SURVIVAL, GameMode.ADVENTURE); }
+                    public GameMode getSelected(Player player) { return player.getGameMode(); }
+                    public void setSelected(Player player, GameMode mode) { player.setGameMode(mode); }
+                },
+                new DialogActionButton("<aqua>Reset stats", (Player clicker) ->
+                        new ConfirmDialog("<red>Reset your stats?", Stats::reset)
+                                .withBody("<gray>This cannot be undone.")
+                                .withBack(this)
+                                .open(clicker),
+                        "<gray>Wipe your kills and deaths."),
+                new DialogActionButton("<yellow>Print values", (clicker, response) ->
+                        clicker.sendMessage("Nickname: " + response.getText("nickname")
+                                + ", messages: " + response.getBoolean("messages")
+                                + ", view distance: " + response.getNumber("view_distance"))),
+                new DialogOpenButton("<green>Profile", new ProfileDialog(), "<gray>View your profile."),
+                new DialogOpenButton("<green>Cosmetics", new CosmeticsMenu())
+        );
+    }
+
+    @Override
+    public DialogButton getExitButton(Player player) {
+        return new DialogCloseButton("<red>Done"); // or null for no exit button
+    }
+
+    @Override
+    public int getColumns(Player player) {
+        return 2;
     }
 }
+```
+
+Ready-made dialogs:
+
+```java
+new ConfirmDialog("<red>Reset your stats?", Stats::reset)
+        .withBody("<gray>This cannot be undone.")
+        .withBack(new SettingsDialog()) // reopened after confirm or cancel, otherwise the dialog closes
+        .open(player);
+
+new TextInputDialog() {
+    public String getTitle(Player player) { return "<gold>Rename"; }
+    public String getLabel(Player player) { return "New name"; }
+    public void onConfirm(Player player, String text) { Pets.rename(player, text); }
+}.open(player);
 ```
 
 ```java
 new ProfileMenu().open(player);
 new PlayerListMenu().withBackMenu(new ProfileMenu()).open(player, 1);
-new ReportDialog().open(player);
-new ConfirmDialog("<red>Reset your stats?", Stats::reset).withBody("<gray>This cannot be undone.").open(player);
+new SettingsDialog().open(player);
 ```
 
 ### Nametags

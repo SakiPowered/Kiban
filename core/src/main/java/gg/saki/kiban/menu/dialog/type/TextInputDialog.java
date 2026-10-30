@@ -3,6 +3,8 @@ package gg.saki.kiban.menu.dialog.type;
 import gg.saki.kiban.menu.dialog.DialogButton;
 import gg.saki.kiban.menu.dialog.DialogInput;
 import gg.saki.kiban.menu.dialog.DialogMenu;
+import gg.saki.kiban.menu.dialog.button.DialogActionButton;
+import gg.saki.kiban.menu.dialog.input.DialogTextInput;
 import org.bukkit.entity.Player;
 
 import java.util.Collections;
@@ -41,14 +43,38 @@ public abstract class TextInputDialog extends DialogMenu {
     }
 
     @Override
-    public List<DialogInput> getInputs(Player player) {
-        return List.of(DialogInput.text(KEY, this.getLabel(player), this.getInitial(player),
-                this.getMaxLength(player), this.getWidth(player), this.getMaxLines(player)));
+    public List<DialogInput<?>> getInputs(Player player) {
+        return List.of(new DialogTextInput(KEY) {
+            @Override
+            public String getLabel(Player player) {
+                return TextInputDialog.this.getLabel(player);
+            }
+
+            @Override
+            public String getInitial(Player player) {
+                return TextInputDialog.this.getInitial(player);
+            }
+
+            @Override
+            public int getMaxLength(Player player) {
+                return TextInputDialog.this.getMaxLength(player);
+            }
+
+            @Override
+            public int getWidth(Player player) {
+                return TextInputDialog.this.getWidth(player);
+            }
+
+            @Override
+            public int getMaxLines(Player player) {
+                return TextInputDialog.this.getMaxLines(player);
+            }
+        });
     }
 
     @Override
     public DialogButton getConfirmButton(Player player) {
-        return DialogButton.of("<green>Confirm", (clicker, response) -> {
+        return new DialogActionButton("<green>Confirm", (clicker, response) -> {
             String text = response.getText(KEY);
             text = text == null ? "" : text;
 
@@ -63,6 +89,6 @@ public abstract class TextInputDialog extends DialogMenu {
 
     @Override
     public DialogButton getExitButton(Player player) {
-        return DialogButton.of("<red>Cancel", this::onCancel);
+        return new DialogActionButton("<red>Cancel", this::onCancel);
     }
 }

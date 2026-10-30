@@ -5,7 +5,6 @@ import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import gg.saki.kiban.gson.adapter.*;
-import gg.saki.kiban.util.ReflectionUtil;
 
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;

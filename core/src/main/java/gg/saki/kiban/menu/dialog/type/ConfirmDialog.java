@@ -3,6 +3,7 @@ package gg.saki.kiban.menu.dialog.type;
 import gg.saki.kiban.menu.Menu;
 import gg.saki.kiban.menu.dialog.DialogButton;
 import gg.saki.kiban.menu.dialog.DialogMenu;
+import gg.saki.kiban.menu.dialog.button.DialogActionButton;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;
@@ -55,7 +56,7 @@ public class ConfirmDialog extends DialogMenu {
 
     @Override
     public DialogButton getConfirmButton(Player player) {
-        return DialogButton.of("<green>Confirm", clicker -> {
+        return new DialogActionButton("<green>Confirm", clicker -> {
             this.onConfirm.accept(clicker);
 
             if (this.isOpen(clicker)) {
@@ -66,7 +67,7 @@ public class ConfirmDialog extends DialogMenu {
 
     @Override
     public DialogButton getExitButton(Player player) {
-        return DialogButton.of("<red>Cancel", this::leave);
+        return new DialogActionButton("<red>Cancel", this::leave);
     }
 
     private void leave(Player player) {
