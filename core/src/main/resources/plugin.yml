@@ -1,0 +1,7 @@
+name: Kiban
+version: 1.0-SNAPSHOT
+main: gg.saki.kiban.Kiban
+author: [ROH0N]
+depend: [packetevents]
+softDepend: [ViaVersion, Oraxen, Apollo-Bukkit]
+api-version: '1.21'

@@ -1,0 +1,15 @@
+package gg.saki.kiban.visibility;
+
+import gg.saki.kiban.Kiban;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+
+public class VisibilityListener implements Listener {
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    private void onPlayerJoin(PlayerJoinEvent event) {
+        Kiban.getInstance().getModule(VisibilityModule.class).updateAll(event.getPlayer());
+    }
+}
