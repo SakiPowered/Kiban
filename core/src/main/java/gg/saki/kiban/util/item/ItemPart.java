@@ -1,5 +1,8 @@
 package gg.saki.kiban.util.item;
 
+/**
+ * @author ROH0N
+ */
 public enum ItemPart {
 
     HAND,

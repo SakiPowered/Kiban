@@ -10,6 +10,9 @@ import org.bukkit.potion.PotionType;
 
 import java.util.Arrays;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class InventoryUtil {
 

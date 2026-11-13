@@ -1,16 +1,22 @@
 package gg.saki.kiban.entity.animation;
 
+import com.google.gson.annotations.JsonAdapter;
 import gg.saki.kiban.entity.Entity;
+import gg.saki.kiban.entity.animation.gson.EntityAnimationAdapter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
+/**
+ * @author ROH0N
+ */
+@JsonAdapter(EntityAnimationAdapter.class)
 public interface EntityAnimation {
 
     void onTick(Entity entity);
-    void onTick(Entity entity,Player player);
+    void onTick(Entity entity, Player player);
 
     String getName();
     String getDisplayName();
@@ -24,9 +30,17 @@ public interface EntityAnimation {
 
     default Iterable<Double> step(double start, double endInclusive, double step) {
 
-        if (!Double.isFinite(start)) throw new IllegalArgumentException();
-        if (!Double.isFinite(endInclusive)) throw new IllegalArgumentException();
-        if (!(step > 0.0)) throw new IllegalArgumentException("Step must be positive,was: " + step + ".");
+        if (!Double.isFinite(start)) {
+            throw new IllegalArgumentException();
+        }
+
+        if (!Double.isFinite(endInclusive)) {
+            throw new IllegalArgumentException();
+        }
+
+        if (!(step > 0.0)) {
+            throw new IllegalArgumentException("Step must be positive,was: " + step + ".");
+        }
 
         return () -> new Iterator<>() {
             private double nextValue = start;
@@ -34,26 +48,26 @@ public interface EntityAnimation {
 
             @Override
             public boolean hasNext() {
-                return hasNext;
+                return this.hasNext;
             }
 
             @Override
             public Double next() {
-                if (!hasNext) {
+                if (!this.hasNext) {
                     throw new NoSuchElementException();
                 }
 
-                double previous = nextValue;
+                double previous = this.nextValue;
 
                 if (previous == Double.POSITIVE_INFINITY) {
-                    hasNext = false;
+                    this.hasNext = false;
                 } else {
                     double next = previous + step;
 
                     if (next > endInclusive) {
-                        hasNext = false;
+                        this.hasNext = false;
                     } else {
-                        nextValue = next;
+                        this.nextValue = next;
                     }
                 }
 

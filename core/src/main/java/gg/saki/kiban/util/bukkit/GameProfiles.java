@@ -1,6 +1,7 @@
 package gg.saki.kiban.util.bukkit;
 
 import com.google.common.collect.LinkedHashMultimap;
+import com.google.common.collect.Multimap;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
@@ -12,29 +13,32 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.UUID;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class GameProfiles {
 
-    private static final Constructor<GameProfile> PROFILE_CTOR_WITH_MAP = resolveProfileCtorWithMap();
-    private static final Constructor<PropertyMap> PROPERTY_MAP_CTOR_MULTIMAP = resolvePropertyMapCtorMultimap();
-    private static final Constructor<PropertyMap> PROPERTY_MAP_CTOR_NO_ARG = resolvePropertyMapCtorNoArg();
+    private final Constructor<GameProfile> PROFILE_CTOR_WITH_MAP = resolveProfileCtorWithMap();
+    private final Constructor<PropertyMap> PROPERTY_MAP_CTOR_MULTIMAP = resolvePropertyMapCtorMultimap();
+    private final Constructor<PropertyMap> PROPERTY_MAP_CTOR_NO_ARG = resolvePropertyMapCtorNoArg();
 
-    private static final Field PROPERTY_MAP_DELEGATE_FIELD = resolvePropertyMapDelegateField();
-    private static final sun.misc.Unsafe UNSAFE = resolveUnsafe();
-    private static final long PROPERTY_MAP_DELEGATE_OFFSET =
+    private final Field PROPERTY_MAP_DELEGATE_FIELD = resolvePropertyMapDelegateField();
+    private final Unsafe UNSAFE = resolveUnsafe();
+    private final long PROPERTY_MAP_DELEGATE_OFFSET =
             (PROPERTY_MAP_DELEGATE_FIELD != null && UNSAFE != null)
                     ? UNSAFE.objectFieldOffset(PROPERTY_MAP_DELEGATE_FIELD)
                     : -1L;
 
-    private static final Method PROFILE_PROPERTIES = accessor(GameProfile.class, "properties", "getProperties");
-    private static final Method PROFILE_ID = accessor(GameProfile.class, "id", "getId");
-    private static final Method PROFILE_NAME = accessor(GameProfile.class, "name", "getName");
+    private final Method PROFILE_PROPERTIES = accessor(GameProfile.class, "properties", "getProperties");
+    private final Method PROFILE_ID = accessor(GameProfile.class, "id", "getId");
+    private final Method PROFILE_NAME = accessor(GameProfile.class, "name", "getName");
 
-    private static final Method PROPERTY_VALUE = accessor(Property.class, "value", "getValue");
-    private static final Method PROPERTY_SIGNATURE = accessor(Property.class, "signature", "getSignature");
-    private static final Method PROPERTY_NAME = accessor(Property.class, "name", "getName");
+    private final Method PROPERTY_VALUE = accessor(Property.class, "value", "getValue");
+    private final Method PROPERTY_SIGNATURE = accessor(Property.class, "signature", "getSignature");
+    private final Method PROPERTY_NAME = accessor(Property.class, "name", "getName");
 
-    private static Method accessor(Class<?> owner, String... candidates) {
+    private Method accessor(Class<?> owner, String... candidates) {
         for (String candidate : candidates) {
             try {
                 Method method = owner.getMethod(candidate);
@@ -47,8 +51,11 @@ public class GameProfiles {
     }
 
     @SuppressWarnings("unchecked")
-    private static <T> T invoke(Method method, Object target) {
-        if (method == null || target == null) return null;
+    private <T> T invoke(Method method, Object target) {
+        if (method == null || target == null) {
+            return null;
+        }
+
         try {
             return (T) method.invoke(target);
         } catch (ReflectiveOperationException | RuntimeException ignored) {
@@ -84,7 +91,7 @@ public class GameProfiles {
         return property != null && signature(property) != null;
     }
 
-    private static Constructor<GameProfile> resolveProfileCtorWithMap() {
+    private Constructor<GameProfile> resolveProfileCtorWithMap() {
         try {
             return GameProfile.class.getConstructor(UUID.class, String.class, PropertyMap.class);
         } catch (NoSuchMethodException e) {
@@ -92,15 +99,15 @@ public class GameProfiles {
         }
     }
 
-    private static Constructor<PropertyMap> resolvePropertyMapCtorMultimap() {
+    private Constructor<PropertyMap> resolvePropertyMapCtorMultimap() {
         try {
-            return PropertyMap.class.getConstructor(com.google.common.collect.Multimap.class);
+            return PropertyMap.class.getConstructor(Multimap.class);
         } catch (NoSuchMethodException e) {
             return null;
         }
     }
 
-    private static Constructor<PropertyMap> resolvePropertyMapCtorNoArg() {
+    private Constructor<PropertyMap> resolvePropertyMapCtorNoArg() {
         try {
             return PropertyMap.class.getConstructor();
         } catch (NoSuchMethodException e) {
@@ -108,7 +115,7 @@ public class GameProfiles {
         }
     }
 
-    private static Field resolvePropertyMapDelegateField() {
+    private Field resolvePropertyMapDelegateField() {
         for (String name : new String[]{"properties", "delegate"}) {
             try {
                 Field f = PropertyMap.class.getDeclaredField(name);
@@ -120,11 +127,11 @@ public class GameProfiles {
         return null;
     }
 
-    private static Unsafe resolveUnsafe() {
+    private Unsafe resolveUnsafe() {
         try {
             Field f = Unsafe.class.getDeclaredField("theUnsafe");
             f.setAccessible(true);
-            return (sun.misc.Unsafe) f.get(null);
+            return (Unsafe) f.get(null);
         } catch (ReflectiveOperationException e) {
             return null;
         }

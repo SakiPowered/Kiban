@@ -4,8 +4,7 @@ import gg.saki.kiban.Kiban;
 import gg.saki.kiban.entity.Entity;
 import gg.saki.kiban.entity.EntityModule;
 import gg.saki.kiban.entity.type.hologram.interact.HologramClickAction;
-import gg.saki.kiban.entity.type.hologram.interact.HologramInteractions;
-import gg.saki.kiban.entity.type.hologram.interact.LineGeometry;
+import gg.saki.kiban.util.hologram.LineGeometry;
 import gg.saki.kiban.entity.type.hologram.line.HologramLine;
 import gg.saki.kiban.entity.type.hologram.line.type.HologramItemLine;
 import gg.saki.kiban.entity.type.hologram.line.type.HologramTextLine;
@@ -14,7 +13,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import gg.saki.kiban.entity.type.hologram.render.Billboard;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -25,6 +23,9 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 
+/**
+ * @author ROH0N
+ */
 @Getter
 public class Hologram extends Entity {
 
@@ -91,7 +92,7 @@ public class Hologram extends Entity {
 
     @Override
     public void sendCreatePacket(Player player) {
-        runSync(() -> {
+        this.runSync(() -> {
             for (int i = 0; i < this.lines.size(); i++) {
                 HologramLine line = this.lines.get(i);
                 line.ensureSpawned(this.lineLocation(i));
@@ -107,7 +108,7 @@ public class Hologram extends Entity {
 
     @Override
     public void sendDestroyPacket(Player player) {
-        runSync(() -> {
+        this.runSync(() -> {
             for (HologramLine line : this.lines) {
                 line.hideFrom(player);
             }
@@ -132,7 +133,7 @@ public class Hologram extends Entity {
             return;
         }
 
-        runSync(() -> {
+        this.runSync(() -> {
             if (!this.hasPlaceholders()) {
                 return;
             }
@@ -157,10 +158,10 @@ public class Hologram extends Entity {
 
         for (Player viewer : this.resolveViewers()) {
             HologramLine aimed = this.findTarget(viewer, lines);
-            HologramLine current = HologramInteractions.getTarget(viewer);
+            HologramLine current = Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().getTarget(viewer);
 
             if (aimed != null ? aimed != current : current != null && current.getParent() == this) {
-                HologramInteractions.retarget(viewer, aimed);
+                Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().retarget(viewer, aimed);
             }
         }
     }
@@ -227,7 +228,7 @@ public class Hologram extends Entity {
     }
 
     public void refresh() {
-        runSync(() -> {
+        this.runSync(() -> {
             for (int i = 0; i < this.lines.size(); i++) {
                 HologramLine line = this.lines.get(i);
                 line.teleport(this.lineLocation(i));
@@ -237,7 +238,7 @@ public class Hologram extends Entity {
     }
 
     public void despawn() {
-        runSync(() -> {
+        this.runSync(() -> {
             for (HologramLine line : this.lines) {
                 line.despawn();
             }
@@ -245,7 +246,7 @@ public class Hologram extends Entity {
     }
 
     public void lineChanged(HologramLine line) {
-        runSync(line::applyToHandle);
+        this.runSync(line::applyToHandle);
         this.flagForSave();
     }
 
@@ -349,7 +350,7 @@ public class Hologram extends Entity {
             return;
         }
         HologramLine removed = this.lines.remove(index);
-        runSync(removed::despawn);
+        this.runSync(removed::despawn);
         this.rerender();
     }
 
@@ -400,7 +401,7 @@ public class Hologram extends Entity {
 
     public void rerender() {
         List<Player> viewers = this.resolveViewers();
-        runSync(() -> {
+        this.runSync(() -> {
             for (HologramLine line : this.lines) {
                 line.despawn();
             }
@@ -444,7 +445,7 @@ public class Hologram extends Entity {
         if (Bukkit.isPrimaryThread()) {
             runnable.run();
         } else {
-            Bukkit.getScheduler().runTask(Kiban.getInstance(), runnable);
+            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), runnable);
         }
     }
 }

@@ -2,46 +2,43 @@ package gg.saki.kiban.util.bukkit;
 
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang.WordUtils;
-import org.bukkit.Effect;
+import org.bukkit.Particle;
+import org.bukkit.Registry;
 
-import java.lang.IllegalArgumentException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class ParticleUtil {
 
-    private final Map<Effect, String> particles = new HashMap<>();
-    private final Map<String, Effect> particlesByName = new HashMap<>();
+    private final Map<Particle, String> particles = new HashMap<>();
+    private final Map<String, Particle> particlesByName = new HashMap<>();
 
     static {
+        for (Particle particle : Registry.PARTICLE_TYPE) {
+            String key = particle.getKey().getKey();
 
-        for (Effect effect : Effect.values()) {
-            if (effect.getType() == Effect.Type.VISUAL) {
-                particles.put(effect, WordUtils.capitalizeFully(effect.name().toLowerCase().replace("_", " ")));
-                particlesByName.put(effect.name().toLowerCase(), effect);
-            }
+            particles.put(particle, WordUtils.capitalizeFully(key.replace('_', ' ')));
+            particlesByName.put(key, particle);
+            particlesByName.put(key.replace("_", ""), particle);
         }
-
     }
 
-    public String getName(Effect effect) {
-
-        if (effect.getType() != Effect.Type.VISUAL) {
-            throw new IllegalArgumentException("Effect is not a particle!");
-        }
-
-        return particles.get(effect);
+    public String getName(Particle particle) {
+        return particles.get(particle);
     }
 
-    public Effect getByName(String name) {
-        return particlesByName.get(name.toLowerCase());
+    public Particle getByName(String name) {
+        return particlesByName.get(name.toLowerCase(Locale.ROOT).replace(' ', '_'));
     }
 
-    public List<Effect> getAllParticles() {
+    public List<Particle> getAllParticles() {
         return new ArrayList<>(particles.keySet());
     }
-
 }

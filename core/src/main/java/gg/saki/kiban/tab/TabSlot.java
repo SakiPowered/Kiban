@@ -2,11 +2,16 @@ package gg.saki.kiban.tab;
 
 import gg.saki.kiban.util.bukkit.GameProfiles;
 import gg.saki.kiban.util.bukkit.NMSUtil;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.bukkit.entity.Player;
 import com.mojang.authlib.properties.Property;
 
+/**
+ * @author ROH0N
+ */
 @Data
+@AllArgsConstructor
 public class TabSlot {
 
     private Integer ping;
@@ -15,21 +20,7 @@ public class TabSlot {
 
     public static final TabSlot EMPTY_SLOT = new TabSlot();
 
-    private static final int FILLER_WIDTH = 34;
-    private static TabSlot fillerSlot;
-
-    public static TabSlot filler() {
-        if (fillerSlot == null) {
-            fillerSlot = new TabSlot(" ".repeat(FILLER_WIDTH)).ping(TabLatency.NO_CONNECTION);
-        }
-        return fillerSlot;
-    }
-
-    public TabSlot(Integer ping, String text, TabSkins.TabSkin skin) {
-        this.ping = ping;
-        this.text = text;
-        this.skin = skin;
-    }
+    public static final int FILLER_WIDTH = 34;
 
     public TabSlot() {
         this(null, "", TabSkins.DARK_GRAY);

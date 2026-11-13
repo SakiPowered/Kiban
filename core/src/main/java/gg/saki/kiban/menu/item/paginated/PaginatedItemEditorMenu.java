@@ -18,6 +18,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
 
@@ -78,7 +81,9 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
             menu = this;
         } else {
             menu = this.pages.get(page);
-            if (menu == null) throw new NullPointerException();
+            if (menu == null) {
+                throw new NullPointerException();
+            }
         }
 
         Map<Integer, Button> buttons = new HashMap<>();
@@ -102,13 +107,15 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
         int range = (int) ((page - 1) * (double) this.amount);
         int maxRange = (int) (page * (double) this.amount);
 
-        final int[] indexWrapper = {0};
+        int[] indexWrapper = {0};
 
         this.getItems().keySet().stream()
                 .filter(it -> it >= range && it < maxRange)
                 .forEach(it -> {
                     T item = this.getItems().get(it);
-                    if (item == null) throw new NullPointerException();
+                    if (item == null) {
+                        throw new NullPointerException();
+                    }
 
                     ItemEditorButton<T> converted = this.getConverter().apply(item);
                     Button button;
@@ -152,7 +159,9 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
             menu = this;
         } else {
             menu = this.pages.get(page);
-            if (menu == null) throw new NullPointerException();
+            if (menu == null) {
+                throw new NullPointerException();
+            }
         }
 
         Map<Integer, Button> buttons = menu.getButtons();
@@ -204,19 +213,13 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
         menu.setRequiresUpdate(false);
 
         if (!initialized) {
-            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> {
-                System.out.println("init " + page);
-                this.executeMethod(player);
-            });
+            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> this.executeMethod(player));
         } else {
             this.pagesByViewers.entrySet().stream()
                     .filter(entry -> entry.getValue() == page)
                     .map(entry -> Bukkit.getServer().getPlayer(entry.getKey()))
                     .filter(p -> p != null)
-                    .forEach(it -> {
-                        System.out.println("update " + page);
-                        Kiban.getAI().getNmsAI().updateInventoryWithoutEvent(it, menu.getInventory());
-                    });
+                    .forEach(it -> Kiban.getAI().getNmsAI().updateInventoryWithoutEvent(it, menu.getInventory()));
         }
     }
 

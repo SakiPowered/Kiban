@@ -1,30 +1,39 @@
 package gg.saki.kiban.util.gson.adapter;
 
-import com.google.gson.*;
+import com.google.gson.JsonParseException;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import com.google.gson.stream.JsonWriter;
 import org.bukkit.inventory.ItemStack;
 
-import java.lang.reflect.Type;
+import java.io.IOException;
 import java.util.Base64;
 
-public class ItemStackAdapter implements JsonDeserializer<ItemStack>, JsonSerializer<ItemStack> {
+/**
+ * @author ROH0N
+ */
+public class ItemStackAdapter extends TypeAdapter<ItemStack> {
 
     @Override
-    public JsonElement serialize(ItemStack src, Type typeOfSrc, JsonSerializationContext context) {
-        if (src == null || src.isEmpty()){
-            return JsonNull.INSTANCE;
+    public void write(JsonWriter out, ItemStack value) throws IOException {
+        if (value == null || value.isEmpty()) {
+            out.nullValue();
+            return;
         }
 
-        return new JsonPrimitive(Base64.getEncoder().encodeToString(src.serializeAsBytes()));
+        out.value(Base64.getEncoder().encodeToString(value.serializeAsBytes()));
     }
 
     @Override
-    public ItemStack deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-        if (json == null || !json.isJsonPrimitive()){
+    public ItemStack read(JsonReader in) throws IOException {
+        if (in.peek() == JsonToken.NULL) {
+            in.nextNull();
             return null;
         }
 
         try {
-            return ItemStack.deserializeBytes(Base64.getDecoder().decode(json.getAsString()));
+            return ItemStack.deserializeBytes(Base64.getDecoder().decode(in.nextString()));
         } catch (IllegalArgumentException e) {
             throw new JsonParseException("Invalid ItemStack data", e);
         }

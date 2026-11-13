@@ -1,9 +1,16 @@
 package gg.saki.kiban.tab;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * @author ROH0N
+ */
+@Getter
+@RequiredArgsConstructor
 public enum TabLatency {
 
     NO_CONNECTION(-1),
@@ -15,14 +22,6 @@ public enum TabLatency {
     FULL_BARS(149);
 
     private final int value;
-
-    TabLatency(int value) {
-        this.value = value;
-    }
-
-    public int getValue() {
-        return value;
-    }
 
     public TabLatency next(boolean noConnection) {
 

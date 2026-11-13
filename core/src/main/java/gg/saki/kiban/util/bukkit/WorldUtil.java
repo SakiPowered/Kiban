@@ -7,6 +7,9 @@ import org.bukkit.World;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class WorldUtil {
 

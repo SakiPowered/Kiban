@@ -1,6 +1,6 @@
 # Kiban
 
-Kiban (基盤, "foundation") is a core library plugin for Spigot and Paper. It handles the
+Kiban (基盤, "foundation") is a core library plugin for Paper. It handles the
 boilerplate most network plugins need, so your own plugins can stay focused on gameplay.
 
 ## Features
@@ -23,12 +23,14 @@ boilerplate most network plugins need, so your own plugins can stay focused on g
 - 26.1
 - 26.2
 
+Paper only. Spigot is not supported.
+
 ## Installing
 
 ### Building it yourself
 
-You need Java 21, Maven and [BuildTools](https://www.spigotmc.org/wiki/buildtools/). The version
-modules compile against full server jars, so run BuildTools once for each version first.
+You need Java 21, Maven and [BuildTools](https://www.spigotmc.org/wiki/buildtools/). Each version
+module compiles against its own server jar, so run BuildTools once for each version first.
 
 ```bash
 git clone https://github.com/SakiPowered/Kiban.git
@@ -141,7 +143,7 @@ NPC npc = new NPC(UUID.randomUUID(), "Shopkeeper", location) {
 npc.setPersistent(false);
 npc.setSkinByUsername("Notch");
 npc.setFaces(true);
-npc.setGlow(true, ChatColor.GOLD);
+npc.setGlow(true, NamedTextColor.GOLD);
 npc.setEquipment(ItemPart.HAND, new ItemStack(Material.DIAMOND_SWORD));
 
 entities.register(npc);
@@ -163,6 +165,52 @@ entities.addAdapter(player -> {
     placeholders.put("{online}", Bukkit.getOnlinePlayers().size());
     return placeholders;
 });
+```
+
+#### Animations
+
+NPCs can play particle animations, one of each type for every `NamedTextColor`. They are saved by name, like `HALO_GOLD`.
+
+| Animation | Looks like |
+| --- | --- |
+| `RINGS` | Two orbs circling the waist in opposite directions |
+| `HELIX` | Four orbs spiralling up and down the body |
+| `HALO` | A spinning ring floating above the head |
+| `VORTEX` | Three arms spiralling up from the feet, widening like a tornado |
+| `PULSE` | A shockwave ring bursting out along the ground |
+| `ATOM` | Three electrons on tilted orbits around the body |
+| `CROWN` | A band above the head with spikes rising and falling in a wave |
+| `AURA` | Sparks flickering at random around the body |
+| `WINGS` | A pair of flapping wings on the back |
+
+```java
+npc.getAnimations().add(new HaloAnimation(NamedTextColor.GOLD));
+npc.getAnimations().add(entities.getAnimationByName("WINGS_AQUA"));
+```
+
+To add your own, extend `ParticleAnimation`, place dust in `draw` and register it with `entities.registerAnimation` before your entities load:
+
+```java
+public class SquareAnimation extends ParticleAnimation {
+
+    public SquareAnimation(NamedTextColor color) {
+        super("SQUARE", "Square", color);
+    }
+
+    @Override
+    public void draw(Entity entity, Location location, int tick) {
+        double size = 0.6;
+        double t = (tick % 40) / 40.0 * 4;
+
+        int side = (int) t;
+        double along = (t - side) * 2 * size - size;
+
+        double x = side == 0 ? along : side == 1 ? size : side == 2 ? -along : -size;
+        double z = side == 0 ? -size : side == 1 ? along : side == 2 ? size : -along;
+
+        this.dust(this.offset(location, x, 0.1, z));
+    }
+}
 ```
 
 ### Items
@@ -266,7 +314,7 @@ public class PlayerListMenu extends PaginatedMenu {
         int index = 0;
 
         for (Player online : Bukkit.getOnlinePlayers()) {
-            buttons.put(index++, Button.fromItem(ItemBuilder.of(Material.PLAYER_HEAD).owner(online.getName()).build()));
+            buttons.put(index++, new ItemButton(ItemBuilder.of(Material.PLAYER_HEAD).owner(online.getName()).build()));
         }
 
         return buttons;
@@ -297,7 +345,7 @@ public class CosmeticsMenu extends BoxMenu {
         int index = 0;
 
         for (Cosmetic cosmetic : Cosmetic.values()) {
-            buttons.put(index++, Button.fromItem(cosmetic.getIcon()));
+            buttons.put(index++, new ItemButton(cosmetic.getIcon()));
         }
 
         return buttons;
@@ -312,7 +360,7 @@ Every button extends `Button` and returns its item from `getItem`. It can overri
 - `isRefresh` to redraw the menu after a click.
 - `isAllowedToInteract` to let the player take or place the item.
 
-Call `queueUpdate(player)` to redraw the menu on the next tick. `Button.fromItem(item)` makes a button that only shows an item, and `Button.EMPTY` is an empty slot.
+Call `queueUpdate(player)` to redraw the menu on the next tick. `new ItemButton(item)` makes a button that only shows an item, and `Button.EMPTY` is an empty slot.
 
 | Button | Does |
 | --- | --- |
@@ -340,7 +388,7 @@ public class ShopMenu extends Menu {
 
         buttons.put(0, new BackButton(new ProfileMenu()));
 
-        buttons.put(4, Button.fromItem(ItemBuilder.of(Material.EMERALD).name("<green>Balance: " + Economy.get(player)).build()));
+        buttons.put(4, new ItemButton(ItemBuilder.of(Material.EMERALD).name("<green>Balance: " + Economy.get(player)).build()));
 
         buttons.put(11, new NumberButton() {
             @Override
@@ -380,13 +428,10 @@ public class ShopMenu extends Menu {
         });
 
         buttons.put(15, new EditButton<>(player, "name", ItemBuilder.of(Material.NAME_TAG).name("<gold>Rename shop").build(),
-                (target, click) -> click != ClickType.LEFT, // returning false starts the conversation
-                new ConversationBuilder()
-                        .withFallBackMenu(this)
-                        .onFinish(lines -> {
-                            Shop.rename(player, lines[0]);
-                            return true;
-                        })) {});
+                (target, click) -> click != ClickType.LEFT, // returning false starts the prompt
+                new InputPrompt(name -> Shop.rename(player, name))
+                        .withText(EzPrompt.NAME_PROMPT)
+                        .withLimit(48)) {});
 
         buttons.put(22, new CountdownButton("<green>Restocking", 3));
 
@@ -395,7 +440,7 @@ public class ShopMenu extends Menu {
 }
 ```
 
-`ConversationBuilder` asks for text on a sign. `onFinish` gets the four sign lines, `executeAsync` runs it off the main thread, and the fallback menu reopens afterwards.
+`EditButton` starts its prompt when the predicate returns `false`. The prompt reads the player's next chat message, and the menu they had open reopens afterwards.
 
 `ListButton` shows a window of `length` entries around the selected one and cuts each entry's text at `characterLimit` characters. `addItem` and `removeItem` return the task to run while the button shows *Loading...*.
 
@@ -415,14 +460,10 @@ public class HomesButton extends ListButton<Home> {
     @Override public boolean isModifiable() { return true; }
 
     @Override
-    public void startAddConversation(Player player, Callback<Home> callback) {
-        new ConversationBuilder()
-                .withFallBackMenu(this.menu)
-                .onFinish(lines -> {
-                    callback.callback(new Home(lines[0], player.getLocation()));
-                    return true;
-                })
-                .build(player);
+    public void startAddPrompt(Player player, Callback<Home> callback) {
+        new InputPrompt(name -> callback.callback(new Home(name, player.getLocation())))
+                .withText("<green>Name your home.")
+                .start(player);
     }
 
     @Override
@@ -637,6 +678,42 @@ scoreboard.setAdapter(new ScoreboardAdapter() {
 });
 ```
 
+#### Animated titles
+
+Return a `ScoreboardAnimation` from `getAnimation` to animate the title. These presets work out of the box:
+
+| Preset | Does |
+| --- | --- |
+| `TypewriterAnimation` | Types the title out with a blinking cursor, holds it, then deletes it |
+| `ShineAnimation` | Rests, sweeps a highlight across the title, then flashes twice |
+| `GradientAnimation` | A gradient of any colors flowing through the title |
+| `RainbowAnimation` | Every color of the rainbow flowing through the title |
+| `FlashAnimation` | Blinks between two colors, then rests |
+| `ScrollAnimation` | Scrolls long text through a fixed width window like a marquee |
+| `ArrowsAnimation` | Arrows on each side closing in on the title and back out |
+
+```java
+private final ScoreboardAnimation title = new ShineAnimation("SAKI", NamedTextColor.GOLD, NamedTextColor.WHITE);
+
+@Override
+public ScoreboardAnimation getAnimation() {
+    return this.title;
+}
+```
+
+Every preset is a `FrameAnimation`, so they can be chained with `then`, `pause`, `hold` and `repeat`, sped up or slowed down with `withTickRate`,
+or you can pass your own frames:
+
+```java
+ScoreboardAnimation title = new TypewriterAnimation("SAKI NETWORK", "<gold><b>")
+        .then(new ShineAnimation("SAKI NETWORK", NamedTextColor.GOLD, NamedTextColor.YELLOW))
+        .then(new GradientAnimation("SAKI NETWORK", NamedTextColor.GOLD, NamedTextColor.RED).repeat(3));
+
+ScoreboardAnimation custom = new FrameAnimation(10L, "<red><b>SAKI", "<gold><b>SAKI", "<yellow><b>SAKI");
+```
+
+Keep the animation in a field, so it keeps its place between calls. `TitleText` has the helpers the presets use, like coloring each letter on its own.
+
 ### Tablist
 
 The tablist is a 4 × 20 grid, with columns (`x`) 0–3 and rows (`y`) 0–19.
@@ -701,7 +778,7 @@ public class CombatTimer extends PlayerTimerType {
 
     @Override
     public void onTimerAdd(Player player, long duration) {
-        player.sendMessage(ChatColor.RED + "You are now in combat.");
+        ChatUtil.send(player, "<red>You are now in combat.");
     }
 
     @Override
@@ -710,7 +787,7 @@ public class CombatTimer extends PlayerTimerType {
 
     @Override
     public void onTimerExpire(Player player) {
-        player.sendMessage(ChatColor.GREEN + "You are no longer in combat.");
+        ChatUtil.send(player, "<green>You are no longer in combat.");
     }
 }
 ```

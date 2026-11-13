@@ -5,8 +5,11 @@ import org.bukkit.block.BlockFace;
 import java.util.EnumMap;
 import java.util.Map;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
-public final class AngleUtil {
+public class AngleUtil {
 
     private final BlockFace[] RADIAL = {
             BlockFace.WEST,

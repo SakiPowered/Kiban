@@ -1,28 +1,28 @@
 package gg.saki.kiban.util.bukkit;
 
-import mkremins.fanciful.FancyMessage;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * @author ROH0N
+ */
 public abstract class PageBuilder<T> {
 
-    private int resultsPerPage;
+    private final int resultsPerPage;
 
     public PageBuilder(int resultsPerPage) {
-        this.resultsPerPage = resultsPerPage;
-        if (this.resultsPerPage <= 0) {
-            this.resultsPerPage = 10;
-        }
+        this.resultsPerPage = resultsPerPage <= 0 ? 10 : resultsPerPage;
     }
 
-    public abstract FancyMessage getFormat(T t, int index);
+    public abstract Component getFormat(T t, int index);
 
-    public abstract FancyMessage getHeader(int page, int maxPages);
+    public abstract Component getHeader(int page, int maxPages);
 
-    public abstract FancyMessage getFooter(int page, int maxPages);
+    public abstract Component getFooter(int page, int maxPages);
 
     public abstract String getEmptyResultMessage();
 
@@ -33,30 +33,28 @@ public abstract class PageBuilder<T> {
     public void send(CommandSender sender, int page, List<T> results) {
 
         if (results.isEmpty()) {
-            sender.sendMessage(this.getEmptyResultMessage());
+            ChatUtil.send(sender, this.getEmptyResultMessage());
             return;
         }
 
-        int maxPages = results.size() / this.resultsPerPage + 1;
+        int maxPages = (results.size() + this.resultsPerPage - 1) / this.resultsPerPage;
+        int currentPage = Math.max(1, Math.min(page, maxPages));
 
-        int currentPage = page <= 0 ? 1 : (page > maxPages ? maxPages : page);
-
-        FancyMessage header = this.getHeader(currentPage, maxPages);
+        Component header = this.getHeader(currentPage, maxPages);
         if (header != null) {
-            header.send(sender);
+            ChatUtil.send(sender, header);
         }
 
-        int i = this.resultsPerPage * (currentPage - 1);
+        int start = this.resultsPerPage * (currentPage - 1);
+        int end = Math.min(start + this.resultsPerPage, results.size());
 
-        while (i < this.resultsPerPage * currentPage && i < results.size()) {
-            this.getFormat(results.get(i), i).send(sender);
-            ++i;
+        for (int i = start; i < end; i++) {
+            ChatUtil.send(sender, this.getFormat(results.get(i), i));
         }
 
-        FancyMessage footer = this.getFooter(currentPage, maxPages);
+        Component footer = this.getFooter(currentPage, maxPages);
         if (footer != null) {
-            footer.send(sender);
+            ChatUtil.send(sender, footer);
         }
     }
-
 }

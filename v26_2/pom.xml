@@ -13,27 +13,6 @@
     <packaging>jar</packaging>
     <artifactId>v26_2</artifactId>
 
-    <!--
-        org.spigotmc:spigot:26.2-R0.1-SNAPSHOT is produced by BuildTools and installed to the local
-        Maven repository. It is not published to a remote repository, so this module cannot build on
-        a machine that has not run:
-
-            java -jar BuildTools.jar [dash][dash]rev 26.2
-
-        Two differences from the 1.21 module, both consequences of the 26.x rework:
-
-        1. No [dash][dash]remapped and no "remapped-mojang" classifier. From 26.x the server jar is
-           natively Mojang-mapped, so BuildTools produces a single artifact and there is nothing to
-           remap. On 1.21.11 the plain jar is obfuscated and the classifier is mandatory.
-
-        2. The CraftBukkit package is unversioned (org.bukkit.craftbukkit.CraftServer, not
-           org.bukkit.craftbukkit.v1_21_R7.CraftServer). CraftBridge already resolves those classes
-           through NMSUtil#getBukkitClass, which handles both shapes, so no source change is needed.
-
-        The SFTP deploy execution from the v1_21 module is deliberately not copied here - point this
-        module at wherever 26.x builds should go before enabling one.
-    -->
-
     <dependencies>
         <dependency>
             <groupId>gg.saki.kiban</groupId>
@@ -43,9 +22,23 @@
         </dependency>
 
         <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>1.18.38</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
             <groupId>gg.saki.kiban</groupId>
             <artifactId>util</artifactId>
             <version>1.0-SNAPSHOT</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>net.kyori</groupId>
+            <artifactId>adventure-api</artifactId>
+            <version>4.25.0</version>
             <scope>provided</scope>
         </dependency>
 

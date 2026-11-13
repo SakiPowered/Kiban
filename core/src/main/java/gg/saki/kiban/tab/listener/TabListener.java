@@ -10,6 +10,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+/**
+ * @author ROH0N
+ */
 public class TabListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)

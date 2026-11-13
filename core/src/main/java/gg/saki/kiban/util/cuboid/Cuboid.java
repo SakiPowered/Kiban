@@ -7,6 +7,9 @@ import org.bukkit.block.Block;
 
 import java.util.Iterator;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public class Cuboid implements Iterable<Block> {
 
@@ -45,7 +48,7 @@ public class Cuboid implements Iterable<Block> {
     }
 
     public Location getUpper() {
-        return new Location(this.world, this.x2, this.x2, this.z2);
+        return new Location(this.world, this.x2, this.y2, this.z2);
     }
 
     public Location getCenter() {

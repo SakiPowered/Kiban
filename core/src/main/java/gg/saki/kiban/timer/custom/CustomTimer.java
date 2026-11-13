@@ -7,6 +7,9 @@ import gg.saki.kiban.timer.event.TimerExpireEvent;
 import lombok.Data;
 import org.bukkit.Bukkit;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public class CustomTimer extends Timer<CustomTimerType> {
 

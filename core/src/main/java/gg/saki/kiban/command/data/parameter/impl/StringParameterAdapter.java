@@ -7,7 +7,10 @@ import org.bukkit.entity.Player;
 import java.util.List;
 import java.util.Set;
 
-public final class StringParameterAdapter implements ParameterAdapter<String> {
+/**
+ * @author ROH0N
+ */
+public class StringParameterAdapter implements ParameterAdapter<String> {
 
     @Override
     public String transform(CommandSender sender, String source) {
@@ -16,7 +19,7 @@ public final class StringParameterAdapter implements ParameterAdapter<String> {
 
     @Override
     public List<String> tabComplete(Player player, Set<String> flags, String source) {
-        return new PlayerParameterAdapter().tabComplete(player,flags,source);
+        return new PlayerParameterAdapter().tabComplete(player, flags, source);
     }
 
 }

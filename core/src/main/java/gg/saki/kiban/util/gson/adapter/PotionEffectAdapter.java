@@ -1,50 +1,97 @@
 package gg.saki.kiban.util.gson.adapter;
 
-import com.google.gson.*;
+import com.google.gson.JsonParseException;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import com.google.gson.stream.JsonWriter;
+import gg.saki.kiban.util.bukkit.EffectType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
-import java.lang.reflect.Type;
+import java.io.IOException;
 
-public class PotionEffectAdapter implements JsonDeserializer<PotionEffect>, JsonSerializer<PotionEffect> {
-
-    @Override
-    public JsonElement serialize(PotionEffect src, Type typeOfSrc, JsonSerializationContext context) {
-        return (toJson(src));
-    }
+/**
+ * @author ROH0N
+ */
+public class PotionEffectAdapter extends TypeAdapter<PotionEffect> {
 
     @Override
-    public PotionEffect deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-        return (fromJson(json));
-    }
-
-    public static JsonObject toJson(PotionEffect potionEffect) {
-        if (potionEffect == null) {
-            return (null);
+    public void write(JsonWriter out, PotionEffect value) throws IOException {
+        if (value == null) {
+            out.nullValue();
+            return;
         }
 
-        JsonObject jsonObject = new JsonObject();
+        out.beginObject();
+        out.name("type").value(value.getType().getKey().toString());
+        out.name("duration").value(value.getDuration());
+        out.name("amplifier").value(value.getAmplifier());
+        out.name("ambient").value(value.isAmbient());
+        out.name("particles").value(value.hasParticles());
+        out.name("icon").value(value.hasIcon());
 
-        jsonObject.addProperty("id", potionEffect.getType().getId());
-        jsonObject.addProperty("duration", potionEffect.getDuration());
-        jsonObject.addProperty("amplifier", potionEffect.getAmplifier());
-        jsonObject.addProperty("ambient", potionEffect.isAmbient());
-
-        return (jsonObject);
-    }
-
-    public static PotionEffect fromJson(JsonElement jsonElement) {
-        if (jsonElement == null || !jsonElement.isJsonObject()) {
-            return (null);
+        if (value.getHiddenPotionEffect() != null) {
+            out.name("hidden");
+            this.write(out, value.getHiddenPotionEffect());
         }
 
-        JsonObject jsonObject = jsonElement.getAsJsonObject();
+        out.endObject();
+    }
 
-        PotionEffectType effectType = PotionEffectType.getById(jsonObject.get("id").getAsInt());
-        int duration = jsonObject.get("duration").getAsInt();
-        int amplifier = jsonObject.get("amplifier").getAsInt();
-        boolean ambient = jsonObject.get("ambient").getAsBoolean();
+    @Override
+    public PotionEffect read(JsonReader in) throws IOException {
+        if (in.peek() == JsonToken.NULL) {
+            in.nextNull();
+            return null;
+        }
 
-        return (new PotionEffect(effectType, duration, amplifier, ambient));
+        in.beginObject();
+        PotionEffectType type = null;
+        int duration = PotionEffect.INFINITE_DURATION;
+        int amplifier = 0;
+        boolean ambient = false;
+        boolean particles = true;
+        Boolean icon = null;
+        PotionEffect hidden = null;
+
+        while (in.hasNext()) {
+            switch (in.nextName()) {
+                case "type":
+                    String id = in.nextString();
+                    type = EffectType.resolve(id)
+                            .map(EffectType::type)
+                            .orElseThrow(() -> new JsonParseException("Unknown potion effect " + id));
+                    break;
+                case "duration":
+                    duration = in.nextInt();
+                    break;
+                case "amplifier":
+                    amplifier = in.nextInt();
+                    break;
+                case "ambient":
+                    ambient = in.nextBoolean();
+                    break;
+                case "particles":
+                    particles = in.nextBoolean();
+                    break;
+                case "icon":
+                    icon = in.nextBoolean();
+                    break;
+                case "hidden":
+                    hidden = this.read(in);
+                    break;
+                default:
+                    in.skipValue();
+                    break;
+            }
+        }
+        in.endObject();
+
+        if (type == null) {
+            throw new JsonParseException("Potion effect is missing its type");
+        }
+
+        return new PotionEffect(type, duration, amplifier, ambient, particles, icon != null ? icon : particles, hidden);
     }
 }

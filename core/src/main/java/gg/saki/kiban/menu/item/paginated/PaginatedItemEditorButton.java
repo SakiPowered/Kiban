@@ -2,6 +2,7 @@ package gg.saki.kiban.menu.item.paginated;
 
 import gg.saki.kiban.menu.button.Button;
 import gg.saki.kiban.util.item.ItemBuilder;
+import lombok.AllArgsConstructor;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -11,17 +12,15 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.Arrays;
 
+/**
+ * @author ROH0N
+ */
+@AllArgsConstructor
 public class PaginatedItemEditorButton extends Button {
 
     private final int page;
     private final int increment;
     private final PaginatedItemEditorMenu<?> menu;
-
-    public PaginatedItemEditorButton(int page, int increment, PaginatedItemEditorMenu<?> menu) {
-        this.page = page;
-        this.increment = increment;
-        this.menu = menu;
-    }
 
     @Override
     public ItemStack getItem(Player player) {

@@ -1,14 +1,17 @@
 package gg.saki.kiban.util.player;
 
+import gg.saki.kiban.util.bukkit.ColorUtil;
 import gg.saki.kiban.util.player.font.DefaultFont;
 import lombok.experimental.UtilityClass;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class MessageUtil {
 
-    public static final int CENTER_PX = 154;
+    public final int CENTER_PX = 154;
 
     public void sendCenteredMessage(Player player, String message) {
         sendCenteredMessage(player, message, CENTER_PX);
@@ -16,7 +19,7 @@ public class MessageUtil {
 
     public void sendCenteredMessage(Player player, String message, int pixels) {
 
-        String toSend = ChatColor.translateAlternateColorCodes('&', message);
+        String toSend = ColorUtil.translateAmpersand(message);
 
         int messagePixels = 0;
 
@@ -67,7 +70,7 @@ public class MessageUtil {
 
     public String center(String message, int px) {
 
-        String toSend = ChatColor.translateAlternateColorCodes('&', message);
+        String toSend = ColorUtil.translateAmpersand(message);
 
         int messagePixels = 0;
 

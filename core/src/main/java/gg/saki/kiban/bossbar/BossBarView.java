@@ -4,6 +4,8 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBo
 import gg.saki.kiban.bossbar.adapter.BossBarAdapter;
 import gg.saki.kiban.util.bukkit.ChatUtil;
 import gg.saki.kiban.util.bukkit.Packets;
+import lombok.AllArgsConstructor;
+import net.kyori.adventure.bossbar.BossBar;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.entity.Player;
@@ -18,7 +20,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
-final class BossBarView {
+/**
+ * @author ROH0N
+ */
+class BossBarView {
 
     private final Map<BossBarAdapter, Shown> shown = new LinkedHashMap<>();
 
@@ -68,8 +73,8 @@ final class BossBarView {
                 current.style = style;
 
                 WrapperPlayServerBossBar packet = new WrapperPlayServerBossBar(current.uuid, WrapperPlayServerBossBar.Action.UPDATE_STYLE);
-                packet.setColor(color(color));
-                packet.setOverlay(overlay(style));
+                packet.setColor(this.color(color));
+                packet.setOverlay(this.overlay(style));
                 Packets.send(player, packet);
             }
         }
@@ -104,41 +109,34 @@ final class BossBarView {
 
         packet.setTitle(ChatUtil.translate(shown.title));
         packet.setHealth(shown.progress);
-        packet.setColor(color(shown.color));
-        packet.setOverlay(overlay(shown.style));
-        packet.setFlags(EnumSet.noneOf(net.kyori.adventure.bossbar.BossBar.Flag.class));
+        packet.setColor(this.color(shown.color));
+        packet.setOverlay(this.overlay(shown.style));
+        packet.setFlags(EnumSet.noneOf(BossBar.Flag.class));
 
         Packets.send(player, packet);
     }
 
-    private static net.kyori.adventure.bossbar.BossBar.Color color(BarColor color) {
-        return net.kyori.adventure.bossbar.BossBar.Color.valueOf(color.name());
+    private BossBar.Color color(BarColor color) {
+        return BossBar.Color.valueOf(color.name());
     }
 
-    private static net.kyori.adventure.bossbar.BossBar.Overlay overlay(BarStyle style) {
+    private BossBar.Overlay overlay(BarStyle style) {
         return switch (style) {
-            case SOLID -> net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS;
-            case SEGMENTED_6 -> net.kyori.adventure.bossbar.BossBar.Overlay.NOTCHED_6;
-            case SEGMENTED_10 -> net.kyori.adventure.bossbar.BossBar.Overlay.NOTCHED_10;
-            case SEGMENTED_12 -> net.kyori.adventure.bossbar.BossBar.Overlay.NOTCHED_12;
-            case SEGMENTED_20 -> net.kyori.adventure.bossbar.BossBar.Overlay.NOTCHED_20;
+            case SOLID -> BossBar.Overlay.PROGRESS;
+            case SEGMENTED_6 -> BossBar.Overlay.NOTCHED_6;
+            case SEGMENTED_10 -> BossBar.Overlay.NOTCHED_10;
+            case SEGMENTED_12 -> BossBar.Overlay.NOTCHED_12;
+            case SEGMENTED_20 -> BossBar.Overlay.NOTCHED_20;
         };
     }
 
-    private static final class Shown {
+    @AllArgsConstructor
+    private static class Shown {
 
         private final UUID uuid;
         private String title;
         private float progress;
         private BarColor color;
         private BarStyle style;
-
-        private Shown(UUID uuid, String title, float progress, BarColor color, BarStyle style) {
-            this.uuid = uuid;
-            this.title = title;
-            this.progress = progress;
-            this.color = color;
-            this.style = style;
-        }
     }
 }

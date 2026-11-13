@@ -1,73 +1,76 @@
 package gg.saki.kiban.util.gson.adapter;
 
-import com.google.gson.*;
-import gg.saki.kiban.Kiban;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import com.google.gson.stream.JsonWriter;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 
-import java.lang.reflect.Type;
+import java.io.IOException;
 
-public class LocationAdapter implements JsonDeserializer<Location>, JsonSerializer<Location> {
-
-    @Override
-    public JsonElement serialize(Location src, Type typeOfSrc, JsonSerializationContext context) {
-        return (toJson(src));
-    }
+/**
+ * @author ROH0N
+ */
+public class LocationAdapter extends TypeAdapter<Location> {
 
     @Override
-    public Location deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-        return (fromJson(json));
+    public void write(JsonWriter out, Location value) throws IOException {
+        if (value == null) {
+            out.nullValue();
+            return;
+        }
+        out.beginObject();
+        out.name("world").value(value.getWorld() != null ? value.getWorld().getName() : null);
+        out.name("x").value(value.getX());
+        out.name("y").value(value.getY());
+        out.name("z").value(value.getZ());
+        out.name("yaw").value(value.getYaw());
+        out.name("pitch").value(value.getPitch());
+        out.endObject();
     }
 
-    public static JsonObject toJson(Location location) {
-        if (location == null) {
-            return (null);
+    @Override
+    public Location read(JsonReader in) throws IOException {
+        if (in.peek() == JsonToken.NULL) {
+            in.nextNull();
+            return null;
         }
 
-        JsonObject jsonObject = new JsonObject();
+        in.beginObject();
+        String worldName = null;
+        double x = 0, y = 0, z = 0;
+        float yaw = 0, pitch = 0;
 
-        if (location.getWorld() != null) {
-            jsonObject.addProperty("world", location.getWorld().getName());
-        } else {
-            jsonObject.addProperty("world", (String) null);
-        }
-        jsonObject.addProperty("x", location.getX());
-        jsonObject.addProperty("y", location.getY());
-        jsonObject.addProperty("z", location.getZ());
-        jsonObject.addProperty("yaw", location.getYaw());
-        jsonObject.addProperty("pitch", location.getPitch());
-
-        return (jsonObject);
-    }
-
-    public static Location fromJson(JsonElement jsonElement) {
-        if (jsonElement == null || !jsonElement.isJsonObject()) {
-            return (null);
-        }
-
-        JsonObject jsonObject = jsonElement.getAsJsonObject();
-
-        String worldName = jsonObject.has("world") && !jsonObject.get("world").isJsonNull()
-                ? jsonObject.get("world").getAsString()
-                : null;
-
-        World world = null;
-
-        if (worldName != null) {
-            world = Kiban.getInstance().getServer().getWorld(worldName);
-
-            if (world == null) {
-                throw new JsonParseException("World not loaded: " + worldName);
+        while (in.hasNext()) {
+            switch (in.nextName()) {
+                case "world":
+                    worldName = in.peek() == JsonToken.NULL ? null : in.nextString();
+                    break;
+                case "x":
+                    x = in.nextDouble();
+                    break;
+                case "y":
+                    y = in.nextDouble();
+                    break;
+                case "z":
+                    z = in.nextDouble();
+                    break;
+                case "yaw":
+                    yaw = (float) in.nextDouble();
+                    break;
+                case "pitch":
+                    pitch = (float) in.nextDouble();
+                    break;
+                default:
+                    in.skipValue();
+                    break;
             }
         }
+        in.endObject();
 
-        double x = jsonObject.get("x").getAsDouble();
-        double y = jsonObject.get("y").getAsDouble();
-        double z = jsonObject.get("z").getAsDouble();
-        float yaw = jsonObject.get("yaw").getAsFloat();
-        float pitch = jsonObject.get("pitch").getAsFloat();
-
-        return (new Location(world, x, y, z, yaw, pitch));
+        World world = worldName != null ? Bukkit.getWorld(worldName) : null;
+        return new Location(world, x, y, z, yaw, pitch);
     }
-
 }

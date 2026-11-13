@@ -10,6 +10,9 @@ import org.bukkit.entity.Player;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * @author ROH0N
+ */
 public abstract class DialogButton {
 
     public abstract String getLabel(Player player);

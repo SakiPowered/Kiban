@@ -6,8 +6,11 @@ import gg.saki.kiban.util.bukkit.ChatUtil;
 import gg.saki.kiban.util.bukkit.ColorUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import org.bukkit.*;
+import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.DyeColor;
+import org.bukkit.FireworkEffect;
+import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -23,6 +26,9 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+/**
+ * @author ROH0N
+ */
 public class ItemBuilder {
 
     private final ItemStack item;
@@ -44,72 +50,48 @@ public class ItemBuilder {
     public ItemBuilder name(String displayName) {
         Component name = ChatUtil.translate(displayName).decoration(TextDecoration.ITALIC, false);
 
-        this.editMeta(it -> {
-            try {
-                ItemMeta.class.getMethod("displayName", Component.class).invoke(it, name);
-            } catch (Exception ex) {
-                it.setDisplayName(LEGACY.serialize(name));
-            }
-        });
-        return this;
-    }
-
-    public ItemBuilder data(int data) {
-        return this.data((short) data);
-    }
-
-    public ItemBuilder data(byte data) {
-        return this.data((short) data);
-    }
-
-    public ItemBuilder data(short data) {
-        this.item.setDurability(data);
+        this.editMeta(it -> it.displayName(name));
         return this;
     }
 
     public ItemBuilder wool(DyeColor color) {
-        return colored(color, "WOOL");
+        return this.colored(color, "WOOL");
     }
 
     public ItemBuilder stainedGlassPane(DyeColor color) {
-        return colored(color, "STAINED_GLASS_PANE");
+        return this.colored(color, "STAINED_GLASS_PANE");
     }
 
     public ItemBuilder stainedGlass(DyeColor color) {
-        return colored(color, "STAINED_GLASS");
+        return this.colored(color, "STAINED_GLASS");
     }
 
     public ItemBuilder carpet(DyeColor color) {
-        return colored(color, "CARPET");
+        return this.colored(color, "CARPET");
     }
 
     public ItemBuilder bed(DyeColor color) {
-        return colored(color, "BED");
+        return this.colored(color, "BED");
     }
 
     public ItemBuilder terracotta(DyeColor color) {
-        return colored(color, "TERRACOTTA");
+        return this.colored(color, "TERRACOTTA");
     }
 
     public ItemBuilder concrete(DyeColor color) {
-        return colored(color, "CONCRETE");
+        return this.colored(color, "CONCRETE");
     }
 
     public ItemBuilder dye(DyeColor color) {
-        return colored(color, "DYE");
+        return this.colored(color, "DYE");
     }
 
     public ItemBuilder dye(String colorString) {
-        return dye(ColorUtil.getDyeColor(colorString));
+        return this.dye(ColorUtil.getDyeColor(colorString));
     }
 
     private ItemBuilder colored(DyeColor color, String suffix) {
-        ItemType.resolve(color.name() + "_" + suffix).ifPresent(type -> {
-            this.item.setType(type.material());
-            if (type.data() != 0) {
-                this.item.setDurability(type.data());
-            }
-        });
+        ItemType.resolve(color.name() + "_" + suffix).ifPresent(type -> this.item.setType(type.material()));
         return this;
     }
 
@@ -135,54 +117,19 @@ public class ItemBuilder {
         return translate ? ChatUtil.translate(text) : Component.text(text == null ? "" : text);
     }
 
-    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.builder()
-            .character(ChatColor.COLOR_CHAR)
-            .hexColors()
-            .useUnusualXRepeatedCharacterHexFormat()
-            .build();
-
-    private static boolean loreComponentsWarned = false;
-
     public ItemBuilder loreComponents(List<Component> lore) {
         List<Component> lines = lore.stream()
                 .map(line -> line.decoration(TextDecoration.ITALIC, false))
                 .collect(Collectors.toList());
 
-        this.editMeta(meta -> {
-            try {
-                ItemMeta.class.getMethod("lore", List.class).invoke(meta, lines);
-            } catch (Exception ex) {
-                Throwable cause = (ex instanceof java.lang.reflect.InvocationTargetException && ex.getCause() != null)
-                        ? ex.getCause() : ex;
-                if (!loreComponentsWarned) {
-                    loreComponentsWarned = true;
-                    Bukkit.getLogger().warning("[Kiban] Component lore unavailable, falling back to legacy "
-                            + "(icons and keybinds won't render). Cause: " + cause);
-                }
-                meta.setLore(lines.stream()
-                        .map(LEGACY::serialize)
-                        .collect(Collectors.toList()));
-            }
-        });
+        this.editMeta(meta -> meta.lore(lines));
         return this;
     }
 
-    @SuppressWarnings("unchecked")
     private List<Component> currentLore() {
         ItemMeta meta = this.item.getItemMeta();
-        if (meta == null) {
-            return new ArrayList<>();
-        }
-
-        try {
-            List<Component> lore = (List<Component>) ItemMeta.class.getMethod("lore").invoke(meta);
-            return lore == null ? new ArrayList<>() : new ArrayList<>(lore);
-        } catch (Exception ex) {
-            List<String> legacy = meta.getLore();
-            return legacy == null ? new ArrayList<>() : legacy.stream()
-                    .map(LEGACY::deserialize)
-                    .collect(Collectors.toCollection(ArrayList::new));
-        }
+        List<Component> lore = meta == null ? null : meta.lore();
+        return lore == null ? new ArrayList<>() : new ArrayList<>(lore);
     }
 
     public ItemBuilder loreWithComponents(Collection<String> lines, List<Component> extra) {
@@ -305,7 +252,7 @@ public class ItemBuilder {
             this.enchant(Enchantment.UNBREAKING, 10);
             this.flags(ItemFlag.HIDE_ENCHANTS);
         } else {
-            ItemMeta meta = item.getItemMeta();
+            ItemMeta meta = this.item.getItemMeta();
             meta.addEnchant(glow, 1, true);
             this.item.setItemMeta(meta);
         }

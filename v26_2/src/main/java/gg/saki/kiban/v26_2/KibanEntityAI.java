@@ -1,7 +1,13 @@
 package gg.saki.kiban.v26_2;
 
-import java.util.Optional;
+import gg.saki.kiban.entity.EntityModule;
+import gg.saki.kiban.entity.type.hologram.render.HologramRenderer;
+import gg.saki.kiban.v26_2.hologram.DisplayHologramRenderer;
+import gg.saki.kiban.v26_2.util.CraftBridge;
+import lombok.Getter;
+import net.minecraft.util.Mth;
 import net.minecraft.world.scores.TeamColor;
+import java.util.Optional;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.entity.ai.EntityAI;
 import gg.saki.kiban.entity.type.npc.NPC;
@@ -23,7 +29,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Player;
@@ -31,12 +37,16 @@ import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.MainHand;
 
 import java.lang.reflect.Field;
+import java.util.Locale;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * @author ROH0N
+ */
 public class KibanEntityAI implements EntityAI {
 
     private final Map<Integer, Mannequin> mannequins = new ConcurrentHashMap<>();
@@ -57,7 +67,7 @@ public class KibanEntityAI implements EntityAI {
     public void sendNPCCreatePacket(Player player, NPC npc) {
 
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(Kiban.getInstance(), () -> this.sendNPCCreatePacket(player, npc));
+            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> this.sendNPCCreatePacket(player, npc));
             return;
         }
 
@@ -96,7 +106,7 @@ public class KibanEntityAI implements EntityAI {
         }
 
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(Kiban.getInstance(), () -> this.sendNPCDestroyPacket(player, npc));
+            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> this.sendNPCDestroyPacket(player, npc));
             return;
         }
 
@@ -116,7 +126,7 @@ public class KibanEntityAI implements EntityAI {
         }
 
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(Kiban.getInstance(), () -> this.sendNPCAppearanceUpdate(npc));
+            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> this.sendNPCAppearanceUpdate(npc));
             return;
         }
 
@@ -140,7 +150,7 @@ public class KibanEntityAI implements EntityAI {
         }
 
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(
+            Bukkit.getServer().getScheduler().runTask(
                     Kiban.getInstance(),
                     () -> this.applyRotation(mannequin, yaw, pitch, headOnly)
             );
@@ -163,7 +173,7 @@ public class KibanEntityAI implements EntityAI {
         }
 
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(Kiban.getInstance(), () -> {
+            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> {
                 if (mannequin.isValid()) {
                     mannequin.swingMainHand();
                 }
@@ -183,7 +193,7 @@ public class KibanEntityAI implements EntityAI {
         }
 
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(Kiban.getInstance(), () -> this.sendNPCGlowUpdate(npc));
+            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> this.sendNPCGlowUpdate(npc));
             return;
         }
 
@@ -192,7 +202,7 @@ public class KibanEntityAI implements EntityAI {
         mannequin.setGlowing(npc.isGlowing());
 
         if (flipped) {
-            Bukkit.getScheduler().runTask(
+            Bukkit.getServer().getScheduler().runTask(
                     Kiban.getInstance(),
                     () -> this.applyGlowToViewers(npc, mannequin)
             );
@@ -222,7 +232,7 @@ public class KibanEntityAI implements EntityAI {
         }
 
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(Kiban.getInstance(), () -> this.sendNPCGlowUpdate(player, npc));
+            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> this.sendNPCGlowUpdate(player, npc));
             return;
         }
 
@@ -235,20 +245,20 @@ public class KibanEntityAI implements EntityAI {
             return;
         }
 
-        ChatColor color = npc.getGlowColor(player);
+        NamedTextColor color = npc.getGlowColor(player);
 
-        PlayerTeam team = new PlayerTeam(GLOW_SCOREBOARD, glowTeamName(npc));
+        PlayerTeam team = new PlayerTeam(GLOW_SCOREBOARD, this.glowTeamName(npc));
         Set<UUID> holders = this.glowTeamViewers.computeIfAbsent(npc.getId(), id -> ConcurrentHashMap.newKeySet());
 
         if (color == null) {
             if (holders.remove(player.getUniqueId())) {
-                send(player, ClientboundSetPlayerTeamPacket.createRemovePacket(team));
+                this.send(player, ClientboundSetPlayerTeamPacket.createRemovePacket(team));
             }
         } else {
-            team.setColor(Optional.of(toTeamColor(color)));
+            this.applyTeamColor(team, color);
             team.getPlayers().add(mannequin.getUniqueId().toString());
 
-            send(player, ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(team, true));
+            this.send(player, ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(team, true));
 
             holders.add(player.getUniqueId());
         }
@@ -256,15 +266,15 @@ public class KibanEntityAI implements EntityAI {
         boolean glowing = color != null;
 
         if (glowing != mannequin.isGlowing()) {
-            send(player, sharedFlagsPacket(mannequin, glowing));
+            this.send(player, this.sharedFlagsPacket(mannequin, glowing));
         }
     }
 
-    private static String glowTeamName(NPC npc) {
+    private String glowTeamName(NPC npc) {
         return "kk_glow_" + npc.getId();
     }
 
-    private static Packet<?> sharedFlagsPacket(Mannequin mannequin, boolean glowing) {
+    private Packet<?> sharedFlagsPacket(Mannequin mannequin, boolean glowing) {
         net.minecraft.world.entity.Entity handle = CraftBridge.handle(mannequin);
 
         byte flags = 0;
@@ -279,11 +289,11 @@ public class KibanEntityAI implements EntityAI {
 
         return new ClientboundSetEntityDataPacket(
                 mannequin.getEntityId(),
-                Collections.singletonList(sharedFlagsValue(flags))
+                Collections.singletonList(this.sharedFlagsValue(flags))
         );
     }
 
-    private static SynchedEntityData.DataValue<Byte> sharedFlagsValue(byte flags) {
+    private SynchedEntityData.DataValue<Byte> sharedFlagsValue(byte flags) {
         return SHARED_FLAGS != null
                 ? SynchedEntityData.DataValue.create(SHARED_FLAGS, flags)
                 : new SynchedEntityData.DataValue<>(0, EntityDataSerializers.BYTE, flags);
@@ -301,22 +311,22 @@ public class KibanEntityAI implements EntityAI {
         }
     }
 
-    private static TeamColor toTeamColor(ChatColor color) {
+    private void applyTeamColor(PlayerTeam team, NamedTextColor color) {
         try {
-            return TeamColor.valueOf(color.name());
+            team.setColor(Optional.of(TeamColor.valueOf(color.toString().toUpperCase(Locale.ROOT))));
         } catch (IllegalArgumentException e) {
-            return TeamColor.WHITE;
+            team.setColor(Optional.of(TeamColor.WHITE));
         }
     }
 
-    private static void send(Player player, Packet<?> packet) {
+    private void send(Player player, Packet<?> packet) {
         CraftBridge.handle(player).connection.send(packet);
     }
 
     private boolean isFacing(Mannequin mannequin, float yaw, float pitch, boolean headOnly) {
-        net.minecraft.world.entity.decoration.Mannequin handle = handle(mannequin);
+        net.minecraft.world.entity.decoration.Mannequin handle = this.handle(mannequin);
 
-        if (Math.abs(net.minecraft.util.Mth.degreesDifference(handle.getYHeadRot(), yaw)) >= ROTATION_EPSILON) {
+        if (Math.abs(Mth.degreesDifference(handle.getYHeadRot(), yaw)) >= ROTATION_EPSILON) {
             return false;
         }
 
@@ -329,7 +339,7 @@ public class KibanEntityAI implements EntityAI {
             return;
         }
 
-        net.minecraft.world.entity.decoration.Mannequin handle = handle(mannequin);
+        net.minecraft.world.entity.decoration.Mannequin handle = this.handle(mannequin);
 
         handle.setYHeadRot(yaw);
 
@@ -355,7 +365,7 @@ public class KibanEntityAI implements EntityAI {
             return;
         }
 
-        Bukkit.getScheduler().runTask(Kiban.getInstance(), mannequin::remove);
+        Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), mannequin::remove);
     }
 
     @Override
@@ -367,7 +377,7 @@ public class KibanEntityAI implements EntityAI {
         }
 
         gg.saki.kiban.entity.Entity entity = Kiban.getInstance()
-                .getModule(gg.saki.kiban.entity.EntityModule.class)
+                .getModule(EntityModule.class)
                 .getEntityById(npcId);
 
         return (entity instanceof NPC) ? (NPC) entity : null;
@@ -385,7 +395,7 @@ public class KibanEntityAI implements EntityAI {
         }
 
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(Kiban.getInstance(), () -> this.getOrCreateMannequin(npc));
+            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> this.getOrCreateMannequin(npc));
             return null;
         }
 
@@ -419,7 +429,7 @@ public class KibanEntityAI implements EntityAI {
             mannequin.teleport(target);
         }
 
-        net.minecraft.world.entity.decoration.Mannequin handle = handle(mannequin);
+        net.minecraft.world.entity.decoration.Mannequin handle = this.handle(mannequin);
 
         handle.setProfile(ResolvableProfile.createResolved(npc.getProfile()));
 
@@ -427,16 +437,16 @@ public class KibanEntityAI implements EntityAI {
         mannequin.setImmovable(npc.isImmovable());
         mannequin.setMainHand(npc.getMainHand() == NPCMainHand.LEFT ? MainHand.LEFT : MainHand.RIGHT);
 
-        handle.setPose(toNmsPose(npc.getPose()));
+        handle.setPose(this.toNmsPose(npc.getPose()));
 
         handle.setHideDescription(npc.isHideDescription());
-        handle.setDescription(toDescription(npc.getDescription()));
+        handle.setDescription(this.toDescription(npc.getDescription()));
 
         Set<NPCModelPart> hidden = npc.getHiddenModelParts();
         byte layers = 0;
 
         for (PlayerModelPart part : PlayerModelPart.values()) {
-            if (!hidden.contains(toNpcModelPart(part))) {
+            if (!hidden.contains(this.toNpcModelPart(part))) {
                 layers |= (byte) part.getMask();
             }
         }
@@ -483,11 +493,11 @@ public class KibanEntityAI implements EntityAI {
         return true;
     }
 
-    private static net.minecraft.world.entity.decoration.Mannequin handle(Mannequin mannequin) {
+    private net.minecraft.world.entity.decoration.Mannequin handle(Mannequin mannequin) {
         return (net.minecraft.world.entity.decoration.Mannequin) CraftBridge.handle(mannequin);
     }
 
-    private static Pose toNmsPose(NPCPose pose) {
+    private Pose toNmsPose(NPCPose pose) {
 
         if (pose == null) {
             return Pose.STANDING;
@@ -507,7 +517,7 @@ public class KibanEntityAI implements EntityAI {
         }
     }
 
-    private static Component toDescription(String description) {
+    private Component toDescription(String description) {
 
         if (description == null || description.isEmpty()) {
             return net.minecraft.world.entity.decoration.Mannequin.DEFAULT_DESCRIPTION;
@@ -518,7 +528,7 @@ public class KibanEntityAI implements EntityAI {
         return lines.length == 0 ? net.minecraft.world.entity.decoration.Mannequin.DEFAULT_DESCRIPTION : lines[0];
     }
 
-    private static NPCModelPart toNpcModelPart(PlayerModelPart part) {
+    private NPCModelPart toNpcModelPart(PlayerModelPart part) {
         switch (part) {
             case CAPE:
                 return NPCModelPart.CAPE;
@@ -593,11 +603,6 @@ public class KibanEntityAI implements EntityAI {
     }
 
 
-    private final gg.saki.kiban.entity.type.hologram.render.HologramRenderer hologramRenderer =
-            new gg.saki.kiban.v26_2.hologram.DisplayHologramRenderer();
-
-    @Override
-    public gg.saki.kiban.entity.type.hologram.render.HologramRenderer getHologramRenderer() {
-        return this.hologramRenderer;
-    }
+    @Getter private final HologramRenderer hologramRenderer =
+            new DisplayHologramRenderer();
 }

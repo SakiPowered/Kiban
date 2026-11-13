@@ -1,5 +1,7 @@
 package gg.saki.kiban.scoreboard.entry;
 
+import gg.saki.kiban.Kiban;
+import gg.saki.kiban.scoreboard.ScoreboardModule;
 import gg.saki.kiban.util.bukkit.ChatUtil;
 import gg.saki.kiban.util.bukkit.ScoreboardUtil;
 import gg.saki.kiban.util.Pair;
@@ -11,6 +13,9 @@ import gg.saki.kiban.scoreboard.Scoreboard;
 
 import java.lang.reflect.Method;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public class ScoreboardEntry {
 
@@ -68,24 +73,15 @@ public class ScoreboardEntry {
         score.setScore(position);
     }
 
-    private static Method COMPONENT_PREFIX;
-    private static boolean COMPONENT_PREFIX_LOOKED_UP;
-
     private boolean setComponentPrefix(Component prefix) {
-        if (!COMPONENT_PREFIX_LOOKED_UP) {
-            COMPONENT_PREFIX_LOOKED_UP = true;
-            try {
-                COMPONENT_PREFIX = Team.class.getMethod("prefix", Component.class);
-            } catch (Throwable ignored) {
-            }
-        }
+        Method method = Kiban.getInstance().getModule(ScoreboardModule.class).getComponentPrefix();
 
-        if (COMPONENT_PREFIX == null) {
+        if (method == null) {
             return false;
         }
 
         try {
-            COMPONENT_PREFIX.invoke(this.team, prefix);
+            method.invoke(this.team, prefix);
             this.team.setSuffix("");
             return true;
         } catch (Throwable ignored) {

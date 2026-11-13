@@ -82,14 +82,6 @@
         </dependency>
 
         <dependency>
-            <groupId>ggs</groupId>
-            <artifactId>ViaVersion</artifactId>
-            <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/libs/ViaVersion-5.2.1-downgraded.jar</systemPath>
-        </dependency>
-
-        <dependency>
             <groupId>com.lunarclient</groupId>
             <artifactId>apollo-api</artifactId>
             <version>1.2.8</version>
@@ -129,13 +121,6 @@
             <artifactId>adventure-text-serializer-plain</artifactId>
             <version>4.25.0</version>
             <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>mkremins</groupId>
-            <artifactId>fanciful</artifactId>
-            <version>0.4.0-SNAPSHOT</version>
-            <scope>compile</scope>
         </dependency>
     </dependencies>
 </project>

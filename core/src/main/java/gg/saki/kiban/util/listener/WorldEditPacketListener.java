@@ -12,7 +12,10 @@ import org.bukkit.event.Listener;
 import java.util.Arrays;
 import java.util.List;
 
-public final class WorldEditPacketListener extends PacketListenerAbstract implements Listener {
+/**
+ * @author ROH0N
+ */
+public class WorldEditPacketListener extends PacketListenerAbstract implements Listener {
 
     private static final List<String> BLOCKED = Arrays.asList("targetoffset", "brush", "br", "to");
 

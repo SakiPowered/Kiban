@@ -8,9 +8,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * @author ROH0N
+ */
 @Getter
 @RequiredArgsConstructor
-public final class OpenDialog {
+public class OpenDialog {
 
     private final DialogMenu menu;
     private final int session;
@@ -22,11 +25,6 @@ public final class OpenDialog {
     // last known input values, kept so refreshing the dialog doesn't reset what the player entered
     private final Map<String, Object> values;
 
-    /**
-     * Reads the submitted input values, firing {@link DialogInput#onChange} for each one that changed.
-     *
-     * @return whether a changed input requested a refresh
-     */
     public boolean applyInputs(Player player, DialogResponse response) {
         boolean refresh = false;
 

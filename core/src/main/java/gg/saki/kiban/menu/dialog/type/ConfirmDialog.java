@@ -4,6 +4,7 @@ import gg.saki.kiban.menu.Menu;
 import gg.saki.kiban.menu.dialog.DialogButton;
 import gg.saki.kiban.menu.dialog.DialogMenu;
 import gg.saki.kiban.menu.dialog.button.DialogActionButton;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;
@@ -11,6 +12,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * @author ROH0N
+ */
+@RequiredArgsConstructor
 public class ConfirmDialog extends DialogMenu {
 
     private final String title;
@@ -18,11 +23,6 @@ public class ConfirmDialog extends DialogMenu {
 
     private List<String> body = Collections.emptyList();
     private Consumer<Player> back = null;
-
-    public ConfirmDialog(String title, Consumer<Player> onConfirm) {
-        this.title = title;
-        this.onConfirm = onConfirm;
-    }
 
     public ConfirmDialog withBody(String... lines) {
         this.body = Arrays.asList(lines);
@@ -74,7 +74,7 @@ public class ConfirmDialog extends DialogMenu {
         if (this.back != null) {
             this.back.accept(player);
         } else {
-            DialogMenu.close(player);
+            this.close(player);
         }
     }
 }

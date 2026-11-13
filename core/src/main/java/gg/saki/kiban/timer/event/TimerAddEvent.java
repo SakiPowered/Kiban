@@ -1,11 +1,16 @@
 package gg.saki.kiban.timer.event;
 
 import gg.saki.kiban.timer.TimerType;
+import lombok.Data;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 
+/**
+ * @author ROH0N
+ */
+@Data
 public class TimerAddEvent extends Event implements Cancellable {
 
     private static final HandlerList HANDLERS = new HandlerList();
@@ -20,40 +25,6 @@ public class TimerAddEvent extends Event implements Cancellable {
         this.timer = timer;
         this.player = player;
         this.duration = duration;
-    }
-
-    public TimerType getTimer() {
-        return this.timer;
-    }
-
-    public Player getPlayer() {
-        return this.player;
-    }
-
-    public long getDuration() {
-        return this.duration;
-    }
-
-    public void setDuration(long duration) {
-        this.duration = duration;
-    }
-
-    public boolean isPaused() {
-        return this.paused;
-    }
-
-    public void setPaused(boolean paused) {
-        this.paused = paused;
-    }
-
-    @Override
-    public boolean isCancelled() {
-        return this.cancelled;
-    }
-
-    @Override
-    public void setCancelled(boolean cancelled) {
-        this.cancelled = cancelled;
     }
 
     @Override

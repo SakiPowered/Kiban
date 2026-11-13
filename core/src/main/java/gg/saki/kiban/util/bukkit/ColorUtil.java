@@ -1,8 +1,13 @@
 package gg.saki.kiban.util.bukkit;
 
 import lombok.experimental.UtilityClass;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.serializer.legacy.LegacyFormat;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.apache.commons.lang.WordUtils;
-import org.bukkit.ChatColor;
+import org.bukkit.Color;
 import org.bukkit.DyeColor;
 
 import java.util.HashMap;
@@ -10,43 +15,50 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class ColorUtil {
+
+    public final char COLOR_CHAR = LegacyComponentSerializer.SECTION_CHAR;
+
+    private final String LEGACY_CODES = "0123456789abcdefklmnor";
 
     private final Pattern HEX_SHORTHAND = Pattern.compile("[&§]#([0-9a-fA-F]{6})");
     private final Pattern HEX_EXPANDED = Pattern.compile("§x((?:§[0-9a-fA-F]){6})");
     private final Pattern MINI_HEX = Pattern.compile("<(?:#|colou?r:#)([0-9a-fA-F]{6})>", Pattern.CASE_INSENSITIVE);
     private final Pattern GRADIENT = Pattern.compile("<gradient:(#?[0-9a-fA-F]{6}(?::#?[0-9a-fA-F]{6})+)>", Pattern.CASE_INSENSITIVE);
 
-    private final Map<ChatColor, DyeColor> colorToDyeColor = new HashMap<>();
-    private final Map<DyeColor, ChatColor> dyeColorToColor = new HashMap<>();
-    private final Map<ChatColor, String> colorToDisplayName = new HashMap<>();
+    private final Map<NamedTextColor, DyeColor> colorToDyeColor = new HashMap<>();
+    private final Map<DyeColor, NamedTextColor> dyeColorToColor = new HashMap<>();
+    private final Map<NamedTextColor, String> colorToDisplayName = new HashMap<>();
     private final Map<DyeColor, String> dyeColorToDisplayName = new HashMap<>();
 
     static {
-        colorToDyeColor.put(ChatColor.BLACK, DyeColor.BLACK);
-        colorToDyeColor.put(ChatColor.DARK_BLUE, DyeColor.BLUE);
-        colorToDyeColor.put(ChatColor.DARK_GREEN, DyeColor.GREEN);
-        colorToDyeColor.put(ChatColor.DARK_AQUA, DyeColor.CYAN);
-        colorToDyeColor.put(ChatColor.DARK_RED, DyeColor.RED);
-        colorToDyeColor.put(ChatColor.DARK_PURPLE, DyeColor.PURPLE);
-        colorToDyeColor.put(ChatColor.GOLD, DyeColor.ORANGE);
-        colorToDyeColor.put(ChatColor.GRAY, DyeColor.LIGHT_GRAY);
-        colorToDyeColor.put(ChatColor.DARK_GRAY, DyeColor.GRAY);
-        colorToDyeColor.put(ChatColor.BLUE, DyeColor.BLUE);
-        colorToDyeColor.put(ChatColor.GREEN, DyeColor.LIME);
-        colorToDyeColor.put(ChatColor.AQUA, DyeColor.LIGHT_BLUE);
-        colorToDyeColor.put(ChatColor.RED, DyeColor.RED);
-        colorToDyeColor.put(ChatColor.LIGHT_PURPLE, DyeColor.PINK);
-        colorToDyeColor.put(ChatColor.YELLOW, DyeColor.YELLOW);
+        colorToDyeColor.put(NamedTextColor.BLACK,        DyeColor.BLACK);
+        colorToDyeColor.put(NamedTextColor.DARK_BLUE,    DyeColor.BLUE);
+        colorToDyeColor.put(NamedTextColor.DARK_GREEN,   DyeColor.GREEN);
+        colorToDyeColor.put(NamedTextColor.DARK_AQUA,    DyeColor.CYAN);
+        colorToDyeColor.put(NamedTextColor.DARK_RED,     DyeColor.RED);
+        colorToDyeColor.put(NamedTextColor.DARK_PURPLE,  DyeColor.PURPLE);
+        colorToDyeColor.put(NamedTextColor.GOLD,         DyeColor.ORANGE);
+        colorToDyeColor.put(NamedTextColor.GRAY,         DyeColor.LIGHT_GRAY);
+        colorToDyeColor.put(NamedTextColor.DARK_GRAY,    DyeColor.GRAY);
+        colorToDyeColor.put(NamedTextColor.BLUE,         DyeColor.BLUE);
+        colorToDyeColor.put(NamedTextColor.GREEN,        DyeColor.LIME);
+        colorToDyeColor.put(NamedTextColor.AQUA,         DyeColor.LIGHT_BLUE);
+        colorToDyeColor.put(NamedTextColor.RED,          DyeColor.RED);
+        colorToDyeColor.put(NamedTextColor.LIGHT_PURPLE, DyeColor.PINK);
+        colorToDyeColor.put(NamedTextColor.YELLOW,       DyeColor.YELLOW);
 
-        for (ChatColor color : ChatColor.values()) {
+        for (NamedTextColor color : NamedTextColor.NAMES.values()) {
 
             if (colorToDyeColor.containsKey(color)) {
                 dyeColorToColor.put(colorToDyeColor.get(color), color);
             }
 
-            colorToDisplayName.put(color, WordUtils.capitalizeFully(color.name().toLowerCase().replace("_", " ")));
+            colorToDisplayName.put(color, WordUtils.capitalizeFully(color.toString().replace("_", " ")));
         }
 
         for (DyeColor color : DyeColor.values()) {
@@ -54,7 +66,7 @@ public class ColorUtil {
         }
     }
 
-    public String getName(ChatColor color) {
+    public String getName(NamedTextColor color) {
         return colorToDisplayName.get(color);
     }
 
@@ -62,49 +74,55 @@ public class ColorUtil {
         return dyeColorToDisplayName.get(color);
     }
 
-    public DyeColor getDyeColor(ChatColor color) {
+    public DyeColor getDyeColor(NamedTextColor color) {
         DyeColor dyeColor = colorToDyeColor.get(color);
         return (dyeColor != null) ? dyeColor : DyeColor.WHITE;
     }
 
-    public ChatColor getChatColor(DyeColor color) {
-        ChatColor chatColor = dyeColorToColor.get(color);
-        return (chatColor != null) ? chatColor : ChatColor.WHITE;
+    public NamedTextColor getTextColor(DyeColor color) {
+        NamedTextColor textColor = dyeColorToColor.get(color);
+        return (textColor != null) ? textColor : NamedTextColor.WHITE;
     }
 
-    public byte getWoolColor(ChatColor color) {
-        DyeColor dyeColor = colorToDyeColor.get(color);
-        return (dyeColor != null ? dyeColor : DyeColor.WHITE).getWoolData();
+    public NamedTextColor getTextColorByChar(char charValue) {
+        LegacyFormat format = LegacyComponentSerializer.parseChar(charValue);
+        return format != null && format.color() instanceof NamedTextColor ? (NamedTextColor) format.color() : NamedTextColor.WHITE;
     }
 
-    public ChatColor getChatColorByChar(char charValue) {
-        ChatColor chatColor = ChatColor.getByChar(charValue);
-        return (chatColor != null) ? chatColor : ChatColor.WHITE;
-    }
-
-    private final String COLOR_CODES = "0123456789abcdef";
-
-    public ChatColor getFirstChatColor(String text) {
+    public NamedTextColor getFirstTextColor(String text) {
         if (text == null) {
-            return ChatColor.WHITE;
+            return null;
         }
 
         for (int i = 0; i < text.length() - 1; i++) {
             char c = text.charAt(i);
-            if (c != ChatColor.COLOR_CHAR && c != '&') {
+            if (c != COLOR_CHAR && c != '&') {
                 continue;
             }
 
-            char code = Character.toLowerCase(text.charAt(i + 1));
-            if (COLOR_CODES.indexOf(code) > -1) {
-                ChatColor color = ChatColor.getByChar(code);
-                if (color != null) {
-                    return color;
-                }
+            LegacyFormat format = LegacyComponentSerializer.parseChar(text.charAt(i + 1));
+            if (format != null && format.color() instanceof NamedTextColor) {
+                return (NamedTextColor) format.color();
             }
         }
 
-        return ChatColor.WHITE;
+        return null;
+    }
+
+    public String getLegacyCodeByIndex(int index) {
+        return String.valueOf(COLOR_CHAR) + LEGACY_CODES.charAt(index);
+    }
+
+    public String legacy(NamedTextColor color) {
+        return LegacyComponentSerializer.legacySection().serialize(Component.text(" ", color)).replace(" ", "");
+    }
+
+    public String translateAmpersand(String text) {
+        return text == null ? null : LegacyComponentSerializer.legacySection().serialize(LegacyComponentSerializer.legacyAmpersand().deserialize(text));
+    }
+
+    public String stripColor(String text) {
+        return text == null ? null : PlainTextComponentSerializer.plainText().serialize(LegacyComponentSerializer.legacySection().deserialize(text));
     }
 
     public DyeColor getDyeColor(String colorString) {
@@ -112,7 +130,7 @@ public class ColorUtil {
         if (rgb != null) {
             return getNearestDyeColor(rgb[0], rgb[1], rgb[2]);
         }
-        return getDyeColor(getFirstChatColor(colorString));
+        return getDyeColor(getFirstTextColor(colorString));
     }
 
     public DyeColor getNearestDyeColor(int r, int g, int b) {
@@ -120,7 +138,7 @@ public class ColorUtil {
         long best = Long.MAX_VALUE;
 
         for (DyeColor dye : DyeColor.values()) {
-            org.bukkit.Color color = dye.getColor();
+            Color color = dye.getColor();
             long dr = r - color.getRed();
             long dg = g - color.getGreen();
             long db = b - color.getBlue();
@@ -210,9 +228,4 @@ public class ColorUtil {
 
         return toReturn / 255.0;
     }
-
-    public ChatColor getChatColorByIndex(int index) {
-        return ChatColor.values()[index];
-    }
-
 }

@@ -3,7 +3,7 @@ package gg.saki.kiban.menu.type;
 import gg.saki.kiban.menu.Menu;
 import gg.saki.kiban.menu.button.Button;
 import gg.saki.kiban.util.item.ItemBuilder;
-import lombok.Data;
+import lombok.AllArgsConstructor;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -14,17 +14,15 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Predicate;
 
+/**
+ * @author ROH0N
+ */
+@AllArgsConstructor
 public abstract class ConfirmMenu extends Menu {
 
     private final String title;
     private final Predicate<Boolean> predicate;
     private final Menu backup;
-
-    public ConfirmMenu(String title, Predicate<Boolean> predicate, Menu backup) {
-        this.title = title;
-        this.predicate = predicate;
-        this.backup = backup;
-    }
 
     public ConfirmMenu(String title, Predicate<Boolean> predicate) {
         this(title, predicate, null);
@@ -59,17 +57,12 @@ public abstract class ConfirmMenu extends Menu {
         return true;
     }
 
+    @AllArgsConstructor
     public static class ConfirmButton extends Button {
 
         private final boolean confirm;
         private final Predicate<Boolean> predicate;
         private final Menu backup;
-
-        public ConfirmButton(boolean confirm, Predicate<Boolean> predicate, Menu backup) {
-            this.confirm = confirm;
-            this.predicate = predicate;
-            this.backup = backup;
-        }
 
         @Override
         public ItemStack getItem(Player player) {

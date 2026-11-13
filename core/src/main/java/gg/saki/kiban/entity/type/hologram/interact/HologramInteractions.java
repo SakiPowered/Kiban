@@ -13,37 +13,37 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class HologramInteractions {
+/**
+ * @author ROH0N
+ */
+public class HologramInteractions {
 
     public static final long CLICK_COOLDOWN = 250L;
 
-    private static final Map<Integer, HologramLine> HITBOXES = new ConcurrentHashMap<>();
-    private static final Map<UUID, HologramLine> TARGETS = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> LAST_CLICK = new ConcurrentHashMap<>();
+    private final Map<Integer, HologramLine> hitboxes = new ConcurrentHashMap<>();
+    private final Map<UUID, HologramLine> targets = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastClick = new ConcurrentHashMap<>();
 
-    private HologramInteractions() {
+    public void registerHitbox(int entityId, HologramLine line) {
+        this.hitboxes.put(entityId, line);
     }
 
-    public static void registerHitbox(int entityId, HologramLine line) {
-        HITBOXES.put(entityId, line);
+    public void unregisterHitbox(int entityId) {
+        this.hitboxes.remove(entityId);
     }
 
-    public static void unregisterHitbox(int entityId) {
-        HITBOXES.remove(entityId);
+    public HologramLine getByHitbox(int entityId) {
+        return this.hitboxes.get(entityId);
     }
 
-    public static HologramLine getByHitbox(int entityId) {
-        return HITBOXES.get(entityId);
+    public HologramLine getTarget(Player player) {
+        return this.targets.get(player.getUniqueId());
     }
 
-    public static HologramLine getTarget(Player player) {
-        return TARGETS.get(player.getUniqueId());
-    }
-
-    public static void retarget(Player player, HologramLine line) {
+    public void retarget(Player player, HologramLine line) {
         HologramLine previous = line == null
-                ? TARGETS.remove(player.getUniqueId())
-                : TARGETS.put(player.getUniqueId(), line);
+                ? this.targets.remove(player.getUniqueId())
+                : this.targets.put(player.getUniqueId(), line);
 
         if (previous == line) {
             return;
@@ -56,29 +56,29 @@ public final class HologramInteractions {
         }
     }
 
-    public static void release(Player player, HologramLine line, boolean restore) {
-        if (TARGETS.remove(player.getUniqueId(), line) && restore) {
+    public void release(Player player, HologramLine line, boolean restore) {
+        if (this.targets.remove(player.getUniqueId(), line) && restore) {
             line.hoverExit(player);
         }
     }
 
-    public static void forget(HologramLine line) {
-        TARGETS.values().removeIf(it -> it == line);
+    public void forget(HologramLine line) {
+        this.targets.values().removeIf(it -> it == line);
     }
 
-    public static void forget(UUID uuid) {
-        TARGETS.remove(uuid);
-        LAST_CLICK.remove(uuid);
+    public void forget(UUID uuid) {
+        this.targets.remove(uuid);
+        this.lastClick.remove(uuid);
     }
 
-    public static boolean isTargeted(HologramLine line) {
-        return TARGETS.containsValue(line);
+    public boolean isTargeted(HologramLine line) {
+        return this.targets.containsValue(line);
     }
 
-    public static List<Player> targeting(HologramLine line) {
+    public List<Player> targeting(HologramLine line) {
         List<Player> players = new ArrayList<>();
 
-        for (Map.Entry<UUID, HologramLine> entry : TARGETS.entrySet()) {
+        for (Map.Entry<UUID, HologramLine> entry : this.targets.entrySet()) {
             if (entry.getValue() != line) {
                 continue;
             }
@@ -91,7 +91,7 @@ public final class HologramInteractions {
         return players;
     }
 
-    public static boolean click(Player player, HologramLine line, EntityInteractAction action) {
+    public boolean click(Player player, HologramLine line, EntityInteractAction action) {
         Hologram hologram = line.getParent();
 
         if (hologram == null || !line.isClickable() || !line.isSpawned()) {
@@ -103,11 +103,11 @@ public final class HologramInteractions {
         }
 
         long now = System.currentTimeMillis();
-        Long last = LAST_CLICK.get(player.getUniqueId());
+        Long last = this.lastClick.get(player.getUniqueId());
         if (last != null && now - last < CLICK_COOLDOWN) {
             return false;
         }
-        LAST_CLICK.put(player.getUniqueId(), now);
+        this.lastClick.put(player.getUniqueId(), now);
 
         HologramLineClickEvent event = new HologramLineClickEvent(player, hologram, line, hologram.getLines().indexOf(line), action);
         Bukkit.getServer().getPluginManager().callEvent(event);

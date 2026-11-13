@@ -5,6 +5,9 @@ import gg.saki.kiban.command.processor.Processor;
 import java.util.ArrayList;
 import java.util.regex.Matcher;
 
+/**
+ * @author ROH0N
+ */
 public class ArgumentProcessor implements Processor<String[], Argument> {
 
     @Override
@@ -17,7 +20,7 @@ public class ArgumentProcessor implements Processor<String[], Argument> {
                 continue;
             }
 
-            if (it.charAt(0) == '-' && !it.equals("-") && matches(it)) {
+            if (it.charAt(0) == '-' && !it.equals("-") && this.matches(it)) {
                 String flag = this.getFlagName(it);
 
                 if (flag != null) {

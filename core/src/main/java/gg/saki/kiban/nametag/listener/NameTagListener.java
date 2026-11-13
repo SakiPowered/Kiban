@@ -3,9 +3,8 @@ package gg.saki.kiban.nametag.listener;
 import gg.saki.kiban.Kiban;
 import com.lunarclient.apollo.Apollo;
 import com.lunarclient.apollo.player.ApolloPlayer;
+import gg.saki.kiban.nametag.NameTag;
 import gg.saki.kiban.nametag.NameTagModule;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -16,12 +15,15 @@ import org.bukkit.potion.PotionEffectType;
 
 import java.util.Optional;
 
-public final class NameTagListener implements Listener {
+/**
+ * @author ROH0N
+ */
+public class NameTagListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     private void onPlayerJoin(PlayerJoinEvent event) {
 
-        var tag = Kiban.getInstance().getModule(NameTagModule.class).create(event.getPlayer());
+        NameTag tag = Kiban.getInstance().getModule(NameTagModule.class).create(event.getPlayer());
 
         Optional<ApolloPlayer> apolloPlayer = Apollo.getPlayerManager().getPlayer(event.getPlayer().getUniqueId());
 

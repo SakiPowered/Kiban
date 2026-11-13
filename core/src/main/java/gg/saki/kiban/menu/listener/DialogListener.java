@@ -19,7 +19,10 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-public final class DialogListener extends PacketListenerAbstract implements Listener {
+/**
+ * @author ROH0N
+ */
+public class DialogListener extends PacketListenerAbstract implements Listener {
 
     public DialogListener() {
         super(PacketListenerPriority.NORMAL);
@@ -54,7 +57,7 @@ public final class DialogListener extends PacketListenerAbstract implements List
         int session;
         try {
             session = Integer.parseInt(path[1]);
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException e) {
             return;
         }
 
@@ -101,7 +104,7 @@ public final class DialogListener extends PacketListenerAbstract implements List
         }
 
         if (closing) {
-            DialogMenu.close(player);
+            open.getMenu().close(player);
         } else if (refresh || button.isRefresh(player)) {
             open.getMenu().update(player);
         }
@@ -111,7 +114,7 @@ public final class DialogListener extends PacketListenerAbstract implements List
         try {
             int index = Integer.parseInt(target);
             return index >= 0 && index < open.getButtons().size() ? open.getButtons().get(index) : null;
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException e) {
             return null;
         }
     }

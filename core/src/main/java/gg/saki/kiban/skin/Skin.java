@@ -3,6 +3,9 @@ package gg.saki.kiban.skin;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * @author ROH0N
+ */
 @Data
 @RequiredArgsConstructor
 public class Skin {

@@ -1,5 +1,7 @@
 package gg.saki.kiban.util;
 
+import java.util.logging.Logger;
+import java.util.logging.Level;
 import lombok.experimental.UtilityClass;
 
 import java.io.File;
@@ -14,8 +16,14 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class ZipUtil {
+
+    private final Logger LOGGER = Logger.getLogger("Kiban");
+
 
     public File zip(String sourcDirPath, String zipPath) throws IOException {
 
@@ -32,8 +40,8 @@ public class ZipUtil {
                                 zipOutputStream.putNextEntry(zipEntry);
                                 Files.copy(path, zipOutputStream);
                                 zipOutputStream.closeEntry();
-                            } catch (IOException ex) {
-                                ex.printStackTrace();
+                            } catch (IOException e) {
+                                LOGGER.log(Level.SEVERE, "Failed to zip " + path, e);
                             }
                         });
             }

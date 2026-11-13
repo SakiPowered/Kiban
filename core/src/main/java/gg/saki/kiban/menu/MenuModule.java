@@ -2,25 +2,29 @@ package gg.saki.kiban.menu;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.KibanModule;
+import gg.saki.kiban.module.data.KibanModule;
 import gg.saki.kiban.menu.dialog.OpenDialog;
 import gg.saki.kiban.menu.item.listener.ItemMenuListener;
 import gg.saki.kiban.menu.listener.DialogListener;
 import gg.saki.kiban.menu.listener.MenuListener;
 import gg.saki.kiban.menu.scheduler.MenuScheduler;
 import org.bukkit.event.Listener;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * @author ROH0N
+ */
 public class MenuModule extends KibanModule<Kiban> {
 
     private final ConcurrentHashMap<UUID, Menu> menus = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<UUID, OpenDialog> dialogs = new ConcurrentHashMap<>();
+    private final AtomicInteger dialogSessions = new AtomicInteger();
 
     private final DialogListener dialogListener = new DialogListener();
-
-    public MenuModule() {
-    }
 
     @Override
     public void onEnable(Kiban shard) {
@@ -30,7 +34,8 @@ public class MenuModule extends KibanModule<Kiban> {
     }
 
     @Override
-    public void onDisable(Kiban shard) {}
+    public void onDisable(Kiban shard) {
+    }
 
     @Override
     public List<Listener> getListeners() {
@@ -72,5 +77,9 @@ public class MenuModule extends KibanModule<Kiban> {
 
     public OpenDialog removeDialog(UUID uuid) {
         return this.dialogs.remove(uuid);
+    }
+
+    public int nextDialogSession() {
+        return this.dialogSessions.incrementAndGet();
     }
 }

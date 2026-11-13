@@ -1,13 +1,15 @@
 package gg.saki.kiban.command.bukkit;
 
 import gg.saki.kiban.command.data.CommandMeta;
-import org.apache.commons.lang.StringUtils;
-import org.bukkit.ChatColor;
+import gg.saki.kiban.util.bukkit.ChatUtil;
 import org.bukkit.command.CommandSender;
 import org.bukkit.help.HelpTopic;
 
 import java.util.Set;
 
+/**
+ * @author ROH0N
+ */
 public class BukkitCommandTopic extends HelpTopic {
 
     private final CommandMeta meta;
@@ -24,29 +26,16 @@ public class BukkitCommandTopic extends HelpTopic {
             this.shortText = description.substring(0, 32);
         }
 
-        StringBuilder stringBuilder = new StringBuilder();
-
-        stringBuilder.append(ChatColor.GOLD);
-        stringBuilder.append("Description: ");
-        stringBuilder.append(ChatColor.WHITE);
-        stringBuilder.append(this.meta.getDescription());
-        stringBuilder.append("\n");
-        stringBuilder.append(ChatColor.GOLD);
-        stringBuilder.append("Usage: ");
-        stringBuilder.append(ChatColor.WHITE);
-        stringBuilder.append(this.meta.getUsageForHelpTopic());
+        String text = "<gold>Description: <white>" + ChatUtil.escape(description)
+                + "<newline><gold>Usage: <white>" + ChatUtil.escape(this.meta.getUsageForHelpTopic());
 
         if (aliases != null && !aliases.isEmpty()) {
-            stringBuilder.append("\n");
-            stringBuilder.append(ChatColor.GOLD);
-            stringBuilder.append("Aliases: ");
-            stringBuilder.append(ChatColor.WHITE);
-            stringBuilder.append(StringUtils.join(aliases, ", "));
+            text += "<newline><gold>Aliases: <white>" + ChatUtil.escape(String.join(", ", aliases));
         }
 
         this.amendedPermission = this.meta.getPermission();
 
-        this.fullText = stringBuilder.toString();
+        this.fullText = ChatUtil.legacy(text);
     }
 
     @Override

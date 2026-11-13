@@ -1,8 +1,10 @@
 package gg.saki.kiban.command.data.parameter.impl;
 
+import gg.saki.kiban.util.bukkit.ChatUtil;
 import gg.saki.kiban.command.data.parameter.ParameterAdapter;
+import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -10,7 +12,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * @author ROH0N
+ */
 public class PlayerParameterAdapter implements ParameterAdapter<Player> {
+
+    @Getter @Setter private boolean allowHiddenPlayers = false;
 
     @Override
     public Player transform(CommandSender sender, String source) {
@@ -21,8 +28,8 @@ public class PlayerParameterAdapter implements ParameterAdapter<Player> {
 
         Player player = Bukkit.getServer().getPlayer(source);
 
-        if (player == null || (sender instanceof Player && !((Player) sender).canSee(player) && !ALLOW_HIDDEN_PLAYERS)) {
-            sender.sendMessage(ChatColor.RED + "No player with the name \"" + source + "\" found.");
+        if (player == null || (sender instanceof Player && !((Player) sender).canSee(player) && !this.allowHiddenPlayers)) {
+            ChatUtil.send(sender, "<red>No player with the name \"" + ChatUtil.escape(source) + "\" found.");
             return null;
         }
 
@@ -46,7 +53,6 @@ public class PlayerParameterAdapter implements ParameterAdapter<Player> {
         }).map(Player::getName).collect(Collectors.toList());
     }
 
-    public static boolean ALLOW_HIDDEN_PLAYERS = false;
 
     public static final String SELF_KEY_WORD = "-0*self*0-";
     public static final String IGNORE_HIDDEN_FLAG = "IGNORE_HIDDEN";

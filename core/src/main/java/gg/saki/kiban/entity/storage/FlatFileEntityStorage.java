@@ -1,5 +1,7 @@
 package gg.saki.kiban.entity.storage;
 
+import gg.saki.kiban.Kiban;
+import java.util.logging.Level;
 import gg.saki.kiban.entity.Entity;
 import gg.saki.kiban.entity.EntityStorage;
 import gg.saki.kiban.gson.GsonUtil;
@@ -15,6 +17,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+/**
+ * @author ROH0N
+ */
 public class FlatFileEntityStorage implements EntityStorage {
 
     private final JavaPlugin instance;
@@ -23,7 +28,7 @@ public class FlatFileEntityStorage implements EntityStorage {
     public FlatFileEntityStorage(JavaPlugin instance) {
         this.instance = instance;
         this.container = new File(this.instance.getDataFolder().getAbsolutePath() + "/entities");
-        ensureContainer();
+        this.ensureContainer();
     }
 
     @Override
@@ -47,8 +52,7 @@ public class FlatFileEntityStorage implements EntityStorage {
                     try (FileReader reader = new FileReader(file)) {
                         return GsonUtil.instance.fromJson(reader, Entity.class);
                     } catch (Exception e) {
-                        instance.getLogger().severe("[Entities] Failed to load entity from file: " + file.getName());
-                        e.printStackTrace();
+                        this.instance.getLogger().log(Level.SEVERE, "Failed to load entity from " + file.getName(), e);
                         return null;
                     }
                 })
@@ -64,15 +68,15 @@ public class FlatFileEntityStorage implements EntityStorage {
             if (!file.exists()) {
                 file.createNewFile();
             }
-        } catch (IOException ex) {
-            ex.printStackTrace();
+        } catch (IOException e) {
+            Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to create " + file.getName(), e);
             return;
         }
 
         try (FileWriter writer = new FileWriter(file)) {
             writer.write(GsonUtil.instance.toJson(entity));
-        } catch (IOException ex) {
-            ex.printStackTrace();
+        } catch (IOException e) {
+            Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to save " + file.getName(), e);
             return;
         }
     }
@@ -90,7 +94,7 @@ public class FlatFileEntityStorage implements EntityStorage {
 
     @Override
     public int updateAll(Entity... entities) {
-        ensureContainer();
+        this.ensureContainer();
 
         BigDecimal sum = BigDecimal.ZERO;
         for (Entity it : entities) {
@@ -98,8 +102,8 @@ public class FlatFileEntityStorage implements EntityStorage {
             try {
                 this.updateById(it);
                 result = BigDecimal.ONE;
-            } catch (Exception ex) {
-                ex.printStackTrace();
+            } catch (Exception e) {
+                Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to save an entity", e);
                 result = BigDecimal.ZERO;
             }
             sum = sum.add(result);

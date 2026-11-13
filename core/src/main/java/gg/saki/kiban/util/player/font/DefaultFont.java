@@ -4,6 +4,9 @@ import lombok.experimental.UtilityClass;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * @author ROH0N
+ */
 public enum DefaultFont {
 
     A('A', 5),
@@ -112,11 +115,11 @@ public enum DefaultFont {
     }
 
     public char getChar() {
-        return character;
+        return this.character;
     }
 
     public int getLength() {
-        return length;
+        return this.length;
     }
 
     public int getBoldLength() {
@@ -139,7 +142,7 @@ public enum DefaultFont {
             }
         }
 
-        public static DefaultFont getDefaultFontInfo(char character) {
+        public DefaultFont getDefaultFontInfo(char character) {
             DefaultFont result = values.get(character);
             return result != null ? result : DEFAULT;
         }

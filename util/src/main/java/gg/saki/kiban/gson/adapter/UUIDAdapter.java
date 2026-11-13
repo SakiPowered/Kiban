@@ -8,6 +8,9 @@ import java.io.IOException;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+/**
+ * @author ROH0N
+ */
 public class UUIDAdapter extends TypeAdapter<UUID> {
 
     private final Pattern REGEX = Pattern.compile("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})");

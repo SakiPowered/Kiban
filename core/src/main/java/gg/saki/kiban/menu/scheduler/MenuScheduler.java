@@ -6,6 +6,9 @@ import gg.saki.kiban.menu.MenuModule;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+/**
+ * @author ROH0N
+ */
 public class MenuScheduler implements Runnable {
 
     private int tick = 0;

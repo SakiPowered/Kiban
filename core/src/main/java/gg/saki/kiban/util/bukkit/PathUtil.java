@@ -6,6 +6,9 @@ import org.bukkit.block.Block;
 import org.bukkit.util.BlockIterator;
 import org.bukkit.util.Vector;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class PathUtil {
 
@@ -15,7 +18,7 @@ public class PathUtil {
             return false;
         }
 
-        final Vector direction = finish.toVector().subtract(start.toVector());
+        Vector direction = finish.toVector().subtract(start.toVector());
 
         try {
 
@@ -34,7 +37,8 @@ public class PathUtil {
 
             }
 
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
 
         return false;
     }

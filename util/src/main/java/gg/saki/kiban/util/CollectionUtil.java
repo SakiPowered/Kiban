@@ -5,6 +5,9 @@ import com.google.common.collect.Table;
 import gg.saki.kiban.util.Pair;
 import lombok.experimental.UtilityClass;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class CollectionUtil {
 

@@ -4,6 +4,7 @@ import gg.saki.kiban.menu.type.ConfirmMenu;
 import gg.saki.kiban.util.callback.Callback;
 import gg.saki.kiban.util.item.ItemBuilder;
 import gg.saki.kiban.menu.Menu;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
@@ -13,10 +14,16 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 import gg.saki.kiban.util.Pair;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public abstract class ListButton<T> extends LoadingButton {
 
@@ -41,7 +48,7 @@ public abstract class ListButton<T> extends LoadingButton {
 
     public abstract boolean isModifiable();
 
-    public abstract void startAddConversation(Player player, Callback<T> callback);
+    public abstract void startAddPrompt(Player player, Callback<T> callback);
 
     public abstract Pair<String, String> getTextFormat(T item);
 
@@ -57,7 +64,7 @@ public abstract class ListButton<T> extends LoadingButton {
         return Collections.emptyList();
     }
 
-    public static Component dropKeybindLore(TextColor color, String suffix) {
+    public Component dropKeybindLore(TextColor color, String suffix) {
         return Component.text("Drop (")
                 .color(color)
                 .append(Component.keybind("key.drop"))
@@ -161,7 +168,7 @@ public abstract class ListButton<T> extends LoadingButton {
             }
 
             if (event.getClick() == ClickType.SHIFT_LEFT) {
-                this.startAddConversation(player, new Callback<T>() {
+                this.startAddPrompt(player, new Callback<T>() {
                     @Override
                     public void callback(T callback) {
                         ListButton.this.execute(player, ListButton.this.addItem(callback, player));
@@ -201,7 +208,8 @@ public abstract class ListButton<T> extends LoadingButton {
     }
 
     @Override
-    public void onLoadingClick(Player player, InventoryClickEvent event) {}
+    public void onLoadingClick(Player player, InventoryClickEvent event) {
+    }
 
     @Override
     public boolean isRefresh(Player player) {
@@ -232,7 +240,10 @@ public abstract class ListButton<T> extends LoadingButton {
 
     @Override
     public boolean equals(Object other) {
-        if (!(other instanceof ListButton<?>)) return false;
+        if (!(other instanceof ListButton<?>)) {
+            return false;
+        }
+
         ListButton<?> that = (ListButton<?>) other;
         return this.index == that.index && Objects.equals(this.selectedItem, that.selectedItem);
     }
@@ -242,14 +253,10 @@ public abstract class ListButton<T> extends LoadingButton {
         return Objects.hash(this.index, this.selectedItem);
     }
 
+    @AllArgsConstructor
     private static class IndexedValue<T> {
         final int index;
         final T value;
-
-        IndexedValue(int index, T value) {
-            this.index = index;
-            this.value = value;
-        }
     }
 
 }

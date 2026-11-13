@@ -7,6 +7,9 @@ import gg.saki.kiban.menu.dialog.DialogResponse;
 import gg.saki.kiban.util.bukkit.ChatUtil;
 import org.bukkit.entity.Player;
 
+/**
+ * @author ROH0N
+ */
 public abstract class DialogTextInput extends DialogInput<String> {
 
     protected DialogTextInput(String key) {
@@ -38,7 +41,7 @@ public abstract class DialogTextInput extends DialogInput<String> {
         int maxLines = this.getMaxLines(player);
         TextInputControl.MultilineOptions multiline = maxLines > 1 ? new TextInputControl.MultilineOptions(maxLines, null) : null;
 
-        return new TextInputControl(clampWidth(this.getWidth(player)), ChatUtil.translate(this.getLabel(player)), true, start, limit, multiline);
+        return new TextInputControl(this.clampWidth(this.getWidth(player)), ChatUtil.translate(this.getLabel(player)), true, start, limit, multiline);
     }
 
     @Override

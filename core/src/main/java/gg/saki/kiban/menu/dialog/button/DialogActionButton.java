@@ -9,6 +9,9 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+/**
+ * @author ROH0N
+ */
 public class DialogActionButton extends DialogButton {
 
     private final String label;

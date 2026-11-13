@@ -1,7 +1,7 @@
 package gg.saki.kiban.tab;
 
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.KibanModule;
+import gg.saki.kiban.module.data.KibanModule;
 import gg.saki.kiban.tab.adapter.TabAdapter;
 import gg.saki.kiban.tab.adapter.TabAdapterBuilder;
 import gg.saki.kiban.tab.listener.TabListener;
@@ -10,15 +10,22 @@ import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 
-public final class TabModule extends KibanModule<Kiban> {
+/**
+ * @author ROH0N
+ */
+public class TabModule extends KibanModule<Kiban> {
 
     private final Map<UUID, Tab> tabs = new ConcurrentHashMap<>();
     @Getter private TabAdapter adapter = null;
+    @Getter private final TabSlot filler = new TabSlot(" ".repeat(TabSlot.FILLER_WIDTH)).ping(TabLatency.NO_CONNECTION);
 
     private final TabThread thread = new TabThread();
 

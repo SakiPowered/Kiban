@@ -1,25 +1,42 @@
 package gg.saki.kiban.util;
 
+import java.util.logging.Logger;
+import java.util.logging.Level;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
 import gg.saki.kiban.gson.GsonUtil;
 import gg.saki.kiban.util.config.Config;
 import gg.saki.kiban.util.config.ConfigType;
+import lombok.experimental.UtilityClass;
 
-import java.io.*;
-import java.util.*;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
+/**
+ * @author ROH0N
+ */
+@UtilityClass
 public class ConfigUtil {
 
-    private static final Map<String, Map<String, Config>> cache = new HashMap<>();
-    private static final Map<Class<?>, Config> byClass = new HashMap<>();
+    private final Logger LOGGER = Logger.getLogger("Kiban");
 
-    public static Config getByClass(Class<?> clazz) {
+
+    private final Map<String, Map<String, Config>> cache = new HashMap<>();
+    private final Map<Class<?>, Config> byClass = new HashMap<>();
+
+    public Config getByClass(Class<?> clazz) {
         return byClass.get(clazz);
     }
 
-    public static List<Config> getByPlugin(String plugin) {
+    public List<Config> getByPlugin(String plugin) {
         Map<String, Config> pluginCache = cache.get(plugin.toLowerCase());
         if (pluginCache == null) {
             return Collections.emptyList();
@@ -27,7 +44,7 @@ public class ConfigUtil {
         return new ArrayList<>(pluginCache.values());
     }
 
-    public static Config getByPluginAndName(String plugin, String name) {
+    public Config getByPluginAndName(String plugin, String name) {
 
         if (!cache.containsKey(plugin.toLowerCase())) {
             return null;
@@ -42,7 +59,7 @@ public class ConfigUtil {
     }
 
     @SuppressWarnings("unchecked")
-    public static <T> T register(String name, String plugin, File dataFolder, Config config) {
+    public <T> T register(String name, String plugin, File dataFolder, Config config) {
 
         if (!Config.class.isAssignableFrom(config.getClass())) {
             throw new IllegalStateException(config.getClass().getSimpleName() + " is not a Config!");
@@ -72,7 +89,7 @@ public class ConfigUtil {
                     writer.write(mapper.writeValueAsString(config));
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LOGGER.log(Level.SEVERE, "Failed to save config", ex);
             }
 
             toReturn = (T) config;
@@ -108,7 +125,7 @@ public class ConfigUtil {
         return toReturn;
     }
 
-    public static void save(Config config) {
+    public void save(Config config) {
 
         if (config.getFile() != null && config.getFile().exists()) {
             config.getFile().delete();
@@ -127,8 +144,8 @@ public class ConfigUtil {
 
                 writer.write(mapper.writeValueAsString(config));
             }
-        } catch (Exception ex) {
-            ex.printStackTrace();
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Failed to save config", e);
         }
     }
 }

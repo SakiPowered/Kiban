@@ -1,32 +1,23 @@
 package gg.saki.kiban.util.bukkit;
 
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class EffectType {
+/**
+ * @author ROH0N
+ */
+public class EffectType {
 
     private static final Map<String, EffectType> CACHE = new ConcurrentHashMap<>();
-
-    private static final Map<String, String> MODERN_TO_LEGACY = new ConcurrentHashMap<>();
-
-    static {
-        MODERN_TO_LEGACY.put("SLOWNESS", "SLOW");
-        MODERN_TO_LEGACY.put("HASTE", "FAST_DIGGING");
-        MODERN_TO_LEGACY.put("MINING_FATIGUE", "SLOW_DIGGING");
-        MODERN_TO_LEGACY.put("STRENGTH", "INCREASE_DAMAGE");
-        MODERN_TO_LEGACY.put("INSTANT_HEALTH", "HEAL");
-        MODERN_TO_LEGACY.put("INSTANT_DAMAGE", "HARM");
-        MODERN_TO_LEGACY.put("JUMP_BOOST", "JUMP");
-        MODERN_TO_LEGACY.put("NAUSEA", "CONFUSION");
-        MODERN_TO_LEGACY.put("RESISTANCE", "DAMAGE_RESISTANCE");
-        MODERN_TO_LEGACY.put("UNLUCK", "BAD_LUCK");
-    }
 
     private final PotionEffectType type;
 
@@ -35,7 +26,10 @@ public final class EffectType {
     }
 
     public static EffectType of(PotionEffectType type) {
-        if (type == null) throw new IllegalArgumentException("type must not be null");
+        if (type == null) {
+            throw new IllegalArgumentException("type must not be null");
+        }
+
         return new EffectType(type);
     }
 
@@ -45,10 +39,14 @@ public final class EffectType {
     }
 
     public static Optional<EffectType> resolve(String id) {
-        if (id == null || id.trim().isEmpty()) return Optional.empty();
+        if (id == null || id.isBlank()) {
+            return Optional.empty();
+        }
 
         EffectType cached = CACHE.get(id);
-        if (cached != null) return Optional.of(cached);
+        if (cached != null) {
+            return Optional.of(cached);
+        }
 
         Optional<EffectType> resolved = doResolve(id);
         resolved.ifPresent(it -> CACHE.put(id, it));
@@ -58,7 +56,9 @@ public final class EffectType {
     public static Optional<EffectType> first(String... ids) {
         for (String id : ids) {
             Optional<EffectType> resolved = resolve(id);
-            if (resolved.isPresent()) return resolved;
+            if (resolved.isPresent()) {
+                return resolved;
+            }
         }
         return Optional.empty();
     }
@@ -68,40 +68,34 @@ public final class EffectType {
                 "None of " + String.join(", ", ids) + " exist on Minecraft " + ServerVersion.asString()));
     }
 
-    @SuppressWarnings("deprecation")
+    public static List<PotionEffectType> values() {
+        return Registry.EFFECT.stream().toList();
+    }
+
     private static Optional<EffectType> doResolve(String rawId) {
-        String name = normalize(rawId);
+        return byKey(normalize(rawId));
+    }
 
-        PotionEffectType direct = PotionEffectType.getByName(name);
-        if (direct != null) return Optional.of(new EffectType(direct));
-
-        String legacy = MODERN_TO_LEGACY.get(name);
-        if (legacy != null) {
-            PotionEffectType viaLegacy = PotionEffectType.getByName(legacy);
-            if (viaLegacy != null) return Optional.of(new EffectType(viaLegacy));
+    private static Optional<EffectType> byKey(String name) {
+        NamespacedKey key = NamespacedKey.fromString(name);
+        if (key == null) {
+            return Optional.empty();
         }
 
-        for (Map.Entry<String, String> entry : MODERN_TO_LEGACY.entrySet()) {
-            if (!entry.getValue().equals(name)) continue;
-
-            PotionEffectType viaModern = PotionEffectType.getByName(entry.getKey());
-            if (viaModern != null) return Optional.of(new EffectType(viaModern));
-        }
-
-        return Optional.empty();
+        return Optional.ofNullable(Registry.EFFECT.get(key)).map(EffectType::new);
     }
 
     private static String normalize(String id) {
-        String name = id.trim();
-        int colon = name.indexOf(':');
-        if (colon > -1 && name.substring(0, colon).equalsIgnoreCase("minecraft")) {
-            name = name.substring(colon + 1);
-        }
-        return name.toUpperCase(Locale.ROOT).replace(' ', '_').replace('-', '_');
+        String name = id.trim().toLowerCase(Locale.ROOT).replace(' ', '_').replace('-', '_');
+        return name.startsWith(NamespacedKey.MINECRAFT + ":") ? name.substring(NamespacedKey.MINECRAFT.length() + 1) : name;
     }
 
     public PotionEffectType type() {
         return this.type;
+    }
+
+    public NamespacedKey key() {
+        return this.type.getKey();
     }
 
     public PotionEffect effect(int duration, int amplifier) {
@@ -114,9 +108,17 @@ public final class EffectType {
 
     @Override
     public boolean equals(Object other) {
-        if (this == other) return true;
-        if (!(other instanceof EffectType)) return false;
-        return this.type.equals(((EffectType) other).type);
+        if (this == other) {
+            return true;
+        }
+
+        if (!(other instanceof EffectType)) {
+            return false;
+        }
+
+        EffectType effectType = (EffectType) other;
+
+        return this.type.equals(effectType.type);
     }
 
     @Override
@@ -126,6 +128,6 @@ public final class EffectType {
 
     @Override
     public String toString() {
-        return "EffectType(" + this.type.getName() + ")";
+        return "EffectType(" + this.key() + ")";
     }
 }

@@ -1,11 +1,17 @@
 package gg.saki.kiban.entity;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.WordUtils;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import java.util.function.Predicate;
 
+/**
+ * @author ROH0N
+ */
 @Getter
+@RequiredArgsConstructor
 public enum EntityVisibility {
 
     HIDDEN(entity -> {
@@ -16,7 +22,7 @@ public enum EntityVisibility {
 
     VISIBLE_SELF(entity -> {
         entity.getSelfHandledViewers().forEach(self -> {
-            org.bukkit.entity.Player player = Bukkit.getPlayer(self);
+            Player player = Bukkit.getPlayer(self);
 
             if (!entity.getLocation().getWorld().equals(player.getWorld())) {
                 return;
@@ -51,14 +57,6 @@ public enum EntityVisibility {
 
     private final Predicate<Entity> action;
     private String displayName = null;
-
-    EntityVisibility(Predicate<Entity> action) {
-        this.action = action;
-    }
-
-    public Predicate<Entity> getAction() {
-        return action;
-    }
 
     public String getDisplayName() {
 

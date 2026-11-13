@@ -1,12 +1,16 @@
 package gg.saki.kiban.bossbar.adapter;
 
 import gg.saki.kiban.util.TimeUtil;
+import lombok.Getter;
 
 import java.util.concurrent.TimeUnit;
 
+/**
+ * @author ROH0N
+ */
 public abstract class TimedBossBarAdapter implements BossBarAdapter {
 
-    private final long duration;
+    @Getter private final long duration;
     private volatile long endsAt;
 
     public TimedBossBarAdapter(long duration, TimeUnit unit) {
@@ -19,10 +23,6 @@ public abstract class TimedBossBarAdapter implements BossBarAdapter {
 
     public void restart() {
         this.endsAt = System.currentTimeMillis() + this.duration;
-    }
-
-    public long getDuration() {
-        return this.duration;
     }
 
     public long getRemaining() {

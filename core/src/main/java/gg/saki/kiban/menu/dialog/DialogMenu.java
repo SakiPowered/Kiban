@@ -26,13 +26,13 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * @author ROH0N
+ */
 public abstract class DialogMenu {
 
     public static final String NAMESPACE = "kiban";
-
-    private static final AtomicInteger SESSIONS = new AtomicInteger();
 
     private static final DialogButton CLOSE_BUTTON = new DialogCloseButton();
 
@@ -65,7 +65,8 @@ public abstract class DialogMenu {
         return true;
     }
 
-    public void onClose(Player player) {}
+    public void onClose(Player player) {
+    }
 
     public void open(Player player) {
         if (player.getOpenInventory().getType() != InventoryType.CRAFTING) {
@@ -75,11 +76,8 @@ public abstract class DialogMenu {
         this.show(player, new HashMap<>());
     }
 
-    /**
-     * Re-renders the dialog if it is open, keeping the values the player has entered into its inputs.
-     */
     public void update(Player player) {
-        OpenDialog open = module().getDialogById(player.getUniqueId());
+        OpenDialog open = this.module().getDialogById(player.getUniqueId());
 
         if (open != null && open.getMenu() == this) {
             this.show(player, open.getValues());
@@ -87,22 +85,23 @@ public abstract class DialogMenu {
     }
 
     public boolean isOpen(Player player) {
-        OpenDialog open = module().getDialogById(player.getUniqueId());
+        OpenDialog open = this.module().getDialogById(player.getUniqueId());
         return open != null && open.getMenu() == this;
     }
 
-    public static void close(Player player) {
-        OpenDialog open = module().removeDialog(player.getUniqueId());
-        if (open == null) {
+    public void close(Player player) {
+        if (!this.isOpen(player)) {
             return;
         }
 
+        this.module().removeDialog(player.getUniqueId());
+
         Packets.send(player, new WrapperPlayServerClearDialog());
-        open.getMenu().onClose(player);
+        this.onClose(player);
     }
 
     private void show(Player player, Map<String, Object> values) {
-        int session = SESSIONS.incrementAndGet();
+        int session = this.module().nextDialogSession();
 
         List<DialogButton> buttons = new ArrayList<>(this.getButtons(player));
         DialogButton exit = this.getExitButton(player);
@@ -115,11 +114,11 @@ public abstract class DialogMenu {
 
         List<ActionButton> actions = new ArrayList<>(buttons.size());
         for (int i = 0; i < buttons.size(); i++) {
-            actions.add(buttons.get(i).toPacket(player, id(session, String.valueOf(i))));
+            actions.add(buttons.get(i).toPacket(player, this.id(session, String.valueOf(i))));
         }
 
-        ActionButton exitAction = exit == null ? null : exit.toPacket(player, id(session, "exit"));
-        ActionButton confirmAction = confirm == null ? null : confirm.toPacket(player, id(session, "confirm"));
+        ActionButton exitAction = exit == null ? null : exit.toPacket(player, this.id(session, "exit"));
+        ActionButton confirmAction = confirm == null ? null : confirm.toPacket(player, this.id(session, "confirm"));
 
         CommonDialogData common = new CommonDialogData(
                 ChatUtil.translate(this.getTitle(player)),
@@ -144,7 +143,7 @@ public abstract class DialogMenu {
                     : new MultiActionDialog(common, actions, exitAction, Math.max(1, this.getColumns(player)));
         }
 
-        module().setDialog(player.getUniqueId(), new OpenDialog(this, session, buttons, exit, confirm, inputs, values));
+        this.module().setDialog(player.getUniqueId(), new OpenDialog(this, session, buttons, exit, confirm, inputs, values));
         Packets.send(player, new WrapperPlayServerShowDialog(dialog));
     }
 
@@ -156,11 +155,11 @@ public abstract class DialogMenu {
         return List.of(new PlainMessageDialogBody(new PlainMessage(ChatUtil.translate(String.join("\n", lines)), BODY_WIDTH)));
     }
 
-    private static ResourceLocation id(int session, String button) {
+    private ResourceLocation id(int session, String button) {
         return new ResourceLocation(NAMESPACE, "dialog/" + session + "/" + button);
     }
 
-    private static MenuModule module() {
+    private MenuModule module() {
         return Kiban.getInstance().getModule(MenuModule.class);
     }
 }

@@ -6,6 +6,9 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
+/**
+ * @author ROH0N
+ */
 public class VisibilityListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)

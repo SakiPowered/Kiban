@@ -2,6 +2,9 @@ package gg.saki.kiban.util;
 
 import lombok.experimental.UtilityClass;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class MathUtil {
 

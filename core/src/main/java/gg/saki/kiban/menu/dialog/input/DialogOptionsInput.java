@@ -11,15 +11,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * @author ROH0N
+ */
 public abstract class DialogOptionsInput extends DialogInput<String> {
 
     protected DialogOptionsInput(String key) {
         super(key);
     }
 
-    /**
-     * @return option ids mapped to their display labels, in display order (use a LinkedHashMap)
-     */
     public abstract Map<String, String> getOptions(Player player);
 
     @Override
@@ -39,7 +39,7 @@ public abstract class DialogOptionsInput extends DialogInput<String> {
             entries.add(new SingleOptionInputControl.Entry(option.getKey(), ChatUtil.translate(option.getValue()), initial));
         }
 
-        return new SingleOptionInputControl(clampWidth(this.getWidth(player)), entries, ChatUtil.translate(this.getLabel(player)), true);
+        return new SingleOptionInputControl(this.clampWidth(this.getWidth(player)), entries, ChatUtil.translate(this.getLabel(player)), true);
     }
 
     @Override

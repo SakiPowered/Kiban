@@ -18,6 +18,9 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
 
+/**
+ * @author ROH0N
+ */
 public class MenuListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)

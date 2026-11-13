@@ -6,14 +6,16 @@ import lombok.experimental.UtilityClass;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
-import gg.saki.kiban.util.item.ItemType;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class SpawnerUtil {
 
     public boolean isSpawner(ItemStack item) {
         return item != null
-                && ItemType.firstOrThrow("SPAWNER", "MOB_SPAWNER").material() == item.getType()
+                && Material.SPAWNER == item.getType()
                 && item.hasItemMeta()
                 && item.getItemMeta().hasDisplayName()
                 && item.getItemMeta().getLore().size() == 2;
@@ -24,7 +26,7 @@ public class SpawnerUtil {
     }
 
     public ItemStack create(EntityType type, int delay) {
-        return ItemBuilder.of(ItemType.firstOrThrow("SPAWNER", "MOB_SPAWNER"))
+        return ItemBuilder.of(Material.SPAWNER)
                 .name("<white>" + EntityUtil.getName(type) + " Spawner")
                 .lore(
                         "<dark_gray>" + type.name(),

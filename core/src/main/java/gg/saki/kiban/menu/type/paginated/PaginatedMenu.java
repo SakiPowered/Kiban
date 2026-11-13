@@ -13,6 +13,9 @@ import org.bukkit.entity.Player;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public abstract class PaginatedMenu extends Menu {
 
@@ -29,10 +32,6 @@ public abstract class PaginatedMenu extends Menu {
     public void setPage(int page, Player player) {
         this.current = Math.max(1, page);
         this.update(player);
-    }
-
-    public int getPages() {
-        return this.pages;
     }
 
     public PaginatedMenu withBackMenu(Menu menu) {

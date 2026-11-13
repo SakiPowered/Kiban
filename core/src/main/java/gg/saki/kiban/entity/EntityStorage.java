@@ -2,6 +2,9 @@ package gg.saki.kiban.entity;
 
 import java.util.List;
 
+/**
+ * @author ROH0N
+ */
 public interface EntityStorage {
 
     String getName();

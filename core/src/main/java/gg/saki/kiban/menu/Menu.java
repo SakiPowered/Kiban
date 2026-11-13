@@ -1,7 +1,9 @@
 package gg.saki.kiban.menu;
 
+import java.util.logging.Level;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.menu.button.Button;
+import gg.saki.kiban.menu.button.type.ItemButton;
 import gg.saki.kiban.menu.button.type.LoadingButton;
 import gg.saki.kiban.util.bukkit.ChatUtil;
 import gg.saki.kiban.util.item.ItemBuilder;
@@ -14,9 +16,16 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public abstract class Menu {
 
@@ -36,7 +45,8 @@ public abstract class Menu {
     private Map<Integer, Button> buttons = new HashMap<>();
     public Inventory inventory;
 
-    public void onClose(Player player) {}
+    public void onClose(Player player) {
+    }
 
     public void open(Player player) {
 
@@ -130,21 +140,10 @@ public abstract class Menu {
                     boolean isSameValue = Objects.equals(button, newButton);
 
                     if (isSameType && isSameValue) {
-                        if (button.debug) {
-                            System.out.println(button.getClass().getSimpleName() + " || ignore");
-                        }
                         continue;
-                    } else if (isSameType && !isSameValue) {
-                        if (button.debug) {
-                            System.out.println(button.getClass().getSimpleName() + " || new button");
-                        }
-                        newButtons.put(i, button);
-                    } else {
-                        if (button.debug) {
-                            System.out.println(button.getClass().getSimpleName() + " || keep button");
-                        }
-                        newButtons.put(i, newButton);
                     }
+
+                    newButtons.put(i, isSameType ? button : newButton);
 
                     itemUpdate = true;
                 }
@@ -256,13 +255,13 @@ public abstract class Menu {
     public void executeMethod(Player player) {
         try {
             Kiban.getAI().getNmsAI().openInventory(player, this.inventory, true);
-        } catch (Exception ex) {
-            Bukkit.getLogger().info("Failed to open menu for " + player.getName() + " " + ex.getCause());
-            ex.printStackTrace();
+        } catch (Exception e) {
+            Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to open menu for " + player.getName(), e);
         }
     }
 
-    public void onUpdate() {}
+    public void onUpdate() {
+    }
 
     public void queueUpdate() {
         this.requiresUpdate = true;
@@ -278,6 +277,6 @@ public abstract class Menu {
 
     public static final String LINE = "<gray><st>" + StringUtils.repeat(" ", 27) + "</st></gray>";
 
-    public static final Button BLANK_BUTTON = Button.fromItem(ItemBuilder.of(Material.AIR).stainedGlassPane(DyeColor.BLACK).name(" ").build());
+    public static final Button BLANK_BUTTON = new ItemButton(ItemBuilder.of(Material.AIR).stainedGlassPane(DyeColor.BLACK).name(" ").build());
     public static final ItemStack BLANK_BUTTON_ITEM = ItemBuilder.of(Material.AIR).stainedGlassPane(DyeColor.BLACK).name(" ").build();
 }

@@ -1,18 +1,17 @@
 package gg.saki.kiban.entity.type.hologram.line;
 
 import gg.saki.kiban.Kiban;
+import gg.saki.kiban.entity.EntityModule;
 import gg.saki.kiban.entity.event.EntityInteractEvent.EntityInteractAction;
 import gg.saki.kiban.entity.type.hologram.Hologram;
 import gg.saki.kiban.entity.type.hologram.interact.HologramClickAction;
-import gg.saki.kiban.entity.type.hologram.interact.HologramInteractions;
-import gg.saki.kiban.entity.type.hologram.interact.LineGeometry;
-import gg.saki.kiban.entity.type.hologram.line.type.HologramItemLine;
-import gg.saki.kiban.entity.type.hologram.line.type.HologramTextLine;
+import gg.saki.kiban.util.hologram.LineGeometry;
 import gg.saki.kiban.entity.type.hologram.render.Billboard;
 import gg.saki.kiban.entity.type.hologram.render.HologramRenderer;
 import gg.saki.kiban.entity.type.hologram.render.LineHandle;
 import gg.saki.kiban.entity.type.hologram.render.LineSpec;
 import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -21,6 +20,9 @@ import org.joml.Quaternionf;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * @author ROH0N
+ */
 @Getter
 public abstract class HologramLine {
 
@@ -48,19 +50,29 @@ public abstract class HologramLine {
     protected transient LineHandle handle;
     protected transient LineHandle hitbox;
     protected transient volatile Location anchor;
-    protected transient Hologram parent;
+    @Setter protected transient Hologram parent;
     protected transient HologramClickAction clickAction;
 
-    public void setParent(Hologram parent) {
-        this.parent = parent;
-    }
-
     public void heal() {
-        if (this.scaleX <= 0f) this.scaleX = 1f;
-        if (this.scaleY <= 0f) this.scaleY = 1f;
-        if (this.scaleZ <= 0f) this.scaleZ = 1f;
-        if (this.clickCommands == null) this.clickCommands = new ArrayList<>();
-        if (this.hoverScale <= 0f) this.hoverScale = DEFAULT_HOVER_SCALE;
+        if (this.scaleX <= 0f) {
+            this.scaleX = 1f;
+        }
+
+        if (this.scaleY <= 0f) {
+            this.scaleY = 1f;
+        }
+
+        if (this.scaleZ <= 0f) {
+            this.scaleZ = 1f;
+        }
+
+        if (this.clickCommands == null) {
+            this.clickCommands = new ArrayList<>();
+        }
+
+        if (this.hoverScale <= 0f) {
+            this.hoverScale = DEFAULT_HOVER_SCALE;
+        }
     }
 
     public boolean isSpawned() {
@@ -75,7 +87,7 @@ public abstract class HologramLine {
             return;
         }
 
-        HologramRenderer renderer = renderer();
+        HologramRenderer renderer = this.renderer();
         if (renderer == null) {
             return;
         }
@@ -85,9 +97,9 @@ public abstract class HologramLine {
 
         if (this.clickable) {
             LineGeometry.Hitbox box = LineGeometry.hitbox(this, this.anchor, this.billboard());
-            this.hitbox = renderer.spawnHitbox(box.location(), box.width(), box.height());
+            this.hitbox = renderer.spawnHitbox(box.getLocation(), box.getWidth(), box.getHeight());
             if (this.hitbox != null) {
-                HologramInteractions.registerHitbox(this.hitbox.getEntityId(), this);
+                Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().registerHitbox(this.hitbox.getEntityId(), this);
             }
         }
     }
@@ -109,11 +121,11 @@ public abstract class HologramLine {
         if (this.hitbox != null) {
             this.hitbox.showTo(player);
         }
-        HologramInteractions.release(player, this, true);
+        Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().release(player, this, true);
     }
 
     public void hideFrom(Player player) {
-        HologramInteractions.release(player, this, false);
+        Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().release(player, this, false);
         if (!this.isSpawned()) {
             return;
         }
@@ -128,7 +140,7 @@ public abstract class HologramLine {
             return;
         }
 
-        HologramRenderer renderer = renderer();
+        HologramRenderer renderer = this.renderer();
         if (renderer == null) {
             return;
         }
@@ -138,29 +150,29 @@ public abstract class HologramLine {
     }
 
     public void despawn() {
-        HologramInteractions.forget(this);
+        Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().forget(this);
         if (this.handle != null) {
             this.handle.remove();
             this.handle = null;
         }
         if (this.hitbox != null) {
-            HologramInteractions.unregisterHitbox(this.hitbox.getEntityId());
+            Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().unregisterHitbox(this.hitbox.getEntityId());
             this.hitbox.remove();
             this.hitbox = null;
         }
     }
 
     private void fitHitbox() {
-        HologramRenderer renderer = renderer();
+        HologramRenderer renderer = this.renderer();
         if (this.hitbox == null || !this.hitbox.isValid() || this.anchor == null || renderer == null) {
             return;
         }
         LineGeometry.Hitbox box = LineGeometry.hitbox(this, this.anchor, this.billboard());
-        renderer.applyHitbox(this.hitbox, box.width(), box.height());
-        this.hitbox.teleport(box.location());
+        renderer.applyHitbox(this.hitbox, box.getWidth(), box.getHeight());
+        this.hitbox.teleport(box.getLocation());
     }
 
-    protected static HologramRenderer renderer() {
+    protected HologramRenderer renderer() {
         return Kiban.getAI() == null ? null : Kiban.getAI().getEntityAI().getHologramRenderer();
     }
 
@@ -221,7 +233,7 @@ public abstract class HologramLine {
 
     private void sendHover(Player player, float factor) {
         LineHandle handle = this.handle;
-        HologramRenderer renderer = renderer();
+        HologramRenderer renderer = this.renderer();
         if (handle == null || renderer == null) {
             return;
         }
@@ -229,11 +241,11 @@ public abstract class HologramLine {
     }
 
     private void resyncHoverLater() {
-        if (!HologramInteractions.isTargeted(this)) {
+        if (!Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().isTargeted(this)) {
             return;
         }
-        Bukkit.getScheduler().runTaskLater(Kiban.getInstance(), () -> {
-            for (Player player : HologramInteractions.targeting(this)) {
+        Bukkit.getServer().getScheduler().runTaskLater(Kiban.getInstance(), () -> {
+            for (Player player : Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().targeting(this)) {
                 this.sendHover(player, this.growOnHover ? this.hoverScale : 1f);
             }
         }, 2L);

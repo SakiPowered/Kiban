@@ -9,7 +9,7 @@ import gg.saki.kiban.command.CommandModule;
 import gg.saki.kiban.entity.EntityModule;
 import gg.saki.kiban.items.ItemModule;
 import gg.saki.kiban.menu.MenuModule;
-import gg.saki.kiban.module.KibanModule;
+import gg.saki.kiban.module.data.KibanModule;
 import gg.saki.kiban.module.ModuleHandler;
 import gg.saki.kiban.nametag.NameTagModule;
 import gg.saki.kiban.scoreboard.ScoreboardModule;
@@ -92,10 +92,6 @@ public class Kiban extends JavaPlugin {
         return Bukkit.getServer().getPluginManager().isPluginEnabled("WorldEdit");
     }
 
-    public boolean isViaVersionEnabled() {
-        return Bukkit.getServer().getPluginManager().isPluginEnabled("ViaVersion");
-    }
-
     public boolean isLunarClientEnabled() {
         return Bukkit.getServer().getPluginManager().isPluginEnabled("Apollo-Bukkit");
     }
@@ -105,14 +101,11 @@ public class Kiban extends JavaPlugin {
     }
 
     private KibanAI loadAI() {
-        int major = ServerVersion.getMajor();
-        int minor = ServerVersion.getMinor();
-
         return ServiceLoader.load(KibanAI.class, this.getClassLoader()).stream()
                 .filter(provider -> {
                     KibanVersion version = provider.type().getAnnotation(KibanVersion.class);
 
-                    return version != null && version.major() == major && version.minor() <= minor;
+                    return version != null && version.major() == ServerVersion.getMajor() && version.minor() <= ServerVersion.getMinor();
                 })
                 .max(Comparator.comparingInt(provider -> provider.type().getAnnotation(KibanVersion.class).minor()))
                 .map(provider -> {

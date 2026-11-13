@@ -1,5 +1,7 @@
 package gg.saki.kiban.util.repository;
 
+import java.util.logging.Logger;
+import java.util.logging.Level;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import gg.saki.kiban.gson.GsonUtil;
@@ -13,11 +15,17 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * @author ROH0N
+ */
 @Getter
 public abstract class FileRepository<T> {
 
-    @Getter private final Class<T> clazz;
-    @Getter private final File container;
+    private static final Logger LOGGER = Logger.getLogger("Kiban");
+
+
+    private final Class<T> clazz;
+    private final File container;
 
     public FileRepository(Class<T> clazz, File container) {
         this.clazz = clazz;
@@ -47,8 +55,8 @@ public abstract class FileRepository<T> {
                 if (value != null) {
                     result.add(value);
                 }
-            } catch (IOException ex) {
-                ex.printStackTrace();
+            } catch (IOException e) {
+                LOGGER.log(Level.SEVERE, "Failed to read " + file.getName(), e);
             }
         }
 
@@ -60,8 +68,8 @@ public abstract class FileRepository<T> {
         try (JsonWriter writer = new JsonWriter(new FileWriter(this.getFile(type)))) {
             writer.setIndent(GsonUtil.PRETTY_PRINT_INDENT);
             GsonUtil.instance.toJson(type, this.clazz, writer);
-        } catch (IOException ex) {
-            ex.printStackTrace();
+        } catch (IOException e) {
+            LOGGER.log(Level.SEVERE, "Failed to save " + this.getFile(type).getName(), e);
         }
     }
 

@@ -13,6 +13,9 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public abstract class LoadingButton extends Button {
 
@@ -104,12 +107,4 @@ public abstract class LoadingButton extends Button {
 
     public abstract void onLoadedClick(Player player, InventoryClickEvent event);
     public abstract void onLoadingClick(Player player, InventoryClickEvent event);
-
-    public boolean isCompleted() {
-        return completed;
-    }
-
-    public void setCompleted(boolean completed) {
-        this.completed = completed;
-    }
 }

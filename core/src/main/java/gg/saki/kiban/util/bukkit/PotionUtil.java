@@ -1,130 +1,120 @@
 package gg.saki.kiban.util.bukkit;
 
 import lombok.experimental.UtilityClass;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.apache.commons.lang.WordUtils;
-import org.bukkit.ChatColor;
 import org.bukkit.potion.PotionEffectType;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class PotionUtil {
 
-    public final List<PotionEffectType> DEBUFFS = new ArrayList<>();
+    public final Set<PotionEffectType> DEBUFFS = new HashSet<>();
 
     public final long MAX_POTION_DURATION = TimeUnit.MINUTES.toMillis(8L);
     public final long MAX_POTION_DURATION_TICK = TimeUnit.MINUTES.toSeconds(8L) * 20L;
 
     private final Map<PotionEffectType, String> names = new HashMap<>();
     private final Map<String, PotionEffectType> namesToType = new HashMap<>();
-    private final Map<PotionEffectType, ChatColor> colors = new HashMap<>();
-
-    private void addDebuffs(String... effectNames) {
-        for (String effectName : effectNames) {
-            EffectType.resolve(effectName).ifPresent(type -> DEBUFFS.add(type.type()));
-        }
-    }
-
-    private void putName(String effectName, String display) {
-        EffectType.resolve(effectName).ifPresent(type -> names.put(type.type(), display));
-    }
-
-    private void putColor(String effectName, ChatColor color) {
-        EffectType.resolve(effectName).ifPresent(type -> colors.put(type.type(), color));
-    }
+    private final Map<PotionEffectType, NamedTextColor> colors = new HashMap<>();
 
     static {
-        addDebuffs("INSTANT_DAMAGE", "SLOWNESS", "HUNGER", "POISON", "WITHER", "WEAKNESS",
-                "NAUSEA", "BLINDNESS", "MINING_FATIGUE");
+        register("speed",                  "Speed",                  NamedTextColor.AQUA);
+        register("slowness",               "Slowness",               NamedTextColor.GRAY,         true);
+        register("haste",                  "Haste",                  NamedTextColor.YELLOW);
+        register("mining_fatigue",         "Mining Fatigue",         NamedTextColor.DARK_GRAY,    true);
+        register("strength",               "Strength",               NamedTextColor.RED);
+        register("instant_health",         "Healing",                NamedTextColor.RED);
+        register("instant_damage",         "Harming",                NamedTextColor.DARK_RED,     true);
+        register("jump_boost",             "Jump Boost",             NamedTextColor.GREEN);
+        register("nausea",                 "Nausea",                 NamedTextColor.DARK_PURPLE,  true);
+        register("regeneration",           "Regeneration",           NamedTextColor.LIGHT_PURPLE);
+        register("resistance",             "Resistance",             NamedTextColor.GRAY);
+        register("fire_resistance",        "Fire Resistance",        NamedTextColor.GOLD);
+        register("water_breathing",        "Water Breathing",        NamedTextColor.BLUE);
+        register("invisibility",           "Invisibility",           NamedTextColor.GRAY);
+        register("blindness",              "Blindness",              NamedTextColor.DARK_GRAY,    true);
+        register("night_vision",           "Night Vision",           NamedTextColor.DARK_BLUE);
+        register("hunger",                 "Hunger",                 NamedTextColor.DARK_GREEN,   true);
+        register("weakness",               "Weakness",               NamedTextColor.DARK_GRAY,    true);
+        register("poison",                 "Poison",                 NamedTextColor.DARK_GREEN,   true);
+        register("wither",                 "Wither",                 NamedTextColor.DARK_GRAY,    true);
+        register("health_boost",           "Health Boost",           NamedTextColor.RED);
+        register("absorption",             "Absorption",             NamedTextColor.YELLOW);
+        register("saturation",             "Saturation",             NamedTextColor.RED);
+        register("glowing",                "Glowing",                NamedTextColor.YELLOW);
+        register("levitation",             "Levitation",             NamedTextColor.WHITE,        true);
+        register("luck",                   "Luck",                   NamedTextColor.GREEN);
+        register("unluck",                 "Bad Luck",               NamedTextColor.DARK_GREEN,   true);
+        register("slow_falling",           "Slow Falling",           NamedTextColor.WHITE);
+        register("conduit_power",          "Conduit Power",          NamedTextColor.AQUA);
+        register("dolphins_grace",         "Dolphin's Grace",        NamedTextColor.BLUE);
+        register("bad_omen",               "Bad Omen",               NamedTextColor.DARK_GREEN,   true);
+        register("hero_of_the_village",    "Hero of the Village",    NamedTextColor.GREEN);
+        register("darkness",               "Darkness",               NamedTextColor.DARK_GRAY,    true);
+        register("trial_omen",             "Trial Omen",             NamedTextColor.DARK_AQUA,    true);
+        register("raid_omen",              "Raid Omen",              NamedTextColor.DARK_RED,     true);
+        register("wind_charged",           "Wind Charged",           NamedTextColor.WHITE,        true);
+        register("weaving",                "Weaving",                NamedTextColor.GRAY,         true);
+        register("oozing",                 "Oozing",                 NamedTextColor.GREEN,        true);
+        register("infested",               "Infested",               NamedTextColor.GRAY,         true);
+        register("breath_of_the_nautilus", "Breath of the Nautilus", NamedTextColor.AQUA);
+    }
 
-        putName("INSTANT_HEALTH", "Healing");
-        putName("INSTANT_DAMAGE", "Harming");
-        putName("SLOWNESS", "Slowness");
-        putName("JUMP_BOOST", "Jump Boost");
-        putName("SPEED", "Speed");
-        putName("HUNGER", "Hunger");
-        putName("POISON", "Poison");
-        putName("WITHER", "Wither");
-        putName("WEAKNESS", "Weakness");
-        putName("NAUSEA", "Nausea");
-        putName("BLINDNESS", "Blindness");
-        putName("SATURATION", "Saturation");
-        putName("ABSORPTION", "Absorption");
-        putName("REGENERATION", "Regeneration");
-        putName("HASTE", "Haste");
-        putName("MINING_FATIGUE", "Mining Fatigue");
-        putName("NIGHT_VISION", "Night Vision");
-        putName("INVISIBILITY", "Invisibility");
-        putName("HEALTH_BOOST", "Health Boost");
-        putName("STRENGTH", "Strength");
-        putName("WATER_BREATHING", "Water Breathing");
-        putName("FIRE_RESISTANCE", "Fire Resistance");
-        putName("RESISTANCE", "Resistance");
+    private void register(String id, String displayName, NamedTextColor color) {
+        register(id, displayName, color, false);
+    }
 
-        for (Map.Entry<PotionEffectType, String> entry : names.entrySet()) {
-            PotionEffectType key = entry.getKey();
-            String value = entry.getValue();
+    private void register(String id, String displayName, NamedTextColor color, boolean debuff) {
+        EffectType.resolve(id).ifPresent(type -> {
+            PotionEffectType effect = type.type();
+            String lowercase = displayName.toLowerCase(Locale.ROOT).replace("'", "");
 
-            String lowercase = value.toLowerCase();
+            names.put(effect, displayName);
+            colors.put(effect, color);
 
-            namesToType.put(lowercase.replace(" ", ""), key);
-            namesToType.put(lowercase.replace(" ", "_"), key);
-        }
+            namesToType.put(lowercase.replace(" ", ""), effect);
+            namesToType.put(lowercase.replace(" ", "_"), effect);
+            namesToType.put(effect.getKey().getKey(), effect);
 
-        putColor("INSTANT_HEALTH", ChatColor.RED);
-        putColor("INSTANT_DAMAGE", ChatColor.DARK_RED);
-        putColor("SLOWNESS", ChatColor.GRAY);
-        putColor("JUMP_BOOST", ChatColor.GREEN);
-        putColor("SPEED", ChatColor.AQUA);
-        putColor("HUNGER", ChatColor.DARK_GREEN);
-        putColor("POISON", ChatColor.DARK_GREEN);
-        putColor("WITHER", ChatColor.DARK_PURPLE);
-        putColor("WEAKNESS", ChatColor.DARK_GRAY);
-        putColor("NAUSEA", ChatColor.DARK_PURPLE);
-        putColor("BLINDNESS", ChatColor.DARK_GRAY);
-        putColor("SATURATION", ChatColor.RED);
-        putColor("ABSORPTION", ChatColor.YELLOW);
-        putColor("REGENERATION", ChatColor.LIGHT_PURPLE);
-        putColor("HASTE", ChatColor.BLUE);
-        putColor("MINING_FATIGUE", ChatColor.RED);
-        putColor("NIGHT_VISION", ChatColor.DARK_BLUE);
-        putColor("INVISIBILITY", ChatColor.GRAY);
-        putColor("HEALTH_BOOST", ChatColor.RED);
-        putColor("STRENGTH", ChatColor.RED);
-        putColor("WATER_BREATHING", ChatColor.BLUE);
-        putColor("FIRE_RESISTANCE", ChatColor.GOLD);
-        putColor("RESISTANCE", ChatColor.GRAY);
+            if (debuff) {
+                DEBUFFS.add(effect);
+            }
+        });
     }
 
     public PotionEffectType getByName(String name) {
-        return namesToType.get(name.toLowerCase());
+        PotionEffectType type = namesToType.get(name.toLowerCase(Locale.ROOT));
+
+        if (type != null) {
+            return type;
+        }
+
+        return EffectType.resolve(name).map(EffectType::type).orElse(null);
     }
 
     public String getName(PotionEffectType type) {
-        String name = names.get(type);
-        if (name == null) {
-            name = WordUtils.capitalizeFully(type.getName().toLowerCase().replace(" ", ""));
-            names.put(type, name);
-        }
-        return name;
+        return names.computeIfAbsent(type, key -> WordUtils.capitalizeFully(key.getKey().getKey().replace('_', ' ')));
     }
 
-    public ChatColor getColor(PotionEffectType type) {
-        ChatColor color = colors.get(type);
-        return color != null ? color : ChatColor.RED;
+    public NamedTextColor getColor(PotionEffectType type) {
+        return colors.getOrDefault(type, NamedTextColor.RED);
     }
 
     public String getDisplayName(PotionEffectType type) {
-        ChatColor color = colors.get(type);
-        return (color != null ? color : ChatColor.WHITE).toString() + getName(type);
+        return "<" + colors.getOrDefault(type, NamedTextColor.WHITE) + ">" + getName(type);
     }
 
     public boolean isDebuff(PotionEffectType type) {
         return DEBUFFS.contains(type);
     }
-
 }

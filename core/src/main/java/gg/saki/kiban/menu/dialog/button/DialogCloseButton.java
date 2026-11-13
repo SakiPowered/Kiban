@@ -1,20 +1,23 @@
 package gg.saki.kiban.menu.dialog.button;
 
+import gg.saki.kiban.Kiban;
+import gg.saki.kiban.menu.MenuModule;
 import gg.saki.kiban.menu.dialog.DialogButton;
-import gg.saki.kiban.menu.dialog.DialogMenu;
 import gg.saki.kiban.menu.dialog.DialogResponse;
+import gg.saki.kiban.menu.dialog.OpenDialog;
+import lombok.AllArgsConstructor;
 import org.bukkit.entity.Player;
 
+/**
+ * @author ROH0N
+ */
+@AllArgsConstructor
 public class DialogCloseButton extends DialogButton {
 
     private final String label;
 
     public DialogCloseButton() {
         this("<red>Close");
-    }
-
-    public DialogCloseButton(String label) {
-        this.label = label;
     }
 
     @Override
@@ -24,6 +27,10 @@ public class DialogCloseButton extends DialogButton {
 
     @Override
     public void onClick(Player player, DialogResponse response) {
-        DialogMenu.close(player);
+        OpenDialog open = Kiban.getInstance().getModule(MenuModule.class).getDialogById(player.getUniqueId());
+
+        if (open != null) {
+            open.getMenu().close(player);
+        }
     }
 }

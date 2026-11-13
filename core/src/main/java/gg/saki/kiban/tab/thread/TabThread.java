@@ -1,11 +1,15 @@
 package gg.saki.kiban.tab.thread;
 
+import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.tab.TabModule;
 import gg.saki.kiban.tab.Tab;
 
+/**
+ * @author ROH0N
+ */
 public class TabThread extends Thread {
 
     public TabThread() {
@@ -30,8 +34,8 @@ public class TabThread extends Thread {
 
                     try {
                         tab.update();
-                    } catch (Exception ex) {
-                        ex.printStackTrace();
+                    } catch (Exception e) {
+                        Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to update the tab for " + it.getName(), e);
                         Kiban.getInstance().getModule(TabModule.class).destroy(it);
                     }
 
@@ -41,8 +45,9 @@ public class TabThread extends Thread {
 
             try {
                 Thread.sleep(250L);
-            } catch (InterruptedException ex) {
-                ex.printStackTrace();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
             }
 
         }

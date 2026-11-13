@@ -4,6 +4,8 @@ import gg.saki.kiban.Kiban;
 import gg.saki.kiban.entity.type.hologram.render.HologramRenderer;
 import gg.saki.kiban.entity.type.hologram.render.LineHandle;
 import gg.saki.kiban.entity.type.hologram.render.LineSpec;
+import gg.saki.kiban.v26_1.util.DisplayHoverPacket;
+import lombok.AllArgsConstructor;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
@@ -16,34 +18,41 @@ import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public final class DisplayHologramRenderer implements HologramRenderer {
+/**
+ * @author ROH0N
+ */
+public class DisplayHologramRenderer implements HologramRenderer {
 
     @Override
     public LineHandle spawnText(Location location, LineSpec spec) {
-        return spawn(location, TextDisplay.class, spec, true);
+        return this.spawn(location, TextDisplay.class, spec, true);
     }
 
     @Override
     public LineHandle spawnItem(Location location, LineSpec spec) {
-        return spawn(location, ItemDisplay.class, spec, false);
+        return this.spawn(location, ItemDisplay.class, spec, false);
     }
 
     @Override
     public void applyText(LineHandle handle, LineSpec spec) {
-        Display display = unwrap(handle);
-        if (display == null) return;
+        Display display = this.unwrap(handle);
+        if (display == null) {
+            return;
+        }
 
-        applyShared(display, spec);
-        applyTextSpecific(display, spec);
+        this.applyShared(display, spec);
+        this.applyTextSpecific(display, spec);
     }
 
     @Override
     public void applyItem(LineHandle handle, LineSpec spec) {
-        Display display = unwrap(handle);
-        if (display == null) return;
+        Display display = this.unwrap(handle);
+        if (display == null) {
+            return;
+        }
 
-        applyShared(display, spec);
-        applyItemSpecific(display, spec);
+        this.applyShared(display, spec);
+        this.applyItemSpecific(display, spec);
     }
 
     @Override
@@ -65,10 +74,14 @@ public final class DisplayHologramRenderer implements HologramRenderer {
 
     @Override
     public void applyHitbox(LineHandle handle, float width, float height) {
-        if (!(handle instanceof EntityLineHandle)) return;
+        if (!(handle instanceof EntityLineHandle)) {
+            return;
+        }
 
         Entity entity = ((EntityLineHandle) handle).entity;
-        if (!(entity instanceof Interaction) || !entity.isValid()) return;
+        if (!(entity instanceof Interaction) || !entity.isValid()) {
+            return;
+        }
 
         Interaction interaction = (Interaction) entity;
         interaction.setInteractionWidth(width);
@@ -77,10 +90,12 @@ public final class DisplayHologramRenderer implements HologramRenderer {
 
     @Override
     public void sendHover(LineHandle handle, Player player, LineSpec spec, float factor, int ticks) {
-        Display display = unwrap(handle);
-        if (display == null) return;
+        Display display = this.unwrap(handle);
+        if (display == null) {
+            return;
+        }
 
-        Vector3f recentre = leftRotation(spec).transform(new Vector3f(0f, -(factor - 1f) * spec.getCenterOffset(), 0f));
+        Vector3f recentre = this.leftRotation(spec).transform(new Vector3f(0f, -(factor - 1f) * spec.getCenterOffset(), 0f));
         Vector3f translation = new Vector3f(spec.getTransX(), spec.getTransY(), spec.getTransZ()).add(recentre);
         Vector3f scale = new Vector3f(spec.getScaleX(), spec.getScaleY(), spec.getScaleZ()).mul(factor);
 
@@ -96,11 +111,11 @@ public final class DisplayHologramRenderer implements HologramRenderer {
             d.setVisibleByDefault(false);
             d.setPersistent(false);
 
-            applyShared(d, spec);
+            this.applyShared(d, spec);
             if (text) {
-                applyTextSpecific(d, spec);
+                this.applyTextSpecific(d, spec);
             } else {
-                applyItemSpecific(d, spec);
+                this.applyItemSpecific(d, spec);
             }
         });
 
@@ -112,12 +127,12 @@ public final class DisplayHologramRenderer implements HologramRenderer {
         display.setViewRange(spec.getViewRange());
         display.setTransformation(new Transformation(
                 new Vector3f(spec.getTransX(), spec.getTransY(), spec.getTransZ()),
-                leftRotation(spec),
+                this.leftRotation(spec),
                 new Vector3f(spec.getScaleX(), spec.getScaleY(), spec.getScaleZ()),
                 new Quaternionf()));
     }
 
-    private static Quaternionf leftRotation(LineSpec spec) {
+    private Quaternionf leftRotation(LineSpec spec) {
         return new Quaternionf().rotationYXZ(
                 (float) Math.toRadians(spec.getRotY()),
                 (float) Math.toRadians(spec.getRotX()),
@@ -125,7 +140,9 @@ public final class DisplayHologramRenderer implements HologramRenderer {
     }
 
     private void applyTextSpecific(Display display, LineSpec spec) {
-        if (!(display instanceof TextDisplay)) return;
+        if (!(display instanceof TextDisplay)) {
+            return;
+        }
 
         TextDisplay td = (TextDisplay) display;
         Integer background = spec.getBackgroundColor();
@@ -142,7 +159,9 @@ public final class DisplayHologramRenderer implements HologramRenderer {
     }
 
     private void applyItemSpecific(Display display, LineSpec spec) {
-        if (!(display instanceof ItemDisplay)) return;
+        if (!(display instanceof ItemDisplay)) {
+            return;
+        }
 
         ItemDisplay id = (ItemDisplay) display;
         id.setItemStack(spec.getItem());
@@ -150,19 +169,18 @@ public final class DisplayHologramRenderer implements HologramRenderer {
     }
 
     private Display unwrap(LineHandle handle) {
-        if (!(handle instanceof EntityLineHandle)) return null;
+        if (!(handle instanceof EntityLineHandle)) {
+            return null;
+        }
 
         Entity entity = ((EntityLineHandle) handle).entity;
         return entity instanceof Display && entity.isValid() ? (Display) entity : null;
     }
 
-    private static final class EntityLineHandle implements LineHandle {
+    @AllArgsConstructor
+    private static class EntityLineHandle implements LineHandle {
 
         private final Entity entity;
-
-        private EntityLineHandle(Entity entity) {
-            this.entity = entity;
-        }
 
         @Override
         public boolean isValid() {
@@ -176,22 +194,30 @@ public final class DisplayHologramRenderer implements HologramRenderer {
 
         @Override
         public void teleport(Location location) {
-            if (this.isValid()) this.entity.teleport(location);
+            if (this.isValid()) {
+                this.entity.teleport(location);
+            }
         }
 
         @Override
         public void showTo(Player player) {
-            if (this.isValid()) player.showEntity(Kiban.getInstance(), this.entity);
+            if (this.isValid()) {
+                player.showEntity(Kiban.getInstance(), this.entity);
+            }
         }
 
         @Override
         public void hideFrom(Player player) {
-            if (this.isValid()) player.hideEntity(Kiban.getInstance(), this.entity);
+            if (this.isValid()) {
+                player.hideEntity(Kiban.getInstance(), this.entity);
+            }
         }
 
         @Override
         public void remove() {
-            if (this.entity != null) this.entity.remove();
+            if (this.entity != null) {
+                this.entity.remove();
+            }
         }
     }
 }

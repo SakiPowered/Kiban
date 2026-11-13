@@ -1,32 +1,37 @@
 package gg.saki.kiban.entity.animation.type;
 
+import net.kyori.adventure.text.format.NamedTextColor;
 import gg.saki.kiban.util.bukkit.Packets;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerParticle;
-import gg.saki.kiban.Kiban;
 import gg.saki.kiban.entity.Entity;
 import gg.saki.kiban.entity.animation.EntityAnimation;
 import gg.saki.kiban.entity.type.npc.NPC;
 import gg.saki.kiban.util.bukkit.ColorUtil;
-import gg.saki.kiban.util.bukkit.NMSUtil;
 import gg.saki.kiban.util.item.ItemBuilder;
 import gg.saki.kiban.util.ParticleMath;
-import org.bukkit.*;
+import org.bukkit.Color;
+import org.bukkit.DyeColor;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * @author ROH0N
+ */
 public class HelixAnimation implements EntityAnimation {
 
-    private static final class State {
+    private static class State {
         int stepX = 0;
         int stepY = 0;
         boolean reverse = false;
     }
 
-    private final ChatColor color;
+    private final NamedTextColor color;
     private final DyeColor dyeColor;
     private final Color particleColor;
 
@@ -38,7 +43,7 @@ public class HelixAnimation implements EntityAnimation {
 
     private final WrapperPlayServerParticle[] packets = new WrapperPlayServerParticle[4];
 
-    public HelixAnimation(ChatColor color) {
+    public HelixAnimation(NamedTextColor color) {
         this.color = color;
         this.dyeColor = ColorUtil.getDyeColor(this.color);
         this.particleColor = this.dyeColor.getColor();
@@ -94,12 +99,12 @@ public class HelixAnimation implements EntityAnimation {
 
     @Override
     public String getName() {
-        return "HELIX_" + this.color.name();
+        return "HELIX_" + this.color.toString().toUpperCase(Locale.ROOT);
     }
 
     @Override
     public String getDisplayName() {
-        return "<" + this.color.name().toLowerCase() + "><b>Helix";
+        return "<" + this.color + "><b>Helix";
     }
 
     @Override

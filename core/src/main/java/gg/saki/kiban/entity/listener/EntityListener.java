@@ -1,14 +1,13 @@
 package gg.saki.kiban.entity.listener;
 
+import gg.saki.kiban.util.bukkit.ColorUtil;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.entity.Entity;
 import gg.saki.kiban.entity.EntityModule;
 import gg.saki.kiban.entity.EntityVisibility;
 import gg.saki.kiban.entity.type.hologram.Hologram;
 import gg.saki.kiban.entity.type.npc.NPC;
-import gg.saki.kiban.util.bukkit.AngleUtil;
 import gg.saki.kiban.util.bukkit.VectorUtil;
-import org.bukkit.ChatColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -21,12 +20,12 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.List;
-
+/**
+ * @author ROH0N
+ */
 public class EntityListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -41,15 +40,15 @@ public class EntityListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     private void onPlayerInteractEvent(PlayerInteractEvent event) {
 
-        if (event.getPlayer().getItemInHand() == null || !(event.getAction() == Action.RIGHT_CLICK_BLOCK || event.getAction() == Action.RIGHT_CLICK_AIR)) {
+        if (event.getPlayer().getInventory().getItemInMainHand() == null || !(event.getAction() == Action.RIGHT_CLICK_BLOCK || event.getAction() == Action.RIGHT_CLICK_AIR)) {
             return;
         }
 
-        if (!this.isMoveTool(event.getPlayer().getItemInHand())) {
+        if (!this.isMoveTool(event.getPlayer().getInventory().getItemInMainHand())) {
             return;
         }
 
-        Entity entity = Kiban.getInstance().getModule(EntityModule.class).getEntityById(Integer.parseInt(ChatColor.stripColor(event.getPlayer().getItemInHand().getItemMeta().getLore().get(0)).replace(Entity.MOVE_ITEM_LORE_KEY_PLAIN, "")));
+        Entity entity = Kiban.getInstance().getModule(EntityModule.class).getEntityById(Integer.parseInt(ColorUtil.stripColor(event.getPlayer().getInventory().getItemInMainHand().getItemMeta().getLore().get(0)).replace(Entity.MOVE_ITEM_LORE_KEY_PLAIN, "")));
         if (entity == null) {
             return;
         }
@@ -86,7 +85,7 @@ public class EntityListener implements Listener {
     @EventHandler(priority = EventPriority.NORMAL)
     private void onInventoryClickEvent(InventoryClickEvent event) {
 
-        if (event.getAction().name().contains("DROP") && isMoveTool(event.getCurrentItem())) {
+        if (event.getAction().name().contains("DROP") && this.isMoveTool(event.getCurrentItem())) {
             event.setCancelled(true);
         }
 
@@ -137,8 +136,8 @@ public class EntityListener implements Listener {
                 && item.getType() == Entity.MOVE_ITEM_TYPE
                 && item.hasItemMeta()
                 && (item.getItemMeta().hasDisplayName() && item.getItemMeta().hasLore())
-                && ChatColor.stripColor(item.getItemMeta().getDisplayName()).equals(Entity.MOVE_ITEM_NAME_PLAIN)
-                && ChatColor.stripColor(item.getItemMeta().getLore().get(0)).startsWith(Entity.MOVE_ITEM_LORE_KEY_PLAIN);
+                && ColorUtil.stripColor(item.getItemMeta().getDisplayName()).equals(Entity.MOVE_ITEM_NAME_PLAIN)
+                && ColorUtil.stripColor(item.getItemMeta().getLore().get(0)).startsWith(Entity.MOVE_ITEM_LORE_KEY_PLAIN);
     }
 
     private void clearInventoryOfTool(Player player) {
@@ -147,8 +146,10 @@ public class EntityListener implements Listener {
             ItemStack item = contents[i];
             if (this.isMoveTool(item)) {
 
-                Entity entity = Kiban.getInstance().getModule(EntityModule.class).getEntityById(Integer.parseInt(ChatColor.stripColor(item.getItemMeta().getLore().get(0)).replace(Entity.MOVE_ITEM_LORE_KEY_PLAIN, "")));
-                if (entity == null) continue;
+                Entity entity = Kiban.getInstance().getModule(EntityModule.class).getEntityById(Integer.parseInt(ColorUtil.stripColor(item.getItemMeta().getLore().get(0)).replace(Entity.MOVE_ITEM_LORE_KEY_PLAIN, "")));
+                if (entity == null) {
+                    continue;
+                }
 
                 player.getInventory().setItem(i, null);
                 player.getInventory().getContents()[i] = null;

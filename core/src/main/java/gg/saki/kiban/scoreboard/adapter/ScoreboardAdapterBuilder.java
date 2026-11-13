@@ -6,6 +6,9 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public class ScoreboardAdapterBuilder {
 

@@ -2,10 +2,13 @@ package gg.saki.kiban.util;
 
 import lombok.experimental.UtilityClass;
 
-import java.awt.*;
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class HSBUtil {
 

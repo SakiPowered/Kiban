@@ -1,13 +1,27 @@
 package gg.saki.kiban.gson;
 
-import com.google.gson.*;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import com.google.gson.TypeAdapter;
+import com.google.gson.TypeAdapterFactory;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
-import gg.saki.kiban.gson.adapter.*;
+import gg.saki.kiban.gson.adapter.AtomicIntegerAdapter;
+import gg.saki.kiban.gson.adapter.DurationAdapter;
+import gg.saki.kiban.gson.adapter.InstantAdapter;
+import gg.saki.kiban.gson.adapter.LocalDateTimeAdapter;
+import gg.saki.kiban.gson.adapter.UUIDAdapter;
+import lombok.experimental.UtilityClass;
 
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -16,23 +30,30 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
+/**
+ * @author ROH0N
+ */
+@UtilityClass
 public class GsonUtil {
 
-    private static final GsonBuilder builder = new GsonBuilder()
+    private final GsonBuilder builder = new GsonBuilder()
             .registerTypeAdapter(UUID.class, new UUIDAdapter())
             .registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
-            .registerTypeAdapter(AtomicInteger.class, new AtomicIntegerAdapter());
+            .registerTypeAdapter(Duration.class, new DurationAdapter())
+            .registerTypeAdapter(Instant.class, new InstantAdapter())
+            .registerTypeAdapter(AtomicInteger.class, new AtomicIntegerAdapter())
+            .enableComplexMapKeySerialization();
 
-    public static Gson instance = builder.create();
+    public Gson instance = builder.create();
 
-    public static void rebuild(Consumer<GsonBuilder> use) {
+    public void rebuild(Consumer<GsonBuilder> use) {
         use.accept(builder);
         instance = builder.create();
     }
 
-    private static final Map<Class<?>, PolymorphicAdapter<?>> adapters = new ConcurrentHashMap<>();
+    private final Map<Class<?>, PolymorphicAdapter<?>> adapters = new ConcurrentHashMap<>();
 
-    public static <T> void addToPolymorphic(Class<T> baseClass, Class<? extends T> subType, String label) {
+    public <T> void addToPolymorphic(Class<T> baseClass, Class<? extends T> subType, String label) {
         PolymorphicAdapter<T> adapter = (PolymorphicAdapter<T>) adapters.computeIfAbsent(baseClass, k -> {
             PolymorphicAdapter<T> newAdapter = new PolymorphicAdapter<>(baseClass, "type");
             builder.registerTypeAdapterFactory(newAdapter);
@@ -42,7 +63,7 @@ public class GsonUtil {
         adapter.registerSubtype(subType, label);
         instance = builder.create();
     }
-    public static boolean isJsonObject(String value) {
+    public boolean isJsonObject(String value) {
 
         if (value.length() < 2) {
             return false;
@@ -51,9 +72,9 @@ public class GsonUtil {
         return value.charAt(0) == '{' && value.charAt(value.length() - 1) == '}';
     }
 
-    public static final ParameterizedType LIST_STRING_TYPE = (ParameterizedType) TypeToken.getParameterized(List.class, String.class).getType();
-    public static final ParameterizedType STRING_TO_ANY_MAP_TYPE = (ParameterizedType) TypeToken.getParameterized(Map.class, String.class, Object.class).getType();
-    public static final String PRETTY_PRINT_INDENT = "    ";
+    public final ParameterizedType LIST_STRING_TYPE = (ParameterizedType) TypeToken.getParameterized(List.class, String.class).getType();
+    public final ParameterizedType STRING_TO_ANY_MAP_TYPE = (ParameterizedType) TypeToken.getParameterized(Map.class, String.class, Object.class).getType();
+    public final String PRETTY_PRINT_INDENT = "    ";
 
     public static class PolymorphicAdapter<T> implements TypeAdapterFactory {
 
@@ -68,17 +89,19 @@ public class GsonUtil {
         }
 
         public void registerSubtype(Class<? extends T> subType, String label) {
-            labelToSubtype.put(label, subType);
-            subtypeToLabel.put(subType, label);
+            this.labelToSubtype.put(label, subType);
+            this.subtypeToLabel.put(subType, label);
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public <R> TypeAdapter<R> create(Gson gson, TypeToken<R> type) {
-            if (!baseClass.isAssignableFrom(type.getRawType())) return null;
+            if (!this.baseClass.isAssignableFrom(type.getRawType())) {
+                return null;
+            }
 
             Map<Class<?>, TypeAdapter<?>> delegateAdapters = new ConcurrentHashMap<>();
-            for (Class<? extends T> subType : subtypeToLabel.keySet()) {
+            for (Class<? extends T> subType : this.subtypeToLabel.keySet()) {
                 delegateAdapters.put(subType, gson.getDelegateAdapter(this, TypeToken.get(subType)));
             }
 
@@ -92,7 +115,7 @@ public class GsonUtil {
                     }
 
                     Class<?> srcType = value.getClass();
-                    String label = subtypeToLabel.get(srcType);
+                    String label = PolymorphicAdapter.this.subtypeToLabel.get(srcType);
                     TypeAdapter<R> delegate = (TypeAdapter<R>) delegateAdapters.get(srcType);
 
                     if (delegate == null) {
@@ -103,14 +126,14 @@ public class GsonUtil {
 
                     JsonObject jsonObject = delegate.toJsonTree(value).getAsJsonObject();
                     if (label != null) {
-                        jsonObject.addProperty(typeFieldName, label);
+                        jsonObject.addProperty(PolymorphicAdapter.this.typeFieldName, label);
                     }
 
                     out.beginObject();
-                    out.name(typeFieldName);
+                    out.name(PolymorphicAdapter.this.typeFieldName);
                     out.value(label);
                     for (Map.Entry<String, JsonElement> entry : jsonObject.entrySet()) {
-                        if (!entry.getKey().equals(typeFieldName)) {
+                        if (!entry.getKey().equals(PolymorphicAdapter.this.typeFieldName)) {
                             out.name(entry.getKey());
                             gson.toJson(entry.getValue(), out);
                         }
@@ -122,17 +145,19 @@ public class GsonUtil {
                 @SuppressWarnings("unchecked")
                 public R read(JsonReader in) throws IOException {
                     JsonElement element = JsonParser.parseReader(in);
-                    if (element.isJsonNull()) return null;
+                    if (element.isJsonNull()) {
+                        return null;
+                    }
 
                     JsonObject jsonObject = element.getAsJsonObject();
-                    JsonElement labelElement = jsonObject.get(typeFieldName);
+                    JsonElement labelElement = jsonObject.get(PolymorphicAdapter.this.typeFieldName);
 
                     if (labelElement == null) {
-                        throw new JsonParseException("Missing type field: " + typeFieldName);
+                        throw new JsonParseException("Missing type field: " + PolymorphicAdapter.this.typeFieldName);
                     }
 
                     String label = labelElement.getAsString();
-                    Class<? extends T> subType = labelToSubtype.get(label);
+                    Class<? extends T> subType = PolymorphicAdapter.this.labelToSubtype.get(label);
 
                     if (subType == null) {
                         throw new JsonParseException("Unknown subtype: " + label);

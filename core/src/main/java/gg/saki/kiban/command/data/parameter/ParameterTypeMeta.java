@@ -1,5 +1,6 @@
 package gg.saki.kiban.command.data.parameter;
 
+import gg.saki.kiban.util.bukkit.ChatUtil;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.command.CommandModule;
 import gg.saki.kiban.command.data.ParameterMeta;
@@ -7,13 +8,17 @@ import gg.saki.kiban.command.data.filter.Filter;
 import gg.saki.kiban.command.processor.argument.Argument;
 import gg.saki.kiban.util.Pair;
 import lombok.Data;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 
 import java.util.Set;
 
+/**
+ * @author ROH0N
+ */
 @Data
+@RequiredArgsConstructor
 public class ParameterTypeMeta implements ParameterMeta {
 
     private final String name;
@@ -23,24 +28,6 @@ public class ParameterTypeMeta implements ParameterMeta {
     private final int methodIndex;
     private final Set<String> tabCompleteFlags;
     private final Class<?> parameterType;
-
-    public ParameterTypeMeta(
-            String name,
-            String defaultValue,
-            Class<?> type,
-            boolean wildcard,
-            int methodIndex,
-            Set<String> tabCompleteFlags,
-            Class<?> parameterType
-    ) {
-        this.name = name;
-        this.defaultValue = defaultValue;
-        this.type = type;
-        this.wildcard = wildcard;
-        this.methodIndex = methodIndex;
-        this.tabCompleteFlags = tabCompleteFlags;
-        this.parameterType = parameterType;
-    }
 
     @Override
     public int getIndex() {
@@ -72,7 +59,7 @@ public class ParameterTypeMeta implements ParameterMeta {
 
         if (adapter == null) {
             Class<?> displayType = (this.parameterType != null) ? this.parameterType : this.type;
-            sender.sendMessage(ChatColor.RED + "No parameter adapter found for: " + displayType.getSimpleName());
+            ChatUtil.send(sender, "<red>No parameter adapter found for: " + ChatUtil.escape(displayType.getSimpleName()));
             return new Pair<>(null, true);
         }
 

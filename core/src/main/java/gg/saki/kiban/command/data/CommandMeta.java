@@ -6,12 +6,14 @@ import gg.saki.kiban.command.data.parameter.ParameterTypeMeta;
 import com.google.common.base.Strings;
 import gg.saki.kiban.command.processor.argument.Argument;
 import gg.saki.kiban.util.Pair;
+import gg.saki.kiban.util.bukkit.ChatUtil;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
-import mkremins.fanciful.FancyMessage;
-import org.apache.commons.lang.StringUtils;
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandException;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -19,13 +21,22 @@ import org.bukkit.entity.Player;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * @author ROH0N
+ */
 @Data
 @ToString(exclude = {"parent", "children"})
 @EqualsAndHashCode(exclude = {"parent", "children"})
 public class CommandMeta {
+
+    private static final String DIVIDER = "<blue><st>" + " ".repeat(53);
 
     public String name;
     public String permission;
@@ -126,48 +137,41 @@ public class CommandMeta {
         return sender.hasPermission(this.permission);
     }
 
-    public FancyMessage getUsage(String realLabel, CommandSender sender) {
+    public Component getUsage(String realLabel, CommandSender sender) {
 
-        FancyMessage usage = new FancyMessage(realLabel == null ? "" : "Usage: /" + realLabel)
-                .color(ChatColor.RED)
-                .tooltip(ChatColor.AQUA + this.description);
+        Component tooltip = Component.text(Strings.nullToEmpty(this.description), NamedTextColor.AQUA);
+
+        TextComponent.Builder usage = Component.text()
+                .append(this.part(realLabel == null ? "" : "Usage: /" + realLabel, NamedTextColor.RED, tooltip));
 
         List<OptionTypeMeta> flags = this.parameters.stream()
                 .filter(it -> it instanceof OptionTypeMeta)
                 .map(it -> (OptionTypeMeta) it)
-                .filter(it -> {
-                    if (sender == null) {
-                        return false;
-                    }
-                    return it.hasPermission(sender);
-                })
-                .collect(Collectors.toList());
+                .filter(it -> sender != null && it.hasPermission(sender))
+                .toList();
 
         List<ParameterTypeMeta> parameters = this.parameters.stream()
                 .filter(it -> it instanceof ParameterTypeMeta)
                 .map(it -> (ParameterTypeMeta) it)
-                .collect(Collectors.toList());
+                .toList();
 
         if (!flags.isEmpty()) {
-            usage.then("(").color(ChatColor.RED);
-            usage.tooltip(ChatColor.AQUA + description);
+            usage.append(this.part("(", NamedTextColor.RED, tooltip));
         }
 
         for (int i = 0; i < flags.size(); i++) {
             OptionTypeMeta flag = flags.get(i);
 
             if (i != 0) {
-                usage.then(" | ").color(ChatColor.RED);
-                usage.tooltip(ChatColor.AQUA + description);
+                usage.append(this.part(" | ", NamedTextColor.RED, tooltip));
             }
 
-            usage.then("-" + flag.getNames().get(0)).color(ChatColor.AQUA);
-            usage.tooltip(ChatColor.GRAY + flag.getDescription());
+            usage.append(this.part("-" + flag.getNames().get(0), NamedTextColor.AQUA,
+                    Component.text(Strings.nullToEmpty(flag.getDescription()), NamedTextColor.GRAY)));
         }
 
         if (!flags.isEmpty()) {
-            usage.then(") ").color(ChatColor.RED);
-            usage.tooltip(ChatColor.AQUA + description);
+            usage.append(this.part(") ", NamedTextColor.RED, tooltip));
         }
 
         for (int i = 0; i < parameters.size(); i++) {
@@ -176,12 +180,15 @@ public class CommandMeta {
             String surroundingPrefix = parameter.getDefaultValue().equals("") ? "<" : "[";
             String surroundingSuffix = parameter.getDefaultValue().equals("") ? ">" : "]";
 
-            usage.then(surroundingPrefix + parameter.getName() + (parameter.isWildcard() ? "..." : "") + surroundingSuffix + (i != parameters.size() - 1 ? " " : ""))
-                    .color(ChatColor.RED);
-            usage.tooltip(ChatColor.AQUA + this.description);
+            usage.append(this.part(surroundingPrefix + parameter.getName() + (parameter.isWildcard() ? "..." : "") + surroundingSuffix + (i != parameters.size() - 1 ? " " : ""),
+                    NamedTextColor.RED, tooltip));
         }
 
-        return usage;
+        return usage.build();
+    }
+
+    private Component part(String text, NamedTextColor color, Component tooltip) {
+        return Component.text(text, color).hoverEvent(HoverEvent.showText(tooltip));
     }
 
     public boolean invoke(CommandSender sender, Argument arguments) throws CommandException {
@@ -192,7 +199,7 @@ public class CommandMeta {
         }
 
         if (!(sender instanceof Player) && !this.consoleExecutable) {
-            sender.sendMessage(ChatColor.RED + "This command can only be executed in-game.");
+            ChatUtil.send(sender, "<red>This command can only be executed in-game.");
             return true;
         }
 
@@ -234,8 +241,8 @@ public class CommandMeta {
 
             this.method.invoke(instance, objects);
             return true;
-        } catch (IllegalAccessException | InvocationTargetException ex) {
-            throw new CommandException("An error occurred while executing the command", ex);
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            throw new CommandException("An error occurred while executing the command", e);
         }
     }
 
@@ -279,7 +286,7 @@ public class CommandMeta {
     public String getUsageForHelpTopic() {
 
         if (this.method != null) {
-            return "/" + this.getFullLabel() + " " + ChatColor.stripColor(this.getUsage(null, null).toOldMessageFormat());
+            return "/" + this.getFullLabel() + " " + ChatUtil.plain(this.getUsage(null, null));
         }
 
         return "";
@@ -307,22 +314,34 @@ public class CommandMeta {
                         .filter(it -> it.hidden && !sender.isOp())
                         .count();
 
-                sender.sendMessage(hiddenCount == 0 ? SpigotSettings.unknownCommandMessage() : ChatColor.RED + "No permission.");
+                if (hiddenCount == 0) {
+                    sender.sendMessage(SpigotSettings.unknownCommandMessage());
+                } else {
+                    ChatUtil.send(sender, "<red>No permission.");
+                }
             }
 
             return new ArrayList<>();
         }
 
-        sender.sendMessage(ChatColor.BLUE.toString() + ChatColor.STRIKETHROUGH + StringUtils.repeat(" ", 53));
+        Component description = Strings.isNullOrEmpty(this.description)
+                ? Component.empty()
+                : Component.text(" - " + this.description, NamedTextColor.GRAY);
+
+        ChatUtil.send(sender, DIVIDER);
         for (CommandMeta it : childrenList) {
-            sender.sendMessage(ChatColor.RED + (sender instanceof Player ? "/" : "") + it.getFullLabel() + " " + this.getUsage(null, sender).toOldMessageFormat() + (Strings.isNullOrEmpty(this.description) ? "" : ChatColor.GRAY + " - " + this.description));
+            ChatUtil.send(sender, Component.text()
+                    .append(Component.text((sender instanceof Player ? "/" : "") + it.getFullLabel() + " ", NamedTextColor.RED))
+                    .append(this.getUsage(null, sender))
+                    .append(description)
+                    .build());
         }
-        sender.sendMessage(ChatColor.BLUE.toString() + ChatColor.STRIKETHROUGH + StringUtils.repeat(" ", 53));
+        ChatUtil.send(sender, DIVIDER);
 
         return childrenList.stream().map(it -> {
-            return (sender instanceof Player ? "/" : "") + getFullLabel() +
-                    (!this.parameters.isEmpty() ? " " + this.getUsage(null, null).toOldMessageFormat() : "") +
-                    (!Strings.isNullOrEmpty(description) ? ChatColor.GRAY.toString() + " - " + this.description : "");
+            return (sender instanceof Player ? "/" : "") + this.getFullLabel() +
+                    (!this.parameters.isEmpty() ? " " + ChatUtil.plain(this.getUsage(null, null)) : "") +
+                    (!Strings.isNullOrEmpty(this.description) ? " - " + this.description : "");
         }).collect(Collectors.toCollection(ArrayList::new));
     }
 }

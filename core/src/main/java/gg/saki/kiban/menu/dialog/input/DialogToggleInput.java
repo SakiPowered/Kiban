@@ -7,6 +7,9 @@ import gg.saki.kiban.menu.dialog.DialogResponse;
 import gg.saki.kiban.util.bukkit.ChatUtil;
 import org.bukkit.entity.Player;
 
+/**
+ * @author ROH0N
+ */
 public abstract class DialogToggleInput extends DialogInput<Boolean> {
 
     protected DialogToggleInput(String key) {

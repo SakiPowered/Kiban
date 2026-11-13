@@ -9,6 +9,9 @@ import org.bukkit.entity.Player;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * @author ROH0N
+ */
 public class TabAdapterBuilder {
 
     private final Table<Integer, Integer, TabSlot> slots = HashBasedTable.create();

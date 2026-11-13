@@ -3,6 +3,9 @@ package gg.saki.kiban.timer;
 import lombok.Data;
 import org.bukkit.scheduler.BukkitRunnable;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public abstract class Timer<T extends TimerType> extends BukkitRunnable {
 

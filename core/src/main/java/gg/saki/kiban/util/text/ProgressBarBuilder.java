@@ -1,11 +1,14 @@
 package gg.saki.kiban.util.text;
 
+import net.kyori.adventure.text.format.NamedTextColor;
 import java.util.Arrays;
 
 import gg.saki.kiban.util.UnicodeUtil;
 import org.apache.commons.lang.StringUtils;
-import org.bukkit.ChatColor;
 
+/**
+ * @author ROH0N
+ */
 public class ProgressBarBuilder {
 
     private final int steps;
@@ -70,13 +73,13 @@ public class ProgressBarBuilder {
         }
     }
 
-    public ChatColor colorPercentage(double percentage) {
+    public NamedTextColor colorPercentage(double percentage) {
         if (percentage >= 100.0) {
-            return ChatColor.GREEN;
+            return NamedTextColor.GREEN;
         } else if (percentage >= 30.0) {
-            return ChatColor.YELLOW;
+            return NamedTextColor.YELLOW;
         } else {
-            return ChatColor.RED;
+            return NamedTextColor.RED;
         }
     }
 }

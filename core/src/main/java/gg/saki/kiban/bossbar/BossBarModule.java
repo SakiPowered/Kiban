@@ -1,7 +1,8 @@
 package gg.saki.kiban.bossbar;
 
+import java.util.logging.Level;
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.KibanModule;
+import gg.saki.kiban.module.data.KibanModule;
 import gg.saki.kiban.bossbar.adapter.BossBarAdapter;
 import gg.saki.kiban.bossbar.adapter.TimedBossBarAdapter;
 import gg.saki.kiban.bossbar.listener.BossBarListener;
@@ -18,6 +19,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * @author ROH0N
+ */
 public class BossBarModule extends KibanModule<Kiban> {
 
     private final List<BossBarAdapter> adapters = new CopyOnWriteArrayList<>();
@@ -103,8 +107,8 @@ public class BossBarModule extends KibanModule<Kiban> {
         for (Player player : Bukkit.getServer().getOnlinePlayers()) {
             try {
                 this.update(player);
-            } catch (Exception ex) {
-                ex.printStackTrace();
+            } catch (Exception e) {
+                Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to update the boss bar for " + player.getName(), e);
             }
         }
     }
@@ -136,7 +140,7 @@ public class BossBarModule extends KibanModule<Kiban> {
     private void collect(List<BossBarAdapter> into, Player player, List<BossBarAdapter> adapters) {
         for (BossBarAdapter adapter : adapters) {
 
-            if (adapter instanceof TimedBossBarAdapter timed && timed.isExpired()) {
+            if (adapter instanceof TimedBossBarAdapter && ((TimedBossBarAdapter) adapter).isExpired()) {
                 continue;
             }
 
@@ -149,8 +153,14 @@ public class BossBarModule extends KibanModule<Kiban> {
     private void expire(List<BossBarAdapter> adapters) {
         for (BossBarAdapter adapter : adapters) {
 
-            if (adapter instanceof TimedBossBarAdapter timed && timed.isExpired() && adapters.remove(timed)) {
-                Bukkit.getScheduler().runTask(Kiban.getInstance(), timed::onFinish);
+            if (!(adapter instanceof TimedBossBarAdapter)) {
+                continue;
+            }
+
+            TimedBossBarAdapter timed = (TimedBossBarAdapter) adapter;
+
+            if (timed.isExpired() && adapters.remove(timed)) {
+                Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), timed::onFinish);
             }
         }
     }

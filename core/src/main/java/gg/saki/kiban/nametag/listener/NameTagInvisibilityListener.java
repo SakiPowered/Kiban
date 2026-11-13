@@ -10,6 +10,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.potion.PotionEffectType;
 
+/**
+ * @author ROH0N
+ */
 public class NameTagInvisibilityListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)

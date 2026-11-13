@@ -7,6 +7,9 @@ import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * @author ROH0N
+ */
 public class AtomicIntegerAdapter extends TypeAdapter<AtomicInteger> {
 
     @Override

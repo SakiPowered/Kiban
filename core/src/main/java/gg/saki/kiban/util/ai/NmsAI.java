@@ -1,9 +1,6 @@
 package gg.saki.kiban.util.ai;
 
-import com.mojang.authlib.GameProfile;
-import gg.saki.kiban.util.item.Item;
 import gg.saki.kiban.util.Pair;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -12,15 +9,13 @@ import org.bukkit.inventory.ItemStack;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * @author ROH0N
+ */
 public interface NmsAI {
 
     int getLatency(Player player);
     int getProtocolVersion(Player player);
-
-    default Pair<String, Item> loadItem(String line) {
-        String[] it = line.split(",");
-        return new Pair<>(it[0], new Item(Material.getMaterial(it[1]), Short.parseShort(it[2])));
-    }
 
     Player loadOfflinePlayerData(UUID uuid, String username);
 
@@ -57,14 +52,6 @@ public interface NmsAI {
 
     default ItemStack applyGlowEffect(ItemStack item) {
         return item;
-    }
-
-    default void applyTeamStyling(org.bukkit.scoreboard.Team team, String prefix, String suffix) {
-        try { team.setPrefix(prefix); } catch (Throwable ignored) {}
-        try { team.setSuffix(suffix); } catch (Throwable ignored) {}
-    }
-
-    default void hideScoreNumbers(org.bukkit.scoreboard.Objective objective) {
     }
 
 }

@@ -4,6 +4,9 @@ import lombok.experimental.UtilityClass;
 
 import java.util.concurrent.ThreadLocalRandom;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class ChanceUtil {
 

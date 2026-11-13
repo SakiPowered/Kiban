@@ -1,17 +1,28 @@
 package gg.saki.kiban.util.bukkit;
 
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class SoundType {
+/**
+ * @author ROH0N
+ */
+public class SoundType {
 
     private static final Map<String, SoundType> CACHE = new ConcurrentHashMap<>();
+
+    private static final Map<String, Sound> BY_NAME = indexByName();
 
     private final Sound sound;
 
@@ -20,7 +31,10 @@ public final class SoundType {
     }
 
     public static SoundType of(Sound sound) {
-        if (sound == null) throw new IllegalArgumentException("sound must not be null");
+        if (sound == null) {
+            throw new IllegalArgumentException("sound must not be null");
+        }
+
         return new SoundType(sound);
     }
 
@@ -30,10 +44,14 @@ public final class SoundType {
     }
 
     public static Optional<SoundType> resolve(String id) {
-        if (id == null || id.trim().isEmpty()) return Optional.empty();
+        if (id == null || id.trim().isEmpty()) {
+            return Optional.empty();
+        }
 
         SoundType cached = CACHE.get(id);
-        if (cached != null) return Optional.of(cached);
+        if (cached != null) {
+            return Optional.of(cached);
+        }
 
         Optional<SoundType> resolved = doResolve(id);
         resolved.ifPresent(it -> CACHE.put(id, it));
@@ -43,7 +61,9 @@ public final class SoundType {
     public static Optional<SoundType> first(String... ids) {
         for (String id : ids) {
             Optional<SoundType> resolved = resolve(id);
-            if (resolved.isPresent()) return resolved;
+            if (resolved.isPresent()) {
+                return resolved;
+            }
         }
         return Optional.empty();
     }
@@ -53,23 +73,42 @@ public final class SoundType {
                 "None of " + String.join(", ", ids) + " exist on Minecraft " + ServerVersion.asString()));
     }
 
-    private static Optional<SoundType> doResolve(String rawId) {
-        String name = normalize(rawId);
+    public static Map<String, Sound> names() {
+        return Collections.unmodifiableMap(BY_NAME);
+    }
 
-        try {
-            return Optional.of(new SoundType(Sound.valueOf(name)));
-        } catch (IllegalArgumentException ignored) {
-            return Optional.empty();
+    private static Optional<SoundType> doResolve(String rawId) {
+        String id = rawId.trim().toLowerCase(Locale.ROOT);
+
+        NamespacedKey key = NamespacedKey.fromString(id);
+        Sound byKey = key == null ? null : Registry.SOUNDS.get(key);
+        if (byKey != null) {
+            return Optional.of(new SoundType(byKey));
         }
+
+        return Optional.ofNullable(BY_NAME.get(normalize(id))).map(SoundType::new);
     }
 
     private static String normalize(String id) {
-        String name = id.trim();
-        int colon = name.indexOf(':');
-        if (colon > -1 && name.substring(0, colon).equalsIgnoreCase("minecraft")) {
-            name = name.substring(colon + 1);
-        }
+        String name = id.startsWith(NamespacedKey.MINECRAFT + ":") ? id.substring(NamespacedKey.MINECRAFT.length() + 1) : id;
         return name.toUpperCase(Locale.ROOT).replace(' ', '_').replace('-', '_').replace('.', '_');
+    }
+
+    private static Map<String, Sound> indexByName() {
+        Map<String, Sound> sounds = new HashMap<>();
+
+        for (Field field : Sound.class.getFields()) {
+            if (!Modifier.isStatic(field.getModifiers()) || field.getType() != Sound.class) {
+                continue;
+            }
+
+            try {
+                sounds.put(field.getName(), (Sound) field.get(null));
+            } catch (IllegalAccessException ignored) {
+            }
+        }
+
+        return sounds;
     }
 
     public Sound sound() {
@@ -81,20 +120,32 @@ public final class SoundType {
     }
 
     public void play(Player player, float volume, float pitch) {
-        if (player == null) return;
+        if (player == null) {
+            return;
+        }
+
         player.playSound(player.getLocation(), this.sound, volume, pitch);
     }
 
     public void playAt(Location location, float volume, float pitch) {
-        if (location == null || location.getWorld() == null) return;
+        if (location == null || location.getWorld() == null) {
+            return;
+        }
+
         location.getWorld().playSound(location, this.sound, volume, pitch);
     }
 
     @Override
     public boolean equals(Object other) {
-        if (this == other) return true;
-        if (!(other instanceof SoundType)) return false;
-        return this.sound == ((SoundType) other).sound;
+        if (this == other) {
+            return true;
+        }
+
+        if (!(other instanceof SoundType)) {
+            return false;
+        }
+
+        return this.sound.equals(((SoundType) other).sound);
     }
 
     @Override
@@ -104,6 +155,6 @@ public final class SoundType {
 
     @Override
     public String toString() {
-        return "SoundType(" + this.sound.name() + ")";
+        return "SoundType(" + this.sound + ")";
     }
 }

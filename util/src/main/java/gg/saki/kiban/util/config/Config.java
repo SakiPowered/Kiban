@@ -6,6 +6,9 @@ import lombok.RequiredArgsConstructor;
 
 import java.io.File;
 
+/**
+ * @author ROH0N
+ */
 @Data
 @RequiredArgsConstructor
 public class Config {

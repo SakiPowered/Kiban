@@ -1,5 +1,7 @@
 package gg.saki.kiban.command.bukkit;
 
+import java.util.logging.Level;
+import gg.saki.kiban.util.bukkit.ChatUtil;
 import gg.saki.kiban.util.bukkit.SpigotSettings;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.command.CommandModule;
@@ -14,18 +16,24 @@ import lombok.Data;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandException;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginIdentifiableCommand;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.StringTokenizer;
 import java.util.stream.Collectors;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public class BukkitCommand extends Command implements PluginIdentifiableCommand {
 
@@ -39,15 +47,10 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
     }
 
     @Override
-    public Plugin getPlugin() {
-        return this.plugin;
-    }
-
-    @Override
     public boolean execute(CommandSender sender, String label, String[] args) {
 
         if (this.meta.isDisabled() && !sender.isOp()) {
-            sender.sendMessage(ChatColor.RED + "That command is currently disabled!");
+            ChatUtil.send(sender, "<red>That command is currently disabled!");
             return true;
         }
 
@@ -71,7 +74,11 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
             return true;
         }
 
-        sender.sendMessage(command.isHidden() ? SpigotSettings.unknownCommandMessage() : ChatColor.RED + "No permission.");
+        if (command.isHidden()) {
+            sender.sendMessage(SpigotSettings.unknownCommandMessage());
+        } else {
+            ChatUtil.send(sender, "<red>No permission.");
+        }
         return true;
     }
 
@@ -85,13 +92,13 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
                     return;
                 }
 
-                executionMeta.getUsage(realLabel, commandSender).send(commandSender);
-            } catch (CommandException ex) {
-                ex.printStackTrace();
-                commandSender.sendMessage(ChatColor.RED + "An error occurred while processing your command.");
+                ChatUtil.send(commandSender, executionMeta.getUsage(realLabel, commandSender));
+            } catch (CommandException e) {
+                Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to execute /" + realLabel, e);
+                ChatUtil.send(commandSender, "<red>An error occurred while processing your command.");
 
                 if (commandSender.isOp()) {
-                    this.sendStackTrace(commandSender, ex);
+                    this.sendStackTrace(commandSender, e);
                 }
 
             }
@@ -218,7 +225,7 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
                         StringUtils.startsWithIgnoreCase(s, finalArgumentBeingCompleted)
                 ).collect(Collectors.toList()));
             }
-        } catch (Exception ex) {
+        } catch (Exception e) {
         }
         return completions;
     }
@@ -268,7 +275,7 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
     private void sendStackTrace(CommandSender sender, Exception exception) {
         String rootCauseMessage = ExceptionUtils.getRootCauseMessage(exception);
 
-        sender.sendMessage(ChatColor.RED + "Message: " + rootCauseMessage);
+        ChatUtil.send(sender, "<red>Message: " + ChatUtil.escape(rootCauseMessage));
 
         String cause = ExceptionUtils.getStackTrace(exception);
         StringTokenizer tokenizer = new StringTokenizer(cause);
@@ -296,9 +303,9 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
             }
         }
 
-        sender.sendMessage(ChatColor.RED + "Exception: " + exceptionType.replace(":", ""));
-        sender.sendMessage(ChatColor.RED + "Details:");
-        sender.sendMessage(ChatColor.RED + details);
+        ChatUtil.send(sender, "<red>Exception: " + ChatUtil.escape(exceptionType.replace(":", "")));
+        ChatUtil.send(sender, "<red>Details:");
+        ChatUtil.send(sender, "<red>" + ChatUtil.escape(details));
     }
 
 }

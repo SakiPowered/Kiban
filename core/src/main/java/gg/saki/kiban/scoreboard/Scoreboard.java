@@ -1,11 +1,15 @@
 package gg.saki.kiban.scoreboard;
 
+import lombok.Getter;
+import lombok.Setter;
+import net.kyori.adventure.text.Component;
+import io.papermc.paper.scoreboard.numbers.NumberFormat;
+import net.kyori.adventure.text.format.NamedTextColor;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.scoreboard.adapter.ScoreboardAdapter;
 import gg.saki.kiban.scoreboard.entry.ScoreboardEntry;
 import gg.saki.kiban.util.bukkit.ColorUtil;
 import gg.saki.kiban.util.bukkit.ScoreboardUtil;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
@@ -14,6 +18,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.IntStream;
 
+/**
+ * @author ROH0N
+ */
+@Getter
 public class Scoreboard {
 
     private final List<String> scores = new ArrayList<>();
@@ -22,7 +30,7 @@ public class Scoreboard {
     private final Objective objective;
     private final org.bukkit.scoreboard.Scoreboard scoreboard;
 
-    private List<String> lines = new ArrayList<>();
+    @Setter private List<String> lines = new ArrayList<>();
 
     public Scoreboard(Player player) {
         this.scoreboard = player.getScoreboard();
@@ -34,10 +42,9 @@ public class Scoreboard {
 
         this.objective = this.scoreboard.registerNewObjective("Kiban", "dummy");
 
-        Kiban.getAI().getNmsAI().hideScoreNumbers(this.objective);
-
+        this.objective.numberFormat(NumberFormat.blank());
         this.objective.setDisplaySlot(DisplaySlot.SIDEBAR);
-        this.objective.setDisplayName("");
+        this.objective.displayName(Component.empty());
     }
 
     public void destroy() {
@@ -119,10 +126,10 @@ public class Scoreboard {
 
     public String getUniqueId(int position) {
 
-        String score = ColorUtil.getChatColorByIndex(position).toString() + ChatColor.WHITE;
+        String score = ColorUtil.getLegacyCodeByIndex(position) + ColorUtil.legacy(NamedTextColor.WHITE);
 
         while (this.scores.contains(score)) {
-            score = score + ColorUtil.getChatColorByIndex(position).toString() + ChatColor.WHITE;
+            score = score + ColorUtil.getLegacyCodeByIndex(position) + ColorUtil.legacy(NamedTextColor.WHITE);
         }
 
         if (score.length() > 16) {
@@ -132,29 +139,5 @@ public class Scoreboard {
         this.scores.add(score);
 
         return score;
-    }
-
-    public List<String> getScores() {
-        return scores;
-    }
-
-    public List<ScoreboardEntry> getEntries() {
-        return entries;
-    }
-
-    public Objective getObjective() {
-        return objective;
-    }
-
-    public org.bukkit.scoreboard.Scoreboard getScoreboard() {
-        return scoreboard;
-    }
-
-    public List<String> getLines() {
-        return lines;
-    }
-
-    public void setLines(List<String> lines) {
-        this.lines = lines;
     }
 }

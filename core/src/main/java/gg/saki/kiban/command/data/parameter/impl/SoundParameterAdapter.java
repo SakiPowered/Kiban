@@ -1,39 +1,37 @@
 package gg.saki.kiban.command.data.parameter.impl;
 
 import gg.saki.kiban.command.data.parameter.ParameterAdapter;
-import org.bukkit.ChatColor;
+import gg.saki.kiban.util.bukkit.ChatUtil;
+import gg.saki.kiban.util.bukkit.SoundType;
 import org.bukkit.Sound;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.lang.IllegalArgumentException;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
-import java.util.stream.Collectors;
 
+/**
+ * @author ROH0N
+ */
 public class SoundParameterAdapter implements ParameterAdapter<Sound> {
 
     @Override
     public Sound transform(CommandSender sender, String source) {
-
-        Sound type;
-        try {
-            type = Sound.valueOf(source.toUpperCase());
-        } catch (IllegalArgumentException ex) {
-            sender.sendMessage(ChatColor.RED + "No sound with the name \"" + source + "\" found.");
-            return null;
-        }
-
-        return type;
+        return SoundType.resolve(source)
+                .map(SoundType::sound)
+                .orElseGet(() -> {
+                    ChatUtil.send(sender, "<red>No sound with the name \"" + ChatUtil.escape(source) + "\" found.");
+                    return null;
+                });
     }
 
     @Override
     public List<String> tabComplete(Player player, Set<String> flags, String source) {
-        return Arrays.stream(Sound.values())
-                .map(Sound::name)
-                .filter(name -> name.toLowerCase().startsWith(source.toLowerCase()))
-                .collect(Collectors.toList());
-    }
+        String lowerSource = source.toLowerCase(Locale.ROOT);
 
+        return SoundType.names().keySet().stream()
+                .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(lowerSource))
+                .toList();
+    }
 }

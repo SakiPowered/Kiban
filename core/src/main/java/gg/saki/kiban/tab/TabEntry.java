@@ -2,6 +2,9 @@ package gg.saki.kiban.tab;
 
 import com.mojang.authlib.GameProfile;
 
+/**
+ * @author ROH0N
+ */
 public interface TabEntry {
 
     int getX();

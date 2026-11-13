@@ -20,6 +20,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * @author ROH0N
+ */
 public class MethodProcessor implements Processor<Method, Set<CommandMeta>> {
 
     @Override

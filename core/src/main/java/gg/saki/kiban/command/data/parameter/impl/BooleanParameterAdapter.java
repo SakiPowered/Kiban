@@ -1,7 +1,7 @@
 package gg.saki.kiban.command.data.parameter.impl;
 
+import gg.saki.kiban.util.bukkit.ChatUtil;
 import gg.saki.kiban.command.data.parameter.ParameterAdapter;
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -11,7 +11,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public final class BooleanParameterAdapter implements ParameterAdapter<Boolean> {
+/**
+ * @author ROH0N
+ */
+public class BooleanParameterAdapter implements ParameterAdapter<Boolean> {
 
     private final Map<String, Boolean> map = new HashMap<>() {{
         put("true", true);
@@ -28,7 +31,7 @@ public final class BooleanParameterAdapter implements ParameterAdapter<Boolean> 
         Boolean value = this.map.get(source.toLowerCase());
 
         if (value == null) {
-            sender.sendMessage(ChatColor.YELLOW + source + ChatColor.RED + " is not a valid boolean.");
+            ChatUtil.send(sender, "<yellow>" + ChatUtil.escape(source) + "<red> is not a valid boolean.");
             return null;
         }
 

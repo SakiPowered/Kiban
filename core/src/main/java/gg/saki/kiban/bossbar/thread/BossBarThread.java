@@ -1,9 +1,13 @@
 package gg.saki.kiban.bossbar.thread;
 
+import java.util.logging.Level;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.bossbar.BossBarModule;
 
-public final class BossBarThread extends Thread {
+/**
+ * @author ROH0N
+ */
+public class BossBarThread extends Thread {
 
     public BossBarThread() {
         super("Kiban - BossBar Thread");
@@ -18,14 +22,14 @@ public final class BossBarThread extends Thread {
             if (Kiban.getInstance().isAlive()) {
                 try {
                     Kiban.getInstance().getModule(BossBarModule.class).tick();
-                } catch (Exception ex) {
-                    ex.printStackTrace();
+                } catch (Exception e) {
+                    Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to tick boss bars", e);
                 }
             }
 
             try {
                 sleep(100L);
-            } catch (InterruptedException ex) {
+            } catch (InterruptedException e) {
                 return;
             }
         }

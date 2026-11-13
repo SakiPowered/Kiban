@@ -12,6 +12,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
+/**
+ * @author ROH0N
+ */
 public class DialogOpenButton extends DialogButton {
 
     private final String label;

@@ -11,8 +11,10 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
-import gg.saki.kiban.util.item.ItemType;
 
+/**
+ * @author ROH0N
+ */
 @AllArgsConstructor
 public class BackButton extends Button {
 
@@ -20,7 +22,7 @@ public class BackButton extends Button {
 
     @Override
     public ItemStack getItem(Player player) {
-        return ItemBuilder.of(ItemType.firstOrThrow("RED_BED", "BED"))
+        return ItemBuilder.of(Material.RED_BED)
                 .name("<red><b>Back")
                 .lore("<gray>Click here to go back.").build();
     }

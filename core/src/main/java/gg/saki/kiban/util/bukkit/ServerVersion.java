@@ -1,7 +1,11 @@
 package gg.saki.kiban.util.bukkit;
 
 import lombok.experimental.UtilityClass;
+import org.bukkit.Bukkit;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class ServerVersion {
 
@@ -36,24 +40,26 @@ public class ServerVersion {
         return minor;
     }
 
-    public boolean isLegacy() {
-        return !isAtLeast(1, 13);
-    }
-
 
     public boolean isAtLeast(int otherMajor, int otherMinor) {
         return major != otherMajor ? major > otherMajor : minor >= otherMinor;
     }
 
     public boolean isAtLeast(int otherMajor, int otherMinor, int otherPatch) {
-        if (major != otherMajor) return major > otherMajor;
-        if (minor != otherMinor) return minor > otherMinor;
+        if (major != otherMajor) {
+            return major > otherMajor;
+        }
+
+        if (minor != otherMinor) {
+            return minor > otherMinor;
+        }
+
         return getPatch() >= otherPatch;
     }
 
     private int getPatch() {
         try {
-            String[] parts = org.bukkit.Bukkit.getBukkitVersion().split("-")[0].split("\\.");
+            String[] parts = Bukkit.getBukkitVersion().split("-")[0].split("\\.");
             return parts.length > 2 ? Integer.parseInt(parts[2]) : 0;
         } catch (RuntimeException ignored) {
             return 0;

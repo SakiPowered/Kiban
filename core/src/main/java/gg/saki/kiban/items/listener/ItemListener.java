@@ -12,6 +12,9 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 
+/**
+ * @author ROH0N
+ */
 public class ItemListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)

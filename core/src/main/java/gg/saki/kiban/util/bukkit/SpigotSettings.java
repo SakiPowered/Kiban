@@ -4,6 +4,9 @@ import lombok.experimental.UtilityClass;
 
 import java.lang.reflect.Field;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class SpigotSettings {
 

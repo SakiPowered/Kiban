@@ -7,6 +7,9 @@ import gg.saki.kiban.menu.dialog.DialogResponse;
 import gg.saki.kiban.util.bukkit.ChatUtil;
 import org.bukkit.entity.Player;
 
+/**
+ * @author ROH0N
+ */
 public abstract class DialogSliderInput extends DialogInput<Float> {
 
     protected DialogSliderInput(String key) {
@@ -20,9 +23,6 @@ public abstract class DialogSliderInput extends DialogInput<Float> {
         return 1;
     }
 
-    /**
-     * Translation key used to render the label, receives the label and the current value as arguments.
-     */
     public String getFormat(Player player) {
         return "options.generic_value";
     }
@@ -38,7 +38,7 @@ public abstract class DialogSliderInput extends DialogInput<Float> {
         float max = this.getMax(player);
         float start = value == null ? min : Math.max(min, Math.min(max, value));
 
-        return new NumberRangeInputControl(clampWidth(this.getWidth(player)), ChatUtil.translate(this.getLabel(player)), this.getFormat(player),
+        return new NumberRangeInputControl(this.clampWidth(this.getWidth(player)), ChatUtil.translate(this.getLabel(player)), this.getFormat(player),
                 new NumberRangeInputControl.RangeInfo(min, max, start, this.getStep(player)));
     }
 

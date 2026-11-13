@@ -10,6 +10,9 @@ import org.bukkit.inventory.Inventory;
 
 import java.util.Map;
 
+/**
+ * @author ROH0N
+ */
 public abstract class HopperMenu extends Menu {
 
     public static final int[][] FANCY_SLOTS = {

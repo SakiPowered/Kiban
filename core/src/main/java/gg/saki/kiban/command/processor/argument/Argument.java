@@ -1,25 +1,19 @@
 package gg.saki.kiban.command.processor.argument;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import java.util.List;
 import java.util.ArrayList;
 
+/**
+ * @author ROH0N
+ */
+@Getter
+@AllArgsConstructor
 public class Argument {
 
     private final List<String> arguments;
     private final ArrayList<String> flags;
-
-    public Argument(List<String> arguments, ArrayList<String> flags) {
-        this.arguments = arguments;
-        this.flags = flags;
-    }
-
-    public List<String> getArguments() {
-        return this.arguments;
-    }
-
-    public ArrayList<String> getFlags() {
-        return this.flags;
-    }
 
     public boolean hasFlag(String flag) {
         return this.flags.contains(flag.toLowerCase());

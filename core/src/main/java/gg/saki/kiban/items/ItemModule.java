@@ -1,7 +1,7 @@
 package gg.saki.kiban.items;
 
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.KibanModule;
+import gg.saki.kiban.module.data.KibanModule;
 import gg.saki.kiban.items.data.item.Item;
 import gg.saki.kiban.items.data.layout.ItemLayout;
 import gg.saki.kiban.items.listener.ItemListener;
@@ -10,8 +10,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
+/**
+ * @author ROH0N
+ */
 public class ItemModule extends KibanModule<Kiban> {
 
     private final Map<String, Item> items = new HashMap<>();

@@ -1,13 +1,16 @@
 package gg.saki.kiban.util.bukkit;
 
+import net.kyori.adventure.text.format.NamedTextColor;
 import lombok.experimental.UtilityClass;
-import org.bukkit.ChatColor;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class TextSplitter {
 
@@ -69,14 +72,14 @@ public class TextSplitter {
     }
 
     public List<String> split(int length, String text) {
-        return split(length, length, text, ChatColor.GRAY.toString(), " ");
+        return split(length, length, text, ColorUtil.legacy(NamedTextColor.GRAY), " ");
     }
 
     public List<String> split(String text) {
-        return split(32, 32, text, ChatColor.GRAY.toString(), " ");
+        return split(32, 32, text, ColorUtil.legacy(NamedTextColor.GRAY), " ");
     }
 
     public List<String> split(int length, int firstLineLength, String text) {
-        return split(length, firstLineLength, text, ChatColor.GRAY.toString(), " ");
+        return split(length, firstLineLength, text, ColorUtil.legacy(NamedTextColor.GRAY), " ");
     }
 }

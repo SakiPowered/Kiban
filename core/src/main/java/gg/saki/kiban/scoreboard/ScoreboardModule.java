@@ -1,27 +1,39 @@
 package gg.saki.kiban.scoreboard;
 
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.KibanModule;
+import gg.saki.kiban.module.data.KibanModule;
 import gg.saki.kiban.scoreboard.adapter.ScoreboardAdapter;
 import gg.saki.kiban.scoreboard.adapter.ScoreboardAdapterBuilder;
 import gg.saki.kiban.scoreboard.listener.ScoreboardListener;
 import gg.saki.kiban.scoreboard.thread.ScoreboardThread;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.scoreboard.Team;
 
-import java.util.*;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
-public final class ScoreboardModule extends KibanModule<Kiban> {
+/**
+ * @author ROH0N
+ */
+public class ScoreboardModule extends KibanModule<Kiban> {
 
     @Getter private ScoreboardAdapter adapter = null;
     private final Map<UUID, Scoreboard> scoreboards = new ConcurrentHashMap<>();
 
     private BukkitTask animationTask = null;
+
+    private Method componentPrefix = null;
+    private boolean componentPrefixLookedUp = false;
 
     private final ScoreboardThread thread = new ScoreboardThread();
 
@@ -109,5 +121,18 @@ public final class ScoreboardModule extends KibanModule<Kiban> {
         ScoreboardAdapterBuilder builder = new ScoreboardAdapterBuilder();
         lambda.accept(builder);
         this.adapter = builder.build();
+    }
+
+    public Method getComponentPrefix() {
+        if (!this.componentPrefixLookedUp) {
+            this.componentPrefixLookedUp = true;
+
+            try {
+                this.componentPrefix = Team.class.getMethod("prefix", Component.class);
+            } catch (Throwable ignored) {
+            }
+        }
+
+        return this.componentPrefix;
     }
 }

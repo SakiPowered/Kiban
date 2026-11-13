@@ -1,37 +1,38 @@
 package gg.saki.kiban.entity.animation.type;
 
+import net.kyori.adventure.text.format.NamedTextColor;
 import gg.saki.kiban.util.bukkit.Packets;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerParticle;
-import gg.saki.kiban.Kiban;
 import gg.saki.kiban.entity.Entity;
 import gg.saki.kiban.entity.animation.EntityAnimation;
 import gg.saki.kiban.entity.type.npc.NPC;
 import gg.saki.kiban.util.bukkit.ColorUtil;
-import gg.saki.kiban.util.bukkit.NMSUtil;
 import gg.saki.kiban.util.item.ItemBuilder;
-import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.DyeColor;
-import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * @author ROH0N
+ */
 public class RingsAnimation implements EntityAnimation {
 
-    private static final class State {
+    private static class State {
         int tick = 0;
     }
 
     private final Map<UUID, State> states = new ConcurrentHashMap<>();
     private final double distance = 0.8;
 
-    private final ChatColor color;
+    private final NamedTextColor color;
     private final DyeColor dyeColor;
     private final Color particleColor;
 
@@ -40,7 +41,7 @@ public class RingsAnimation implements EntityAnimation {
     private Location yin;
     private Location yang;
 
-    public RingsAnimation(ChatColor color) {
+    public RingsAnimation(NamedTextColor color) {
         this.color = color;
         this.dyeColor = ColorUtil.getDyeColor(this.color);
         this.particleColor = this.dyeColor.getColor();
@@ -88,12 +89,12 @@ public class RingsAnimation implements EntityAnimation {
 
     @Override
     public String getName() {
-        return "Rings_" + this.color.name();
+        return "Rings_" + this.color.toString().toUpperCase(Locale.ROOT);
     }
 
     @Override
     public String getDisplayName() {
-        return "<" + this.color.name().toLowerCase() + "><b>Rings";
+        return "<" + this.color + "><b>Rings";
     }
 
     @Override

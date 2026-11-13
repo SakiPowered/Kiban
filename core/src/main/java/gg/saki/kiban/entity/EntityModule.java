@@ -1,13 +1,23 @@
 package gg.saki.kiban.entity;
 
+import gg.saki.kiban.entity.animation.EntityAnimation;
+import gg.saki.kiban.entity.type.hologram.interact.HologramInteractions;
+import gg.saki.kiban.skin.SkinRegistry;
+import lombok.Getter;
+import lombok.Setter;
+import net.kyori.adventure.text.format.NamedTextColor;
 import com.github.retrooper.packetevents.PacketEvents;
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.KibanModule;
-import gg.saki.kiban.entity.animation.EntityAnimation;
-import gg.saki.kiban.entity.animation.EntityAnimationRegistry;
-import gg.saki.kiban.entity.animation.gson.EntityAnimationAdapter;
+import gg.saki.kiban.module.data.KibanModule;
+import gg.saki.kiban.entity.animation.type.AtomAnimation;
+import gg.saki.kiban.entity.animation.type.AuraAnimation;
+import gg.saki.kiban.entity.animation.type.CrownAnimation;
+import gg.saki.kiban.entity.animation.type.HaloAnimation;
 import gg.saki.kiban.entity.animation.type.HelixAnimation;
+import gg.saki.kiban.entity.animation.type.PulseAnimation;
 import gg.saki.kiban.entity.animation.type.RingsAnimation;
+import gg.saki.kiban.entity.animation.type.VortexAnimation;
+import gg.saki.kiban.entity.animation.type.WingsAnimation;
 import gg.saki.kiban.entity.listener.EntityListener;
 import gg.saki.kiban.entity.listener.EntityPacketListener;
 import gg.saki.kiban.entity.storage.FlatFileEntityStorage;
@@ -22,13 +32,20 @@ import gg.saki.kiban.entity.type.npc.NPC;
 import gg.saki.kiban.gson.GsonUtil;
 import gg.saki.kiban.util.item.ItemBuilder;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.event.Listener;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * @author ROH0N
+ */
 public class EntityModule extends KibanModule<Kiban> {
 
     private final Set<Entity> entities = ConcurrentHashMap.newKeySet();
@@ -36,17 +53,17 @@ public class EntityModule extends KibanModule<Kiban> {
     private final Map<UUID, Entity> entitiesByUuid = new ConcurrentHashMap<>();
     private final Map<String, Entity> entitiesByName = new ConcurrentHashMap<>();
 
-    private final List<HologramAdapter> adapters = new ArrayList<>();
-    private EntityStorage storage;
+    private final Map<String, EntityAnimation> animations = new HashMap<>();
+    @Getter private final HologramInteractions hologramInteractions = new HologramInteractions();
+    @Getter private final SkinRegistry skinRegistry = new SkinRegistry();
+
+    @Getter private final List<HologramAdapter> adapters = new ArrayList<>();
+    @Setter private EntityStorage storage;
 
     private EntityThread entityThread = new EntityThread();
 
     @Override
     public void onEnable(Kiban kiban) {
-        GsonUtil.rebuild(it -> {
-            it.registerTypeHierarchyAdapter(EntityAnimation.class, new EntityAnimationAdapter());
-        });
-
         GsonUtil.addToPolymorphic(Entity.class, NPC.class, "NPC");
         GsonUtil.addToPolymorphic(Entity.class, Hologram.class, "HOLOGRAM");
 
@@ -55,11 +72,16 @@ public class EntityModule extends KibanModule<Kiban> {
 
         this.storage = new FlatFileEntityStorage(kiban);
 
-        for (ChatColor color : ChatColor.values()) {
-            if (color.isColor()) {
-                EntityAnimationRegistry.register(new RingsAnimation(color));
-                EntityAnimationRegistry.register(new HelixAnimation(color));
-            }
+        for (NamedTextColor color : NamedTextColor.NAMES.values()) {
+            this.registerAnimation(new RingsAnimation(color));
+            this.registerAnimation(new HelixAnimation(color));
+            this.registerAnimation(new HaloAnimation(color));
+            this.registerAnimation(new VortexAnimation(color));
+            this.registerAnimation(new PulseAnimation(color));
+            this.registerAnimation(new AtomAnimation(color));
+            this.registerAnimation(new CrownAnimation(color));
+            this.registerAnimation(new AuraAnimation(color));
+            this.registerAnimation(new WingsAnimation(color));
         }
 
         Bukkit.getServer().getScheduler().runTaskLaterAsynchronously(kiban, () -> {
@@ -119,6 +141,18 @@ public class EntityModule extends KibanModule<Kiban> {
         entity.setInitialized(true);
     }
 
+    public void registerAnimation(EntityAnimation animation) {
+        this.animations.put(animation.getName(), animation);
+    }
+
+    public List<EntityAnimation> getAllAnimations() {
+        return new ArrayList<>(this.animations.values());
+    }
+
+    public EntityAnimation getAnimationByName(String name) {
+        return this.animations.get(name);
+    }
+
     public void registerType(Class<? extends Entity> clazz, String label) {
         GsonUtil.addToPolymorphic(Entity.class, clazz, label);
     }
@@ -141,14 +175,6 @@ public class EntityModule extends KibanModule<Kiban> {
 
     public void addAdapter(HologramAdapter adapter) {
         this.adapters.add(adapter);
-    }
-
-    public List<HologramAdapter> getAdapters() {
-        return this.adapters;
-    }
-
-    public void setStorage(EntityStorage storage) {
-        this.storage = storage;
     }
 
     @Override

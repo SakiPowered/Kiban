@@ -5,6 +5,9 @@ import lombok.experimental.UtilityClass;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class LanguageUtil {
 

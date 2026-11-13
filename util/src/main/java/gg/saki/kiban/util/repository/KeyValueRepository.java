@@ -1,5 +1,7 @@
 package gg.saki.kiban.util.repository;
 
+import java.util.logging.Logger;
+import java.util.logging.Level;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
@@ -14,8 +16,14 @@ import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * @author ROH0N
+ */
 @Getter
 public abstract class KeyValueRepository<K, V> {
+
+    private static final Logger LOGGER = Logger.getLogger("Kiban");
+
 
     private final Class<? extends K> keyClass;
     private final Class<? extends V> valueClass;
@@ -38,8 +46,8 @@ public abstract class KeyValueRepository<K, V> {
         try (JsonReader reader = new JsonReader(new FileReader(this.file))) {
             Map<K, V> result = GsonUtil.instance.fromJson(reader, this.mapType);
             return result != null ? result : new HashMap<>();
-        } catch (IOException ex) {
-            ex.printStackTrace();
+        } catch (IOException e) {
+            LOGGER.log(Level.SEVERE, "Failed to read " + this.file.getName(), e);
             return new HashMap<>();
         }
     }
@@ -49,8 +57,8 @@ public abstract class KeyValueRepository<K, V> {
         try (JsonWriter writer = new JsonWriter(new FileWriter(this.file))) {
             writer.setIndent(GsonUtil.PRETTY_PRINT_INDENT);
             GsonUtil.instance.toJson(values, this.mapType, writer);
-        } catch (IOException ex) {
-            ex.printStackTrace();
+        } catch (IOException e) {
+            LOGGER.log(Level.SEVERE, "Failed to save " + this.file.getName(), e);
         }
     }
 

@@ -13,23 +13,28 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.time.Duration;
 
+/**
+ * @author ROH0N
+ */
 public class TimerListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent event) {
         TimerModule timerModule = Kiban.getInstance().getModule(TimerModule.class);
 
-        if (timerModule.getModule() == null) return;
+        if (timerModule.getModule() == null) {
+            return;
+        }
 
         Apollo.getPlayerManager().getPlayer(event.getPlayer().getUniqueId()).ifPresent(apolloPlayer ->
-            timerModule.getAllTimersByPlayer(event.getPlayer()).stream()
-                .filter(timer -> timer.getType().getIcon() != null)
-                .forEach(timer -> timerModule.getModule().displayCooldown(apolloPlayer, Cooldown.builder()
-                    .name(timer.getType().getId())
-                    .icon(ItemStackIcon.builder().itemName(timer.getType().getIcon().name()).build())
-                    .duration(Duration.ofMillis(timer.getRemaining()))
-                    .build()
-                ))
+                timerModule.getAllTimersByPlayer(event.getPlayer()).stream()
+                        .filter(timer -> timer.getType().getIcon() != null)
+                        .forEach(timer -> timerModule.getModule().displayCooldown(apolloPlayer, Cooldown.builder()
+                                .name(timer.getType().getId())
+                                .icon(ItemStackIcon.builder().itemName(timer.getType().getIcon().name()).build())
+                                .duration(Duration.ofMillis(timer.getRemaining()))
+                                .build()
+                        ))
         );
     }
 
@@ -37,17 +42,19 @@ public class TimerListener implements Listener {
     public void onPlayerQuit(PlayerQuitEvent event) {
         TimerModule timerModule = Kiban.getInstance().getModule(TimerModule.class);
 
-        if (timerModule.getModule() == null) return;
+        if (timerModule.getModule() == null) {
+            return;
+        }
 
         Apollo.getPlayerManager().getPlayer(event.getPlayer().getUniqueId()).ifPresent(apolloPlayer ->
-            timerModule.getAllTimersByPlayer(event.getPlayer()).stream()
-                .filter(timer -> timer.getType().getIcon() != null)
-                .forEach(timer -> timerModule.getModule().displayCooldown(apolloPlayer, Cooldown.builder()
-                    .name(timer.getType().getId())
-                    .icon(ItemStackIcon.builder().itemName(timer.getType().getIcon().name()).build())
-                    .duration(Duration.ofMillis(1L))
-                    .build()
-                ))
+                timerModule.getAllTimersByPlayer(event.getPlayer()).stream()
+                        .filter(timer -> timer.getType().getIcon() != null)
+                        .forEach(timer -> timerModule.getModule().displayCooldown(apolloPlayer, Cooldown.builder()
+                                .name(timer.getType().getId())
+                                .icon(ItemStackIcon.builder().itemName(timer.getType().getIcon().name()).build())
+                                .duration(Duration.ofMillis(1L))
+                                .build()
+                        ))
         );
     }
 }

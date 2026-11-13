@@ -8,12 +8,14 @@ import org.bukkit.entity.Player;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+/**
+ * @author ROH0N
+ */
 public abstract class DialogInput<T> {
 
     private static final Pattern KEY = Pattern.compile("[a-zA-Z0-9_]+");
 
-    @Getter
-    private final String key;
+    @Getter private final String key;
 
     protected DialogInput(String key) {
         if (key == null || !KEY.matcher(key).matches()) {
@@ -30,10 +32,6 @@ public abstract class DialogInput<T> {
         return 200;
     }
 
-    /**
-     * Called when the player clicks any button in the dialog and this input's value differs from what was shown.
-     * The client does not report input changes on its own, so this fires on the next button click.
-     */
     public void onChange(Player player, T value) {
     }
 
@@ -43,12 +41,9 @@ public abstract class DialogInput<T> {
 
     protected abstract InputControl toControl(Player player, T value);
 
-    /**
-     * @return the submitted value, or null if the response does not contain this input
-     */
     protected abstract T read(DialogResponse response);
 
-    protected static int clampWidth(int width) {
+    protected int clampWidth(int width) {
         return Math.max(1, Math.min(1024, width));
     }
 

@@ -1,7 +1,7 @@
 package gg.saki.kiban.command.data.parameter.impl;
 
+import gg.saki.kiban.util.bukkit.ChatUtil;
 import gg.saki.kiban.command.data.parameter.ParameterAdapter;
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -9,6 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * @author ROH0N
+ */
 public class IntegerParameterAdapter implements ParameterAdapter<Integer> {
 
     @Override
@@ -21,7 +24,7 @@ public class IntegerParameterAdapter implements ParameterAdapter<Integer> {
         }
 
         if (value == null) {
-            sender.sendMessage(ChatColor.RED + source + " is not a valid number.");
+            ChatUtil.send(sender, "<red>" + ChatUtil.escape(source) + " is not a valid number.");
             return null;
         }
 

@@ -1,22 +1,40 @@
 package gg.saki.kiban.entity.animation.gson;
 
-import com.google.gson.*;
+import com.google.gson.JsonParseException;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import com.google.gson.stream.JsonWriter;
+import gg.saki.kiban.Kiban;
+import gg.saki.kiban.entity.EntityModule;
 import gg.saki.kiban.entity.animation.EntityAnimation;
-import gg.saki.kiban.entity.animation.EntityAnimationRegistry;
 
-import java.lang.reflect.Type;
+import java.io.IOException;
 
-public class EntityAnimationAdapter implements JsonSerializer<EntityAnimation>, JsonDeserializer<EntityAnimation> {
+/**
+ * @author ROH0N
+ */
+public class EntityAnimationAdapter extends TypeAdapter<EntityAnimation> {
 
     @Override
-    public JsonElement serialize(EntityAnimation src, Type typeOfSrc, JsonSerializationContext context) {
-        return new JsonPrimitive(src.getName());
+    public void write(JsonWriter out, EntityAnimation value) throws IOException {
+        if (value == null) {
+            out.nullValue();
+            return;
+        }
+
+        out.value(value.getName());
     }
 
     @Override
-    public EntityAnimation deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-        String name = json.getAsString();
-        EntityAnimation animation = EntityAnimationRegistry.getAnimationByName(name);
+    public EntityAnimation read(JsonReader in) throws IOException {
+        if (in.peek() == JsonToken.NULL) {
+            in.nextNull();
+            return null;
+        }
+
+        String name = in.nextString();
+        EntityAnimation animation = Kiban.getInstance().getModule(EntityModule.class).getAnimationByName(name);
 
         if (animation == null) {
             throw new JsonParseException("EntityAnimation not found: " + name);

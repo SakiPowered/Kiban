@@ -3,6 +3,9 @@ package gg.saki.kiban.util.bukkit;
 import gg.saki.kiban.util.Pair;
 import lombok.experimental.UtilityClass;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class ScoreboardUtil {
 

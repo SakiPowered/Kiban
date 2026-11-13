@@ -1,19 +1,23 @@
 package gg.saki.kiban.command.data.parameter.impl;
 
 import gg.saki.kiban.command.data.parameter.ParameterAdapter;
+import gg.saki.kiban.util.bukkit.ChatUtil;
+import gg.saki.kiban.util.bukkit.EnchantType;
 import gg.saki.kiban.util.bukkit.EnchantUtil;
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
-import java.util.stream.Collectors;
 
-public final class EnchantmentParameterAdapter implements ParameterAdapter<Enchantment> {
+/**
+ * @author ROH0N
+ */
+public class EnchantmentParameterAdapter implements ParameterAdapter<Enchantment> {
 
     private final String IN_HAND_FLAG = "ITEM_IN_HAND";
 
@@ -23,7 +27,7 @@ public final class EnchantmentParameterAdapter implements ParameterAdapter<Encha
         Enchantment enchantment = EnchantUtil.getByName(source);
 
         if (enchantment == null) {
-            sender.sendMessage(ChatColor.RED + "No enchant with the name \"" + source + "\" found.");
+            ChatUtil.send(sender, "<red>No enchant with the name \"" + ChatUtil.escape(source) + "\" found.");
             return null;
         }
 
@@ -32,25 +36,14 @@ public final class EnchantmentParameterAdapter implements ParameterAdapter<Encha
 
     @Override
     public List<String> tabComplete(Player player, Set<String> flags, String source) {
-        String lowerSource = source.toLowerCase();
+        String lowerSource = source.toLowerCase(Locale.ROOT);
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        boolean inHand = flags.contains(IN_HAND_FLAG);
 
-        if (flags.contains(IN_HAND_FLAG)) {
-            if (player.getItemInHand() == null) {
-                return Collections.emptyList();
-            }
-
-            return Arrays.stream(Enchantment.values())
-                    .filter(it -> it.canEnchantItem(player.getItemInHand()))
-                    .flatMap(it -> Arrays.stream(EnchantUtil.getAliasesByEnchant(it)).map(String::toLowerCase))
-                    .filter(it -> it.startsWith(lowerSource))
-                    .collect(Collectors.toList());
-        }
-
-        return Arrays.stream(Enchantment.values())
-                .flatMap(it -> Arrays.stream(EnchantUtil.getAliasesByEnchant(it)).map(String::toLowerCase))
+        return EnchantType.values().stream()
+                .filter(it -> !inHand || (!hand.getType().isAir() && it.canEnchantItem(hand)))
+                .flatMap(it -> Arrays.stream(EnchantUtil.getAliasesByEnchant(it)).map(alias -> alias.toLowerCase(Locale.ROOT)))
                 .filter(it -> it.startsWith(lowerSource))
-                .collect(Collectors.toList());
+                .toList();
     }
-
-
 }

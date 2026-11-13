@@ -2,6 +2,9 @@ package gg.saki.kiban.tab;
 
 import com.google.common.collect.Table;
 
+/**
+ * @author ROH0N
+ */
 public interface Tab {
 
     void init();

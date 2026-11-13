@@ -1,20 +1,23 @@
 package gg.saki.kiban.command.data.parameter.impl;
 
+import gg.saki.kiban.util.bukkit.ChatUtil;
 import gg.saki.kiban.command.data.parameter.ParameterAdapter;
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * @author ROH0N
+ */
 public class DoubleParameterAdapter implements ParameterAdapter<Double> {
 
     @Override
     public Double transform(CommandSender sender, String source) {
 
         if (source.toLowerCase().contains("e")) {
-            sender.sendMessage(ChatColor.RED + source + " is not a valid number.");
+            ChatUtil.send(sender, "<red>" + ChatUtil.escape(source) + " is not a valid number.");
             return null;
         }
 
@@ -26,7 +29,7 @@ public class DoubleParameterAdapter implements ParameterAdapter<Double> {
         }
 
         if (value == null || (Double.isNaN(value) || !Double.isFinite(value))) {
-            sender.sendMessage(ChatColor.RED + source + " is not a valid number.");
+            ChatUtil.send(sender, "<red>" + ChatUtil.escape(source) + " is not a valid number.");
             return null;
         }
 

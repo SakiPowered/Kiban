@@ -1,29 +1,42 @@
 package gg.saki.kiban.entity.type.npc;
 
-import com.google.gson.annotations.SerializedName;
+import com.google.gson.annotations.JsonAdapter;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.entity.Entity;
 import gg.saki.kiban.entity.type.hologram.Hologram;
 import gg.saki.kiban.util.bukkit.GameProfiles;
 import gg.saki.kiban.util.bukkit.NMSUtil;
+import gg.saki.kiban.util.bukkit.SkinFetcher;
 import gg.saki.kiban.util.entity.EntityUtil;
+import gg.saki.kiban.util.gson.adapter.NamedTextColorAdapter;
 import gg.saki.kiban.util.item.ItemPart;
 import gg.saki.kiban.menu.button.Button;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import lombok.Data;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public class NPC extends Entity {
 
@@ -54,11 +67,10 @@ public class NPC extends Entity {
     private boolean hideDescription = true;
 
     private boolean glowing = false;
-    private ChatColor glowColor = ChatColor.WHITE;
+    @JsonAdapter(NamedTextColorAdapter.class)
+    private NamedTextColor glowColor = NamedTextColor.WHITE;
 
-    private transient Map<UUID, ChatColor> glowOverrides = new ConcurrentHashMap<>();
-
-    private static final ChatColor NO_GLOW = ChatColor.RESET;
+    private transient Map<UUID, Optional<NamedTextColor>> glowOverrides = new ConcurrentHashMap<>();
 
     private boolean mannequinDefaultsBackfilled = false;
 
@@ -86,11 +98,25 @@ public class NPC extends Entity {
             this.name = this.name.substring(0, 15);
         }
 
-        if (this.pose == null) this.pose = NPCPose.STANDING;
-        if (this.mainHand == null) this.mainHand = NPCMainHand.RIGHT;
-        if (this.hiddenModelParts == null) this.hiddenModelParts = new HashSet<>();
-        if (this.glowColor == null) this.glowColor = ChatColor.WHITE;
-        if (this.glowOverrides == null) this.glowOverrides = new ConcurrentHashMap<>();
+        if (this.pose == null) {
+            this.pose = NPCPose.STANDING;
+        }
+
+        if (this.mainHand == null) {
+            this.mainHand = NPCMainHand.RIGHT;
+        }
+
+        if (this.hiddenModelParts == null) {
+            this.hiddenModelParts = new HashSet<>();
+        }
+
+        if (this.glowColor == null) {
+            this.glowColor = NamedTextColor.WHITE;
+        }
+
+        if (this.glowOverrides == null) {
+            this.glowOverrides = new ConcurrentHashMap<>();
+        }
 
         if (!this.mannequinDefaultsBackfilled) {
             this.mannequinDefaultsBackfilled = true;
@@ -106,9 +132,18 @@ public class NPC extends Entity {
         this.applyTextureToProfile();
 
         if (this.hologram != null) {
-            if (this.hologram.getViewers() == null) this.hologram.setViewers(new CopyOnWriteArrayList<>());
-            if (this.hologram.getDistanceCache() == null) this.hologram.setDistanceCache(new ConcurrentHashMap<>());
-            if (this.hologram.getSelfHandledViewers() == null) this.hologram.setSelfHandledViewers(new ArrayList<>());
+            if (this.hologram.getViewers() == null) {
+                this.hologram.setViewers(new CopyOnWriteArrayList<>());
+            }
+
+            if (this.hologram.getDistanceCache() == null) {
+                this.hologram.setDistanceCache(new ConcurrentHashMap<>());
+            }
+
+            if (this.hologram.getSelfHandledViewers() == null) {
+                this.hologram.setSelfHandledViewers(new ArrayList<>());
+            }
+
             this.hologram.init();
             this.hologram.setLocation(this.location.clone().add(0.0, HOLOGRAM_OFFSET, 0.0));
         }
@@ -200,7 +235,9 @@ public class NPC extends Entity {
     public void setSkin(Player player, Player target) {
 
         Property property = GameProfiles.properties(NMSUtil.getGameProfile(player)).get("textures").stream().findFirst().orElse(null);
-        if (property == null) return;
+        if (property == null) {
+            return;
+        }
 
         this.texture = GameProfiles.value(property);
         this.signature = GameProfiles.signature(property);
@@ -214,7 +251,9 @@ public class NPC extends Entity {
     public void setSkin(GameProfile profile) {
 
         Property property = GameProfiles.properties(profile).get("textures").stream().findFirst().orElse(null);
-        if (property == null) return;
+        if (property == null) {
+            return;
+        }
 
         this.texture = GameProfiles.value(property);
         this.signature = GameProfiles.signature(property);
@@ -272,34 +311,48 @@ public class NPC extends Entity {
     }
 
     public void refreshAppearance() {
-        Set<UUID> snapshot = new java.util.HashSet<>(this.getViewers());
+        Set<UUID> snapshot = new HashSet<>(this.getViewers());
         for (UUID uuid : snapshot) {
             Player viewer = Bukkit.getServer().getPlayer(uuid);
-            if (viewer == null || !viewer.isOnline()) continue;
+            if (viewer == null || !viewer.isOnline()) {
+                continue;
+            }
+
             this.sendDestroyPacket(viewer);
         }
         Bukkit.getServer().getScheduler().runTaskLater(Kiban.getInstance(), () -> {
             for (UUID uuid : snapshot) {
                 Player viewer = Bukkit.getServer().getPlayer(uuid);
-                if (viewer == null || !viewer.isOnline()) continue;
+                if (viewer == null || !viewer.isOnline()) {
+                    continue;
+                }
+
                 this.sendCreatePacket(viewer);
             }
         }, 4L);
     }
 
     public void refreshAppearanceFor(Player target) {
-        if (target == null || !target.isOnline()) return;
+        if (target == null || !target.isOnline()) {
+            return;
+        }
+
         this.sendDestroyPacket(target);
         Bukkit.getServer().getScheduler().runTaskLater(Kiban.getInstance(), () -> {
-            if (target.isOnline()) this.sendCreatePacket(target);
+            if (target.isOnline()) {
+                this.sendCreatePacket(target);
+            }
         }, 4L);
     }
 
 
-    public java.util.concurrent.CompletableFuture<Boolean> setSkinByUsername(String username) {
-        return gg.saki.kiban.util.bukkit.SkinFetcher.fetchAsync(username).thenApplyAsync(skin -> {
-            if (skin == null) return Boolean.FALSE;
-            Bukkit.getScheduler().runTask(Kiban.getInstance(), () ->
+    public CompletableFuture<Boolean> setSkinByUsername(String username) {
+        return SkinFetcher.fetchAsync(username).thenApplyAsync(skin -> {
+            if (skin == null) {
+                return Boolean.FALSE;
+            }
+
+            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () ->
                     this.setSkin(skin.username, skin.value, skin.signature));
             return Boolean.TRUE;
         });
@@ -487,9 +540,9 @@ public class NPC extends Entity {
         this.flagForSave();
     }
 
-    public void setGlowColor(ChatColor color) {
+    public void setGlowColor(NamedTextColor color) {
 
-        requireColor(color);
+        this.requireColor(color);
 
         if (this.glowColor == color) {
             return;
@@ -504,9 +557,9 @@ public class NPC extends Entity {
         this.flagForSave();
     }
 
-    public void setGlow(boolean glowing, ChatColor color) {
+    public void setGlow(boolean glowing, NamedTextColor color) {
 
-        requireColor(color);
+        this.requireColor(color);
 
         if (this.glowing == glowing && this.glowColor == color) {
             return;
@@ -520,15 +573,15 @@ public class NPC extends Entity {
         this.flagForSave();
     }
 
-    public void setGlow(Player viewer, ChatColor color) {
+    public void setGlow(Player viewer, NamedTextColor color) {
 
-        requireColor(color);
+        this.requireColor(color);
 
         if (viewer == null) {
             return;
         }
 
-        this.glowOverrides.put(viewer.getUniqueId(), color);
+        this.glowOverrides.put(viewer.getUniqueId(), Optional.of(color));
 
         Kiban.getAI().getEntityAI().sendNPCGlowUpdate(viewer, this);
     }
@@ -539,7 +592,7 @@ public class NPC extends Entity {
             return;
         }
 
-        this.glowOverrides.put(viewer.getUniqueId(), NO_GLOW);
+        this.glowOverrides.put(viewer.getUniqueId(), Optional.empty());
 
         Kiban.getAI().getEntityAI().sendNPCGlowUpdate(viewer, this);
     }
@@ -564,13 +617,13 @@ public class NPC extends Entity {
         Kiban.getAI().getEntityAI().sendNPCGlowUpdate(this);
     }
 
-    public ChatColor getGlowColor(Player viewer) {
+    public NamedTextColor getGlowColor(Player viewer) {
 
         if (viewer != null) {
-            ChatColor override = this.glowOverrides.get(viewer.getUniqueId());
+            Optional<NamedTextColor> override = this.glowOverrides.get(viewer.getUniqueId());
 
             if (override != null) {
-                return override == NO_GLOW ? null : override;
+                return override.orElse(null);
             }
         }
 
@@ -581,9 +634,9 @@ public class NPC extends Entity {
         return this.getGlowColor(viewer) != null;
     }
 
-    private static void requireColor(ChatColor color) {
-        if (color == null || !color.isColor()) {
-            throw new IllegalArgumentException("Glow colour must be one of the sixteen ChatColor colours, got " + color);
+    private void requireColor(NamedTextColor color) {
+        if (color == null) {
+            throw new IllegalArgumentException("Glow colour must not be null");
         }
     }
 

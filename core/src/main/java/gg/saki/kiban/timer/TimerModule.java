@@ -5,7 +5,7 @@ import com.lunarclient.apollo.common.icon.ItemStackIcon;
 import com.lunarclient.apollo.module.cooldown.Cooldown;
 import com.lunarclient.apollo.module.cooldown.CooldownModule;
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.KibanModule;
+import gg.saki.kiban.module.data.KibanModule;
 import gg.saki.kiban.command.CommandModule;
 import gg.saki.kiban.timer.command.TimerAddCommand;
 import gg.saki.kiban.timer.command.TimerRemoveCommand;
@@ -35,6 +35,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * @author ROH0N
+ */
 public class TimerModule extends KibanModule<Kiban> {
 
     private final Map<String, CustomTimer> custom = new ConcurrentHashMap<>();
@@ -56,20 +59,20 @@ public class TimerModule extends KibanModule<Kiban> {
         commandModule.registerClass(CustomTimerDeleteCommand.class);
         commandModule.registerAdapter(PlayerTimerType.class, new PlayerTimerParameterAdapter());
 
-        initModule(kiban, 0);
+        this.initModule(kiban, 0);
     }
 
     private void initModule(Kiban kiban, int attempt) {
         Bukkit.getServer().getScheduler().runTaskLater(kiban, () -> {
-            if (isApolloReady()) {
+            if (this.isApolloReady()) {
                 this.module = Apollo.getModuleManager().getModule(CooldownModule.class);
             } else if (attempt < 100) {
-                initModule(kiban, attempt + 1);
+                this.initModule(kiban, attempt + 1);
             }
         }, 15L);
     }
 
-    public static boolean isApolloReady() {
+    public boolean isApolloReady() {
         try {
             return Apollo.getModuleManager() != null;
         } catch (Throwable ignored) {
@@ -78,26 +81,33 @@ public class TimerModule extends KibanModule<Kiban> {
     }
 
     private void showCooldown(Player player, TimerType type, long remaining) {
-        if (this.module == null || type.getIcon() == null) return;
+        if (this.module == null || type.getIcon() == null) {
+            return;
+        }
+
         Apollo.getPlayerManager().getPlayer(player.getUniqueId()).ifPresent(apolloPlayer ->
-            this.module.displayCooldown(apolloPlayer, Cooldown.builder()
-                .name(type.getId())
-                .icon(ItemStackIcon.builder().itemName(type.getIcon().name()).build())
-                .duration(Duration.ofMillis(remaining))
-                .build()
-            )
+                this.module.displayCooldown(apolloPlayer, Cooldown.builder()
+                        .name(type.getId())
+                        .icon(ItemStackIcon.builder().itemName(type.getIcon().name()).build())
+                        .duration(Duration.ofMillis(remaining))
+                        .build()
+                )
         );
     }
 
     private void hideCooldown(Player player, TimerType type) {
-        if (this.module == null) return;
+        if (this.module == null) {
+            return;
+        }
+
         Apollo.getPlayerManager().getPlayer(player.getUniqueId()).ifPresent(apolloPlayer ->
-            this.module.removeCooldown(apolloPlayer, type.getId())
+                this.module.removeCooldown(apolloPlayer, type.getId())
         );
     }
 
     @Override
-    public void onDisable(Kiban kiban) {}
+    public void onDisable(Kiban kiban) {
+    }
 
     @Override
     public List<Listener> getListeners() {
@@ -215,7 +225,7 @@ public class TimerModule extends KibanModule<Kiban> {
             if (paused) {
                 timer.setPaused(true);
             } else {
-                showCooldown(player, type, timer.getRemaining());
+                this.showCooldown(player, type, timer.getRemaining());
             }
 
             type.onTimerAdd(player, duration);
@@ -224,12 +234,12 @@ public class TimerModule extends KibanModule<Kiban> {
 
             if (timer.isPaused() != paused) {
                 if (paused) {
-                    hideCooldown(player, type);
+                    this.hideCooldown(player, type);
                 }
 
                 timer.setPaused(paused);
             } else {
-                showCooldown(player, type, timer.getRemaining());
+                this.showCooldown(player, type, timer.getRemaining());
             }
         }
     }
@@ -267,7 +277,7 @@ public class TimerModule extends KibanModule<Kiban> {
             return;
         }
 
-        hideCooldown(player, type);
+        this.hideCooldown(player, type);
 
         type.onTimerRemove(player);
         timer.cancel();
@@ -331,9 +341,9 @@ public class TimerModule extends KibanModule<Kiban> {
         timer.setPaused(value);
 
         if (value) {
-            hideCooldown(player, type);
+            this.hideCooldown(player, type);
         } else {
-            showCooldown(player, type, timer.getRemaining());
+            this.showCooldown(player, type, timer.getRemaining());
         }
     }
 

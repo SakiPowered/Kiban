@@ -4,6 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 
 
+/**
+ * @author ROH0N
+ */
 @Data
 @AllArgsConstructor
 public class Pair<A, B> {

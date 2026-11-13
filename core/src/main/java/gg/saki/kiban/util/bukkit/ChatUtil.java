@@ -1,7 +1,6 @@
 package gg.saki.kiban.util.bukkit;
 
 import lombok.experimental.UtilityClass;
-import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ObjectComponent;
 import net.kyori.adventure.text.flattener.ComponentFlattener;
@@ -14,13 +13,15 @@ import net.kyori.adventure.text.minimessage.tag.standard.StandardTags;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 
 import java.awt.Color;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class ChatUtil {
 
@@ -49,18 +50,8 @@ public class ChatUtil {
     private final Map<String, String> SKULLS =
             new ConcurrentHashMap<>();
 
-    private final TagResolver GLYPH_TAGS =
-            OraxenGlyphs.resolver();
-
     private final MiniMessage MINI = MiniMessage.builder()
-            .tags(
-                    GLYPH_TAGS == null
-                            ? SAFE_TAGS
-                            : TagResolver.resolver(
-                            SAFE_TAGS,
-                            GLYPH_TAGS
-                    )
-            )
+            .tags(SAFE_TAGS)
             .build();
 
     private final ComponentFlattener FLATTENER =
@@ -70,7 +61,7 @@ public class ChatUtil {
 
     private final LegacyComponentSerializer LEGACY =
             LegacyComponentSerializer.builder()
-                    .character(ChatColor.COLOR_CHAR)
+                    .character(LegacyComponentSerializer.SECTION_CHAR)
                     .hexColors()
                     .useUnusualXRepeatedCharacterHexFormat()
                     .flattener(FLATTENER)
@@ -91,12 +82,11 @@ public class ChatUtil {
     }
 
     public void send(CommandSender sender, String text) {
-        if (sender instanceof Audience) {
-            ((Audience) sender).sendMessage(translate(text));
-            return;
-        }
+        send(sender, translate(text));
+    }
 
-        sender.sendMessage(legacy(text));
+    public void send(CommandSender sender, Component component) {
+        sender.sendMessage(component);
     }
 
     public void registerSkull(String name, String base64) {
@@ -114,6 +104,14 @@ public class ChatUtil {
 
     public String legacy(String text) {
         return LEGACY.serialize(translate(text));
+    }
+
+    public String legacy(Component component) {
+        return LEGACY.serialize(component);
+    }
+
+    public String plain(Component component) {
+        return PLAIN.serialize(component);
     }
 
     public String json(String text) {

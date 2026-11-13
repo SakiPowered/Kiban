@@ -12,6 +12,9 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 
+/**
+ * @author ROH0N
+ */
 public class BossBarListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -39,7 +42,7 @@ public class BossBarListener implements Listener {
 
         module.pause(player);
 
-        Bukkit.getScheduler().runTaskLater(Kiban.getInstance(), () -> {
+        Bukkit.getServer().getScheduler().runTaskLater(Kiban.getInstance(), () -> {
             if (player.isOnline()) {
                 module.reset(player);
             }

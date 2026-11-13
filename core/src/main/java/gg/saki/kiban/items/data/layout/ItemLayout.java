@@ -8,6 +8,9 @@ import org.bukkit.entity.Player;
 
 import java.util.Map;
 
+/**
+ * @author ROH0N
+ */
 @Data
 @RequiredArgsConstructor
 public abstract class ItemLayout {

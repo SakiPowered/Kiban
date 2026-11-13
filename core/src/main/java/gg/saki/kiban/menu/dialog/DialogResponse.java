@@ -3,12 +3,15 @@ package gg.saki.kiban.menu.dialog;
 import com.github.retrooper.packetevents.protocol.nbt.NBT;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 
-public final class DialogResponse {
+/**
+ * @author ROH0N
+ */
+public class DialogResponse {
 
     private final NBTCompound payload;
 
     public DialogResponse(NBT payload) {
-        this.payload = payload instanceof NBTCompound compound ? compound : new NBTCompound();
+        this.payload = payload instanceof NBTCompound ? (NBTCompound) payload : new NBTCompound();
     }
 
     public boolean has(String key) {

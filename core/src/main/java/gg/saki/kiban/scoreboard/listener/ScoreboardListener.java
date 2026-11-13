@@ -9,6 +9,9 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 
+/**
+ * @author ROH0N
+ */
 public class ScoreboardListener implements Listener {
 
     @EventHandler(priority = EventPriority.NORMAL)

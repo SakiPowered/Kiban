@@ -6,6 +6,9 @@ import org.bukkit.entity.Player;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * @author ROH0N
+ */
 public interface ParameterAdapter<T> {
 
     T transform(CommandSender sender, String source);

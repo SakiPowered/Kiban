@@ -7,6 +7,9 @@ import java.util.Map;
 import gg.saki.kiban.menu.button.Button;
 import gg.saki.kiban.menu.type.paginated.PaginatedMenu;
 
+/**
+ * @author ROH0N
+ */
 public abstract class BoxMenu extends PaginatedMenu {
 
     @Override

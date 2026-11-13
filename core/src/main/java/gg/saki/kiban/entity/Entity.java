@@ -9,16 +9,21 @@ import lombok.Data;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
-import gg.saki.kiban.util.item.ItemType;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public abstract class Entity {
 
@@ -141,11 +146,15 @@ public abstract class Entity {
         return players;
     }
 
-    public void onTick() {}
-    public void onLeftClick(Player player) {}
-    public void onRightClick(Player player) {}
+    public void onTick() {
+    }
+    public void onLeftClick(Player player) {
+    }
+    public void onRightClick(Player player) {
+    }
 
-    public void onRemove() {}
+    public void onRemove() {
+    }
 
     public long getInteractCooldown() {
         return 1000L;
@@ -179,26 +188,19 @@ public abstract class Entity {
 
     public static final double DISTANCE = 1000.0;
 
-    public static final Material MOVE_ITEM_TYPE =
-            ItemType.firstOrThrow("PIG_SPAWN_EGG", "MONSTER_EGG:90").material();
+    public static final Material MOVE_ITEM_TYPE = Material.PIG_SPAWN_EGG;
     public static final String MOVE_ITEM_NAME = "<yellow><b>Move Entity";
     public static final String MOVE_ITEM_LORE_KEY = "<dark_gray>#";
     public static final String MOVE_ITEM_NAME_PLAIN = "Move Entity";
     public static final String MOVE_ITEM_LORE_KEY_PLAIN = "#";
 
-    public static final Map<Material, Double> BLOCK_HEIGHTS = new HashMap<>();
-
-    static {
-        putHeight(0.5, "STONE_SLAB", "STEP");
-        putHeight(0.5, "OAK_SLAB", "WOOD_STEP");
-        putHeight(0.5, "SMOOTH_STONE_SLAB");
-        putHeight(0.2, "OAK_TRAPDOOR", "TRAP_DOOR");
-        putHeight(0.2, "IRON_TRAPDOOR");
-        putHeight(0.0625, "WHITE_CARPET", "CARPET");
-    }
-
-    private static void putHeight(double height, String... candidates) {
-        ItemType.first(candidates).ifPresent(type -> BLOCK_HEIGHTS.put(type.material(), height));
-    }
+    public static final Map<Material, Double> BLOCK_HEIGHTS = Map.of(
+            Material.STONE_SLAB, 0.5,
+            Material.OAK_SLAB, 0.5,
+            Material.SMOOTH_STONE_SLAB, 0.5,
+            Material.OAK_TRAPDOOR, 0.2,
+            Material.IRON_TRAPDOOR, 0.2,
+            Material.WHITE_CARPET, 0.0625
+    );
 
 }

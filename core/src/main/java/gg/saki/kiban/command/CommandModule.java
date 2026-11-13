@@ -1,14 +1,27 @@
 package gg.saki.kiban.command;
 
+import java.util.logging.Level;
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.KibanModule;
+import gg.saki.kiban.module.data.KibanModule;
 import gg.saki.kiban.command.bukkit.BukkitCommand;
-import gg.saki.kiban.command.bukkit.BukkitCommandMap;
 import gg.saki.kiban.command.bukkit.BukkitCommandTopic;
 import gg.saki.kiban.command.data.CommandMeta;
 import gg.saki.kiban.command.data.filter.Filter;
 import gg.saki.kiban.command.data.parameter.ParameterAdapter;
-import gg.saki.kiban.command.data.parameter.impl.*;
+import gg.saki.kiban.command.data.parameter.impl.BooleanParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.DoubleParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.EnchantmentParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.EntityTypeParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.FloatParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.GameModeParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.IntegerParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.ItemStackParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.LongParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.PlayerParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.PotionEffectTypeParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.SoundParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.StringParameterAdapter;
+import gg.saki.kiban.command.data.parameter.impl.WorldParameterAdapter;
 import gg.saki.kiban.command.processor.method.MethodProcessor;
 import com.google.common.collect.ImmutableSet;
 import lombok.Getter;
@@ -18,7 +31,6 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandMap;
-import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -32,10 +44,21 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.net.URL;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
+/**
+ * @author ROH0N
+ */
 public class CommandModule extends KibanModule<Kiban> {
 
     @Getter private final CommandMeta ROOT_NODE = new CommandMeta(null, null, null);
@@ -60,7 +83,7 @@ public class CommandModule extends KibanModule<Kiban> {
                 this.knownCommands = (Map<String, Command>) this.commandMap.getClass().getMethod("getKnownCommands").invoke(this.commandMap);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to access the server command map", e);
         }
 
         this.registerAdapter(int.class, new IntegerParameterAdapter());
@@ -79,14 +102,6 @@ public class CommandModule extends KibanModule<Kiban> {
         this.registerAdapter(EntityType.class, new EntityTypeParameterAdapter());
         this.registerAdapter(Enchantment.class, new EnchantmentParameterAdapter());
         this.registerAdapter(PotionEffectType.class, new PotionEffectTypeParameterAdapter());
-
-        Bukkit.getServer().getScheduler().runTaskLater(Kiban.getInstance(), () -> {
-            try {
-                this.swapCommandMap();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }, 5L);
     }
 
     public ParameterAdapter<?> getAdapterByClass(Class<?> clazz) {
@@ -148,28 +163,6 @@ public class CommandModule extends KibanModule<Kiban> {
         }
     }
 
-    private void swapCommandMap() throws Exception {
-        Field commandMapField = Bukkit.getServer().getClass().getDeclaredField("commandMap");
-        commandMapField.setAccessible(true);
-
-        Object oldCommandMap = commandMapField.get(Bukkit.getServer());
-
-        if (!commandMapField.getType().isAssignableFrom(BukkitCommandMap.class)) {
-            Kiban.getInstance().getLogger().info(
-                    "Skipping command map swap on " + commandMapField.getType().getSimpleName()
-                    + " — server (likely Paper 1.21+) handles tab-complete permissions natively.");
-            return;
-        }
-
-        BukkitCommandMap newCommandMap = BukkitCommandMap.create(Bukkit.getServer());
-
-        Field knownCommandsField = SimpleCommandMap.class.getDeclaredField("knownCommands");
-        knownCommandsField.setAccessible(true);
-        knownCommandsField.set(newCommandMap, knownCommandsField.get(oldCommandMap));
-
-        commandMapField.set(Bukkit.getServer(), newCommandMap);
-    }
-
     private Collection<Class<?>> getClassesInPackage(Plugin plugin, String packageName) {
         List<Class<?>> classes = new ArrayList<>();
 
@@ -200,7 +193,7 @@ public class CommandModule extends KibanModule<Kiban> {
                     Class<?> clazz = Class.forName(className);
                     classes.add(clazz);
                 } catch (ClassNotFoundException e) {
-                    e.printStackTrace();
+                    Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to load command class " + className, e);
                 }
             }
         }
@@ -208,7 +201,7 @@ public class CommandModule extends KibanModule<Kiban> {
         try {
             jarFile.close();
         } catch (IOException ex) {
-            ex.printStackTrace();
+            Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to close " + jarFile.getName(), ex);
         }
 
         return ImmutableSet.copyOf(classes);
@@ -227,7 +220,8 @@ public class CommandModule extends KibanModule<Kiban> {
     }
 
     @Override
-    public void onDisable(Kiban kiban) {}
+    public void onDisable(Kiban kiban) {
+    }
 
     @Override
     public List<Listener> getListeners() {

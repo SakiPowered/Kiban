@@ -10,6 +10,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * @author ROH0N
+ */
 public abstract class DialogCycleButton<T> extends DialogButton {
 
     public abstract String getName(Player player);

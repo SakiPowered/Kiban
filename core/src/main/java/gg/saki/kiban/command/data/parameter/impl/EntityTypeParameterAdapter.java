@@ -1,8 +1,8 @@
 package gg.saki.kiban.command.data.parameter.impl;
 
 import gg.saki.kiban.command.data.parameter.ParameterAdapter;
+import gg.saki.kiban.util.bukkit.ChatUtil;
 import gg.saki.kiban.util.entity.EntityUtil;
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -12,6 +12,9 @@ import java.util.List;
 import java.util.Set;
 
 
+/**
+ * @author ROH0N
+ */
 public class EntityTypeParameterAdapter implements ParameterAdapter<EntityType> {
 
     @Override
@@ -19,7 +22,7 @@ public class EntityTypeParameterAdapter implements ParameterAdapter<EntityType> 
         EntityType type = EntityUtil.getByName(source);
 
         if (type == null) {
-            sender.sendMessage(ChatColor.RED + "No entity type with the name \"" + source + "\" found.");
+            ChatUtil.send(sender, "<red>No entity type with the name \"" + ChatUtil.escape(source) + "\" found.");
             return null;
         }
 

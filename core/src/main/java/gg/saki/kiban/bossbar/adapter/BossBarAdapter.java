@@ -4,6 +4,9 @@ import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.entity.Player;
 
+/**
+ * @author ROH0N
+ */
 public interface BossBarAdapter {
 
     String getTitle(Player player);

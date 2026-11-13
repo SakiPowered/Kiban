@@ -3,6 +3,9 @@ package gg.saki.kiban.scoreboard;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * @author ROH0N
+ */
 @Getter
 @AllArgsConstructor
 public enum ScoreboardVisibility {

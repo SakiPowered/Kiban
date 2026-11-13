@@ -1,7 +1,9 @@
 package gg.saki.kiban.entity.thread;
 
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.entity.*;
+import gg.saki.kiban.entity.Entity;
+import gg.saki.kiban.entity.EntityModule;
+import gg.saki.kiban.entity.EntityVisibility;
 import gg.saki.kiban.entity.animation.EntityAnimation;
 import gg.saki.kiban.entity.type.npc.NPC;
 import org.bukkit.Bukkit;
@@ -15,6 +17,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * @author ROH0N
+ */
 public class EntityThread extends Thread implements Listener {
 
     private int tick = 0;
@@ -43,11 +48,11 @@ public class EntityThread extends Thread implements Listener {
                     }
 
                     if (tickViewers) {
-                        final Entity entityRef = entity;
-                        Bukkit.getScheduler().runTask(Kiban.getInstance(), () -> {
+                        Entity entityRef = entity;
+                        Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> {
                             try {
                                 Kiban.getAI().getEntityAI().handleEntityViewerTick(entityRef);
-                            } catch (ConcurrentModificationException ex) {
+                            } catch (ConcurrentModificationException e) {
                                 Kiban.getInstance().getLogger().info("Forge entity tracker would have crashed the thread but it has been prevented.");
                             }
                         });

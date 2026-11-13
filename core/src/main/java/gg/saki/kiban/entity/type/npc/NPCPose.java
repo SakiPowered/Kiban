@@ -1,5 +1,8 @@
 package gg.saki.kiban.entity.type.npc;
 
+/**
+ * @author ROH0N
+ */
 public enum NPCPose {
 
     STANDING,

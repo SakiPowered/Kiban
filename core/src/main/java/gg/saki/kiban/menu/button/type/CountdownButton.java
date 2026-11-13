@@ -8,8 +8,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import gg.saki.kiban.util.item.ItemType;
 
+/**
+ * @author ROH0N
+ */
 public class CountdownButton extends Button {
 
     private final String text;
@@ -51,7 +53,7 @@ public class CountdownButton extends Button {
                 break;
         }
 
-        ItemBuilder builder = ItemBuilder.of(ItemType.firstOrThrow("PLAYER_HEAD", "SKULL_ITEM:3")).name(this.text + StringUtils.repeat(".", this.dots));
+        ItemBuilder builder = ItemBuilder.of(Material.PLAYER_HEAD).name(this.text + StringUtils.repeat(".", this.dots));
         return builder.build();
     }
 

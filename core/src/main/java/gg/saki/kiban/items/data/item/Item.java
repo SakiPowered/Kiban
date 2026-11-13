@@ -12,6 +12,9 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public abstract class Item {
 
@@ -26,9 +29,12 @@ public abstract class Item {
     public abstract void onPlayerInteract(PlayerInteractEvent event);
     public abstract boolean isValid(Player player);
 
-    public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {}
+    public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
+    }
 
-    public List<ItemMetadata> getMetadata() { return new ArrayList<>(); }
+    public List<ItemMetadata> getMetadata() {
+        return new ArrayList<>();
+    }
 
     public boolean hasMetadata(ItemMetadata metadata) {
         return this.getMetadata().contains(metadata);
@@ -41,7 +47,7 @@ public abstract class Item {
 
         ItemStack created = this.getItem(player);
 
-        if (isSkull(itemStack) && isSkull(created)) {
+        if (this.isSkull(itemStack) && this.isSkull(created)) {
             if (itemStack.hasItemMeta() != created.hasItemMeta()) {
                 return false;
             }

@@ -1,22 +1,22 @@
 package gg.saki.kiban.tab.event;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 
+/**
+ * @author ROH0N
+ */
+@Getter
+@RequiredArgsConstructor
 public class PlayerTabCreateEvent extends Event implements Cancellable {
 
     private final Player player;
-    private boolean cancelled = false;
-
-    public PlayerTabCreateEvent(Player player) {
-        this.player = player;
-    }
-
-    public Player getPlayer() {
-        return this.player;
-    }
+    @Setter private boolean cancelled = false;
 
     @Override
     public HandlerList getHandlers() {
@@ -27,15 +27,5 @@ public class PlayerTabCreateEvent extends Event implements Cancellable {
 
     public static HandlerList getHandlerList() {
         return handlerList;
-    }
-
-    @Override
-    public boolean isCancelled() {
-        return this.cancelled;
-    }
-
-    @Override
-    public void setCancelled(boolean cancelled) {
-        this.cancelled = cancelled;
     }
 }

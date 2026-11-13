@@ -11,11 +11,14 @@ import java.lang.reflect.Method;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class NMSUtil {
 
-    private static final Pattern VERSIONED_PACKAGE = Pattern.compile("v\\d+_\\d+_R\\d+");
-    private static final Pattern MAJOR_FROM_NMS = Pattern.compile("(v\\d+_\\d+)_R\\d+");
+    private final Pattern VERSIONED_PACKAGE = Pattern.compile("v\\d+_\\d+_R\\d+");
+    private final Pattern MAJOR_FROM_NMS = Pattern.compile("(v\\d+_\\d+)_R\\d+");
 
     private final String nmsVersion;
 
@@ -104,9 +107,18 @@ public class NMSUtil {
 
     private Method findSinglePacketMethod(Class<?> connectionClass, Class<?> packetClass) {
         for (Method m : connectionClass.getMethods()) {
-            if (m.getParameterCount() != 1) continue;
-            if (!m.getParameterTypes()[0].isAssignableFrom(packetClass)) continue;
-            if (m.getReturnType() != void.class) continue;
+            if (m.getParameterCount() != 1) {
+                continue;
+            }
+
+            if (!m.getParameterTypes()[0].isAssignableFrom(packetClass)) {
+                continue;
+            }
+
+            if (m.getReturnType() != void.class) {
+                continue;
+            }
+
             return m;
         }
         throw new RuntimeException("No single-packet send method found on " + connectionClass.getName());

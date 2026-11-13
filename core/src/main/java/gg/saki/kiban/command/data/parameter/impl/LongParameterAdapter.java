@@ -9,6 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * @author ROH0N
+ */
 public class LongParameterAdapter implements ParameterAdapter<Long> {
 
     @Override
@@ -20,7 +23,7 @@ public class LongParameterAdapter implements ParameterAdapter<Long> {
 
         try {
             return TimeUtil.parseTime(source);
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException e) {
             return 0L;
         }
 

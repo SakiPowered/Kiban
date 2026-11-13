@@ -4,8 +4,11 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.experimental.UtilityClass;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
-public final class TabSkins {
+public class TabSkins {
 
     public final TabSkin RED = new TabSkin(
             "eyJ0aW1lc3RhbXAiOjE1NDczMzkxMjYzODcsInByb2ZpbGVJZCI6IjFjZjQ0OTMwODY1MTQ4NGE5ZmZjODI5YjlmNDg3NGE2IiwicHJvZmlsZU5hbWUiOiJJbmdBbmciLCJzaWduYXR1cmVSZXF1aXJlZCI6dHJ1ZSwidGV4dHVyZXMiOnsiU0tJTiI6eyJ1cmwiOiJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2Y0MWRmZWMxNTMwMzhjOTJkZTg1MTdmZGU2ZDA2ZDUwMTIzMzUxNTczOWYyOTJkNzBlNGUwOTVhZDI3YzY4NTIifX19",
@@ -44,7 +47,7 @@ public final class TabSkins {
 
     @Data
     @AllArgsConstructor
-    public static final class TabSkin {
+    public static class TabSkin {
         private final String texture;
         private final String signature;
     }

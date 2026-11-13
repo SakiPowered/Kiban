@@ -13,17 +13,6 @@
     <packaging>jar</packaging>
     <artifactId>v1_21</artifactId>
 
-    <!--
-        org.spigotmc:spigot:1.21.11-R0.2-SNAPSHOT is produced by BuildTools and installed to the
-        local Maven repository. It is not published to a remote repository.
-
-        To install it, run BuildTools with Mojang mappings:
-            java -jar BuildTools.jar [dash][dash]rev 1.21.11 [dash][dash]remapped
-
-        The version-specific NMS classes (net.minecraft.server.level.ServerPlayer,
-        org.bukkit.craftbukkit.v1_21_R7.*, etc.) ship in that JAR.
-    -->
-
     <dependencies>
         <dependency>
             <groupId>gg.saki.kiban</groupId>
@@ -33,9 +22,23 @@
         </dependency>
 
         <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>1.18.38</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
             <groupId>gg.saki.kiban</groupId>
             <artifactId>util</artifactId>
             <version>1.0-SNAPSHOT</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>net.kyori</groupId>
+            <artifactId>adventure-api</artifactId>
+            <version>4.25.0</version>
             <scope>provided</scope>
         </dependency>
 

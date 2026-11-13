@@ -5,6 +5,7 @@ import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import gg.saki.kiban.util.Pair;
 import gg.saki.kiban.util.ai.NmsAI;
+import gg.saki.kiban.v26_2.util.CraftBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -13,16 +14,28 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang.WordUtils;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
+import org.spigotmc.ActivationRange;
 
+import java.lang.reflect.Method;
+import java.util.List;
 import java.lang.reflect.Field;
-import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * @author ROH0N
+ */
 public class KibanNmsAI implements NmsAI {
 
     public static final Field CONTAINER_COUNTER_FIELD;
@@ -41,22 +54,22 @@ public class KibanNmsAI implements NmsAI {
     }
 
     @Override
-    public int getLatency(org.bukkit.entity.Player player) {
+    public int getLatency(Player player) {
         return player.getPing();
     }
 
     @Override
-    public int getProtocolVersion(org.bukkit.entity.Player player) {
+    public int getProtocolVersion(Player player) {
         return 768;
     }
 
 
     @Override
-    public org.bukkit.entity.Player loadOfflinePlayerData(UUID uuid, String username) {
+    public Player loadOfflinePlayerData(UUID uuid, String username) {
         MinecraftServer server = MinecraftServer.getServer();
         ServerLevel level = server.overworld();
 
-        org.bukkit.OfflinePlayer offline = org.bukkit.Bukkit.getOfflinePlayer(uuid);
+        OfflinePlayer offline = Bukkit.getOfflinePlayer(uuid);
         return offline.getPlayer();
     }
 
@@ -73,24 +86,28 @@ public class KibanNmsAI implements NmsAI {
     }
 
     @Override
-    public String getInventoryName(org.bukkit.inventory.Inventory inventory) {
+    public String getInventoryName(Inventory inventory) {
         return inventory.getType().getDefaultTitle();
     }
 
     @Override
     public int getWorldData(World world, int x, int y, int z) {
         BlockState state = CraftBridge.handle(world).getBlockState(new BlockPos(x, y, z));
-        return net.minecraft.world.level.block.Block.getId(state);
+        return Block.getId(state);
     }
 
     @Override
     public String getSkullTexture(ItemStack item) {
         try {
-            net.minecraft.world.item.ItemStack nmsStack = asHandle(item);
-            if (nmsStack == null) return null;
+            net.minecraft.world.item.ItemStack nmsStack = this.asHandle(item);
+            if (nmsStack == null) {
+                return null;
+            }
 
             ResolvableProfile profile = nmsStack.get(DataComponents.PROFILE);
-            if (profile == null) return null;
+            if (profile == null) {
+                return null;
+            }
 
             PropertyMap properties = profile.partialProfile().properties();
             return properties.get("textures").stream()
@@ -117,7 +134,7 @@ public class KibanNmsAI implements NmsAI {
     @Override
     public boolean isActive(Entity entity) {
         try {
-            return org.spigotmc.ActivationRange.checkIfActive(CraftBridge.handle(entity));
+            return ActivationRange.checkIfActive(CraftBridge.handle(entity));
         } catch (Throwable t) {
             return true;
         }
@@ -126,7 +143,7 @@ public class KibanNmsAI implements NmsAI {
     @Override
     public boolean isMobSpawner(Entity entity) {
         try {
-            java.lang.reflect.Method m = entity.getClass().getMethod("getEntitySpawnReason");
+            Method m = entity.getClass().getMethod("getEntitySpawnReason");
             Object reason = m.invoke(entity);
             return reason != null && "SPAWNER".equals(reason.toString());
         } catch (NoSuchMethodException ignored) {
@@ -140,14 +157,17 @@ public class KibanNmsAI implements NmsAI {
     }
 
     @Override
-    public int getWindowId(org.bukkit.entity.Player player) {
+    public int getWindowId(Player player) {
         ServerPlayer handle = CraftBridge.handle(player);
         return handle.containerMenu != null ? handle.containerMenu.containerId : 0;
     }
 
     @Override
-    public int getContainerCounter(org.bukkit.entity.Player player) {
-        if (CONTAINER_COUNTER_FIELD == null) return 0;
+    public int getContainerCounter(Player player) {
+        if (CONTAINER_COUNTER_FIELD == null) {
+            return 0;
+        }
+
         try {
             return CONTAINER_COUNTER_FIELD.getInt(CraftBridge.handle(player));
         } catch (IllegalAccessException e) {
@@ -156,12 +176,12 @@ public class KibanNmsAI implements NmsAI {
     }
 
     @Override
-    public void openInventory(org.bukkit.entity.Player player, org.bukkit.inventory.Inventory inventory, boolean fireEvent) {
+    public void openInventory(Player player, Inventory inventory, boolean fireEvent) {
         player.openInventory(inventory);
     }
 
     @Override
-    public void updateInventory(org.bukkit.entity.Player player) {
+    public void updateInventory(Player player) {
         ServerPlayer handle = CraftBridge.handle(player);
         if (handle.containerMenu != null) {
             handle.initMenu(handle.containerMenu);
@@ -169,17 +189,17 @@ public class KibanNmsAI implements NmsAI {
     }
 
     @Override
-    public void updateInventoryWithoutEvent(org.bukkit.entity.Player player, org.bukkit.inventory.Inventory inventory) {
+    public void updateInventoryWithoutEvent(Player player, Inventory inventory) {
         player.openInventory(inventory);
     }
 
     @Override
-    public void enderTeleportTo(org.bukkit.entity.Player entity, org.bukkit.entity.Player target) {
+    public void enderTeleportTo(Player entity, Player target) {
         entity.teleport(target);
     }
 
     @Override
-    public void breakBlock(org.bukkit.entity.Player player, int x, int y, int z) {
+    public void breakBlock(Player player, int x, int y, int z) {
         ServerPlayer handle = CraftBridge.handle(player);
         handle.gameMode.destroyBlock(new BlockPos(x, y, z));
     }
@@ -187,21 +207,27 @@ public class KibanNmsAI implements NmsAI {
     @Override
     public void setBlockInNativeWorld(World world, int x, int y, int z, int blockId, int data, boolean applyPhysics) {
         ServerLevel level = CraftBridge.handle(world);
-        BlockState state = net.minecraft.world.level.block.Block.stateById(blockId);
+        BlockState state = Block.stateById(blockId);
         level.setBlock(new BlockPos(x, y, z), state, applyPhysics ? 3 : 2);
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public <T> T getItemMetadata(ItemStack item, String key, Class<T> clazz) {
-        net.minecraft.world.item.ItemStack nmsStack = asHandle(item);
-        if (nmsStack == null) return null;
+        net.minecraft.world.item.ItemStack nmsStack = this.asHandle(item);
+        if (nmsStack == null) {
+            return null;
+        }
 
         CustomData data = nmsStack.get(DataComponents.CUSTOM_DATA);
-        if (data == null) return null;
+        if (data == null) {
+            return null;
+        }
 
         CompoundTag tag = data.copyTag();
-        if (!tag.contains(key)) return null;
+        if (!tag.contains(key)) {
+            return null;
+        }
 
         Object value;
         if (clazz == Integer.class || clazz == int.class) {
@@ -233,11 +259,16 @@ public class KibanNmsAI implements NmsAI {
 
     @Override
     public boolean hasItemMetadata(ItemStack item, String key) {
-        net.minecraft.world.item.ItemStack nmsStack = asHandle(item);
-        if (nmsStack == null) return false;
+        net.minecraft.world.item.ItemStack nmsStack = this.asHandle(item);
+        if (nmsStack == null) {
+            return false;
+        }
 
         CustomData data = nmsStack.get(DataComponents.CUSTOM_DATA);
-        if (data == null) return false;
+        if (data == null) {
+            return false;
+        }
+
         return data.copyTag().contains(key);
     }
 
@@ -249,8 +280,10 @@ public class KibanNmsAI implements NmsAI {
             stack = CraftBridge.asCraftCopy(item);
         }
 
-        net.minecraft.world.item.ItemStack handle = asHandle(stack);
-        if (handle == null) return stack;
+        net.minecraft.world.item.ItemStack handle = this.asHandle(stack);
+        if (handle == null) {
+            return stack;
+        }
 
         CustomData existing = handle.get(DataComponents.CUSTOM_DATA);
         CompoundTag tag = existing != null ? existing.copyTag() : new CompoundTag();
@@ -294,10 +327,10 @@ public class KibanNmsAI implements NmsAI {
     }
 
     @Override
-    public int rebindActiveInventory(org.bukkit.entity.Player player, org.bukkit.inventory.Inventory inventory, java.util.List<ItemStack> contents) {
+    public int rebindActiveInventory(Player player, Inventory inventory, List<ItemStack> contents) {
         ServerPlayer handle = CraftBridge.handle(player);
 
-        org.bukkit.inventory.InventoryView view = player.getOpenInventory();
+        InventoryView view = player.getOpenInventory();
         if (view != null && inventory.equals(view.getTopInventory()) && handle.containerMenu != null) {
             handle.initMenu(handle.containerMenu);
             return handle.containerMenu.containerId;
@@ -308,112 +341,8 @@ public class KibanNmsAI implements NmsAI {
     }
 
     @Override
-    public void applyTeamStyling(org.bukkit.scoreboard.Team team, String prefix, String suffix) {
-        if (prefix != null) {
-            try { team.setPrefix(prefix); } catch (Throwable ignored) {}
-        }
-        if (suffix != null) {
-            try { team.setSuffix(suffix); } catch (Throwable ignored) {}
-        }
-
-        org.bukkit.ChatColor leading = leadingChatColor(prefix);
-        if (leading != null) {
-            try {
-                team.setColor(leading);
-            } catch (Throwable ignored) {
-            }
-        }
-
-        Object namedColor = leadingNamedColor(prefix);
-        if (namedColor != null) {
-            try {
-                Class<?> namedTextColorClass = Class.forName("net.kyori.adventure.text.format.NamedTextColor");
-                team.getClass().getMethod("color", namedTextColorClass).invoke(team, namedColor);
-            } catch (Throwable ignored) {
-            }
-        }
-    }
-
-    private static boolean HIDE_NUMBERS_WARNED = false;
-
-    @Override
-    public void hideScoreNumbers(org.bukkit.scoreboard.Objective objective) {
-        if (objective == null) {
-            return;
-        }
-
-        try {
-            Class<?> numberFormatClass = Class.forName("io.papermc.paper.scoreboard.numbers.NumberFormat");
-            Object blank = numberFormatClass.getMethod("blank").invoke(null);
-            objective.getClass().getMethod("numberFormat", numberFormatClass).invoke(objective, blank);
-            return;
-        } catch (Throwable paperMiss) {
-        }
-
-        try {
-            java.lang.reflect.Method getHandle = objective.getClass().getDeclaredMethod("getHandle");
-            getHandle.setAccessible(true);
-            Object handle = getHandle.invoke(objective);
-            ((net.minecraft.world.scores.Objective) handle)
-                    .setNumberFormat(net.minecraft.network.chat.numbers.BlankFormat.INSTANCE);
-        } catch (Throwable t) {
-            if (!HIDE_NUMBERS_WARNED) {
-                HIDE_NUMBERS_WARNED = true;
-                org.bukkit.Bukkit.getLogger().warning("[Kiban] Could not hide scoreboard numbers: " + t);
-            }
-        }
-    }
-
-    private static org.bukkit.ChatColor leadingChatColor(String text) {
-        if (text == null || text.isEmpty()) return null;
-        for (int i = 0; i < text.length() - 1; i++) {
-            char c = text.charAt(i);
-            if (c != org.bukkit.ChatColor.COLOR_CHAR && c != '&') continue;
-            org.bukkit.ChatColor color = org.bukkit.ChatColor.getByChar(Character.toLowerCase(text.charAt(i + 1)));
-            if (color != null && color.isColor()) return color;
-        }
-        return null;
-    }
-
-    private static Object leadingNamedColor(String text) {
-        if (text == null || text.isEmpty()) return null;
-        String constantName = null;
-        for (int i = 0; i < text.length() - 1; i++) {
-            char c = text.charAt(i);
-            if (c != org.bukkit.ChatColor.COLOR_CHAR && c != '&') continue;
-            switch (Character.toLowerCase(text.charAt(i + 1))) {
-                case '0': constantName = "BLACK"; break;
-                case '1': constantName = "DARK_BLUE"; break;
-                case '2': constantName = "DARK_GREEN"; break;
-                case '3': constantName = "DARK_AQUA"; break;
-                case '4': constantName = "DARK_RED"; break;
-                case '5': constantName = "DARK_PURPLE"; break;
-                case '6': constantName = "GOLD"; break;
-                case '7': constantName = "GRAY"; break;
-                case '8': constantName = "DARK_GRAY"; break;
-                case '9': constantName = "BLUE"; break;
-                case 'a': constantName = "GREEN"; break;
-                case 'b': constantName = "AQUA"; break;
-                case 'c': constantName = "RED"; break;
-                case 'd': constantName = "LIGHT_PURPLE"; break;
-                case 'e': constantName = "YELLOW"; break;
-                case 'f': constantName = "WHITE"; break;
-                default: continue;
-            }
-            break;
-        }
-        if (constantName == null) return null;
-        try {
-            Class<?> namedTextColorClass = Class.forName("net.kyori.adventure.text.format.NamedTextColor");
-            return namedTextColorClass.getField(constantName).get(null);
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
-    @Override
     public ItemStack applyGlowEffect(ItemStack item) {
-        if (item == null || item.getType() == org.bukkit.Material.AIR) {
+        if (item == null || item.getType() == Material.AIR) {
             return item;
         }
         net.minecraft.world.item.ItemStack nms = CraftBridge.asNMSCopy(item);

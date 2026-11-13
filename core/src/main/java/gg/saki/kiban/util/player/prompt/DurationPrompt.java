@@ -1,15 +1,17 @@
 package gg.saki.kiban.util.player.prompt;
 
 import gg.saki.kiban.util.TimeUtil;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import java.util.function.Consumer;
 
+/**
+ * @author ROH0N
+ */
 public class DurationPrompt extends EzPrompt<Long> {
 
     public DurationPrompt(Consumer<Long> lambda) {
         super(lambda);
-        this.setText(ChatColor.GREEN + "Please input a duration.");
+        this.setText("<green>Please input a duration.");
     }
 
     @Override

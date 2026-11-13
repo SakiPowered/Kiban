@@ -3,6 +3,9 @@ package gg.saki.kiban.entity.type.hologram.render;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
+/**
+ * @author ROH0N
+ */
 public interface HologramRenderer {
 
     LineHandle spawnText(Location location, LineSpec spec);

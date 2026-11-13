@@ -1,13 +1,13 @@
 package gg.saki.kiban.entity.type.hologram.render;
 
-import gg.saki.kiban.util.item.ItemType;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 import org.bukkit.inventory.ItemStack;
 
-@Getter
-@Setter
-public final class LineSpec {
+/**
+ * @author ROH0N
+ */
+@Data
+public class LineSpec {
 
     private float scaleX = 1f;
     private float scaleY = 1f;
@@ -36,8 +36,4 @@ public final class LineSpec {
 
     private ItemStack item;
     private ItemTransform itemTransform = ItemTransform.FIXED;
-
-    public ItemType itemType() {
-        return this.item == null ? null : ItemType.of(this.item.getType(), this.item.getDurability());
-    }
 }

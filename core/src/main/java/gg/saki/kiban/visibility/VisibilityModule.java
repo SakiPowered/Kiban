@@ -1,7 +1,8 @@
 package gg.saki.kiban.visibility;
 
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.KibanModule;
+import gg.saki.kiban.module.data.KibanModule;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -9,9 +10,12 @@ import org.bukkit.event.Listener;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class VisibilityModule extends KibanModule<Kiban> {
+/**
+ * @author ROH0N
+ */
+public class VisibilityModule extends KibanModule<Kiban> {
 
-    private final List<VisibilityAdapter> adapters = new ArrayList<>();
+    @Getter private final List<VisibilityAdapter> adapters = new ArrayList<>();
 
     @Override
     public void onEnable(Kiban kiban) {
@@ -66,9 +70,5 @@ public final class VisibilityModule extends KibanModule<Kiban> {
 
     public void addAdapter(VisibilityAdapter adapter) {
         this.adapters.add(adapter);
-    }
-
-    public List<VisibilityAdapter> getAdapters() {
-        return this.adapters;
     }
 }

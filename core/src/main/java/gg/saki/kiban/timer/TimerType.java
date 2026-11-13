@@ -4,6 +4,9 @@ import lombok.Data;
 import org.bukkit.Material;
 import org.bukkit.plugin.java.JavaPlugin;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public abstract class TimerType {
 

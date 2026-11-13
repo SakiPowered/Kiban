@@ -4,6 +4,9 @@ import gg.saki.kiban.command.processor.argument.Argument;
 import gg.saki.kiban.util.Pair;
 import org.bukkit.command.CommandSender;
 
+/**
+ * @author ROH0N
+ */
 public interface ParameterMeta {
 
     int getIndex();

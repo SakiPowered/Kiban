@@ -10,6 +10,9 @@ import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
+/**
+ * @author ROH0N
+ */
 public class PlayerTimer extends Timer<PlayerTimerType> {
 
     @Getter private final UUID player;
@@ -44,6 +47,6 @@ public class PlayerTimer extends Timer<PlayerTimerType> {
             event = new TimerExpireEvent(this.getType(), this.player);
         }
 
-        Bukkit.getScheduler().runTask(Kiban.getInstance(), () -> Bukkit.getServer().getPluginManager().callEvent(event));
+        Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> Bukkit.getServer().getPluginManager().callEvent(event));
     }
 }

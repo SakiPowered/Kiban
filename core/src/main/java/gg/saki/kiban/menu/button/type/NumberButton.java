@@ -1,10 +1,15 @@
 package gg.saki.kiban.menu.button.type;
 
 import gg.saki.kiban.menu.button.Button;
+import lombok.AllArgsConstructor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
+/**
+ * @author ROH0N
+ */
+@AllArgsConstructor
 public abstract class NumberButton extends Button {
 
     private final Number leftClick;
@@ -13,22 +18,6 @@ public abstract class NumberButton extends Button {
     private final Number shiftLeftClick;
     private final Number shiftRightClick;
     private final Number shiftMiddleClick;
-
-    public NumberButton(
-            Number leftClick,
-            Number rightClick,
-            Number middleClick,
-            Number shiftLeftClick,
-            Number shiftRightClick,
-            Number shiftMiddleClick
-    ) {
-        this.leftClick = leftClick;
-        this.rightClick = rightClick;
-        this.middleClick = middleClick;
-        this.shiftLeftClick = shiftLeftClick;
-        this.shiftRightClick = shiftRightClick;
-        this.shiftMiddleClick = shiftMiddleClick;
-    }
 
     public NumberButton() {
         this(1, -1, 5, 10, -10, -5);
@@ -52,7 +41,7 @@ public abstract class NumberButton extends Button {
             amount = 0;
         }
 
-        this.onClick(player,event,amount);
+        this.onClick(player, event, amount);
     }
 
     public abstract void onClick(Player player, InventoryClickEvent event, Number amount);

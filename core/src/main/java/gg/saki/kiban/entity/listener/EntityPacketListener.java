@@ -8,9 +8,9 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientAt
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity.InteractAction;
 import gg.saki.kiban.Kiban;
+import gg.saki.kiban.entity.Entity;
 import gg.saki.kiban.entity.EntityModule;
 import gg.saki.kiban.entity.event.EntityInteractEvent;
-import gg.saki.kiban.entity.type.hologram.interact.HologramInteractions;
 import gg.saki.kiban.entity.type.hologram.line.HologramLine;
 import gg.saki.kiban.entity.type.npc.NPC;
 import gg.saki.kiban.util.Pair;
@@ -26,6 +26,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * @author ROH0N
+ */
 public class EntityPacketListener extends PacketListenerAbstract implements Listener {
 
     private final Map<UUID, Pair<InteractAction, Long>> lastInteractions = new ConcurrentHashMap<>();
@@ -60,13 +63,13 @@ public class EntityPacketListener extends PacketListenerAbstract implements List
             return;
         }
 
-        HologramLine line = HologramInteractions.getByHitbox(entityId);
+        HologramLine line = Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().getByHitbox(entityId);
         if (line != null) {
             this.handleHitbox(event, line, action);
             return;
         }
 
-        gg.saki.kiban.entity.Entity entity = Kiban.getInstance().getModule(EntityModule.class).getEntityById(entityId);
+        Entity entity = Kiban.getInstance().getModule(EntityModule.class).getEntityById(entityId);
 
         if (entity == null) {
             entity = Kiban.getAI().getEntityAI().getNPCByEntityId(entityId);
@@ -89,9 +92,9 @@ public class EntityPacketListener extends PacketListenerAbstract implements List
             return;
         }
 
-        final gg.saki.kiban.entity.Entity target = entity;
+        Entity target = entity;
 
-        Bukkit.getScheduler().runTask(Kiban.getInstance(), () -> this.handleInteraction(target, action, player));
+        Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> this.handleInteraction(target, action, player));
     }
 
     private void handleHitbox(PacketReceiveEvent event, HologramLine line, InteractAction action) {
@@ -110,10 +113,10 @@ public class EntityPacketListener extends PacketListenerAbstract implements List
                 ? EntityInteractEvent.EntityInteractAction.LEFT_CLICK
                 : EntityInteractEvent.EntityInteractAction.RIGHT_CLICK;
 
-        Bukkit.getScheduler().runTask(Kiban.getInstance(), () -> HologramInteractions.click(player, line, click));
+        Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().click(player, line, click));
     }
 
-    private void handleInteraction(gg.saki.kiban.entity.Entity entity, InteractAction action, Player player) {
+    private void handleInteraction(Entity entity, InteractAction action, Player player) {
         Pair<InteractAction, Long> pair = this.lastInteractions.get(player.getUniqueId());
 
         long now = System.currentTimeMillis();

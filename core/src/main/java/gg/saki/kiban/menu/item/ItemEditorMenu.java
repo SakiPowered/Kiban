@@ -1,5 +1,6 @@
 package gg.saki.kiban.menu.item;
 
+import java.util.logging.Level;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.menu.Menu;
 import gg.saki.kiban.menu.MenuModule;
@@ -8,6 +9,7 @@ import gg.saki.kiban.menu.item.button.ItemEditButton;
 import gg.saki.kiban.menu.item.button.ItemToggleButton;
 import gg.saki.kiban.menu.item.paginated.PaginatedItemEditorMenu;
 import lombok.Data;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -18,11 +20,20 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * @author ROH0N
+ */
 @Data
+@RequiredArgsConstructor
 public abstract class ItemEditorMenu<T> extends Menu {
 
     private final Function<T, ItemEditorButton<T>> converter;
@@ -33,10 +44,6 @@ public abstract class ItemEditorMenu<T> extends Menu {
 
     private final long cooldown = 0L;
     private final HashMap<ItemStack, T> transferring = new HashMap<>();
-
-    public ItemEditorMenu(Function<T, ItemEditorButton<T>> converter) {
-        this.converter = converter;
-    }
 
     public abstract int getSize();
 
@@ -143,21 +150,15 @@ public abstract class ItemEditorMenu<T> extends Menu {
         this.update(player);
     }
 
-    public boolean isEditing() {
-        return this.editing;
-    }
-
-    public void setEditing(boolean value) {
-        this.editing = value;
-    }
-
     public void setItem(int slot, Object value) {
 
         if (value == null) {
             this.addTransfer(slot);
 
             T item = this.getItems().remove(slot);
-            if (item == null) return;
+            if (item == null) {
+                return;
+            }
 
             this.onItemRemove(slot, item);
             return;
@@ -166,15 +167,18 @@ public abstract class ItemEditorMenu<T> extends Menu {
         try {
             T item = (T) value;
             this.getItems().put(slot, item);
-        } catch (ClassCastException ex) {
-            ex.printStackTrace();
+        } catch (ClassCastException e) {
+            Kiban.getInstance().getLogger().log(Level.SEVERE, "Item in slot " + slot + " has the wrong type", e);
         }
     }
 
     public void addTransfer(int slot) {
 
         T item = this.getItems().get(slot);
-        if (item == null) return;
+        if (item == null) {
+            return;
+        }
+
         ItemEditorButton<T> button = this.converter.apply(item);
 
         this.transferring.put(button.getRaw(), item);

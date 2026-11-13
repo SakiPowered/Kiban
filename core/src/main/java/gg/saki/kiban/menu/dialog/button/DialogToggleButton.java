@@ -9,6 +9,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * @author ROH0N
+ */
 public abstract class DialogToggleButton extends DialogButton {
 
     public abstract String getName(Player player);

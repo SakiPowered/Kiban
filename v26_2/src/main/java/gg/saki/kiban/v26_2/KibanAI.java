@@ -5,7 +5,8 @@ import gg.saki.kiban.KibanVersion;
 import gg.saki.kiban.entity.ai.EntityAI;
 import gg.saki.kiban.tab.Tab;
 import gg.saki.kiban.util.ai.NmsAI;
-import gg.saki.kiban.v26_2.tab.Tab121;
+import gg.saki.kiban.v26_2.tab.NmsTab;
+import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.enchantments.Enchantment;
@@ -13,7 +14,11 @@ import org.bukkit.entity.Player;
 
 import java.util.function.Consumer;
 
+/**
+ * @author ROH0N
+ */
 @KibanVersion(major = 26, minor = 2)
+@Getter
 public class KibanAI implements gg.saki.kiban.KibanAI {
 
     private final NmsAI nmsAI = new KibanNmsAI();
@@ -28,23 +33,13 @@ public class KibanAI implements gg.saki.kiban.KibanAI {
     }
 
     @Override
-    public NmsAI getNmsAI() {
-        return this.nmsAI;
-    }
-
-    @Override
-    public EntityAI getEntityAI() {
-        return this.entityAI;
-    }
-
-    @Override
     public Enchantment getGlowEnchantment() {
         return null;
     }
 
     @Override
     public Tab createTab(Player player) {
-        return new Tab121(player);
+        return new NmsTab(player);
     }
 
     @Override

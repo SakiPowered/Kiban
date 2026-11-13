@@ -6,6 +6,9 @@ import gg.saki.kiban.gson.GsonUtil;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * @author ROH0N
+ */
 public class JsonObject {
 
     private String json = "{}";
@@ -117,7 +120,7 @@ public class JsonObject {
     }
 
     public String toJson(Gson gson) {
-        return toJson(gson, false);
+        return this.toJson(gson, false);
     }
 
     public String toJson(Gson gson, boolean serializeNulls) {

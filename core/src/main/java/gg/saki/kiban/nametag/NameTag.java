@@ -1,30 +1,40 @@
 package gg.saki.kiban.nametag;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import gg.saki.kiban.util.bukkit.ColorUtil;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.nametag.adapter.NameTagAdapter;
 import gg.saki.kiban.nametag.entry.NameTagEntry;
 import gg.saki.kiban.nametag.entry.NameTagOption;
 import gg.saki.kiban.util.bukkit.ChatUtil;
-import gg.saki.kiban.util.bukkit.GameProfiles;
 import com.lunarclient.apollo.Apollo;
 import com.lunarclient.apollo.module.nametag.Nametag;
 import com.lunarclient.apollo.module.nametag.NametagModule;
 import com.lunarclient.apollo.player.ApolloPlayer;
 import gg.saki.kiban.util.UnicodeUtil;
 import lombok.Data;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.ObjectComponent;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.scoreboard.*;
+import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+/**
+ * @author ROH0N
+ */
 @Data
 public class NameTag {
 
@@ -144,7 +154,7 @@ public class NameTag {
         Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> {
             this.healthObjective = this.scoreboard.registerNewObjective("Health", "health");
             this.healthObjective.setDisplaySlot(DisplaySlot.BELOW_NAME);
-            this.healthObjective.setDisplayName(ChatColor.DARK_RED + UnicodeUtil.HEART);
+            this.healthObjective.displayName(ChatUtil.translate("<dark_red>" + UnicodeUtil.HEART));
         });
     }
 
@@ -176,44 +186,13 @@ public class NameTag {
     }
 
     private void applyStyling(Team team, NameTagEntry entry) {
-        Kiban.getAI().getNmsAI().applyTeamStyling(
-                team,
-                legacy(entry.getPrefix()),
-                legacy(entry.getSuffix())
-        );
+        team.prefix(ChatUtil.translate(entry.getPrefix()));
+        team.suffix(ChatUtil.translate(entry.getSuffix()));
 
-        Component prefix = component(entry.getPrefix());
-        Component suffix = component(entry.getSuffix());
+        NamedTextColor color = ColorUtil.getFirstTextColor(ChatUtil.legacy(entry.getPrefix()));
 
-        if (hasIcon(prefix) || hasIcon(suffix)) {
-            setComponent(team, "prefix", prefix);
-            setComponent(team, "suffix", suffix);
-        }
-    }
-
-    private static final LegacyComponentSerializer SECTION = LegacyComponentSerializer.legacySection();
-
-    private static boolean isLegacy(String text) {
-        return text != null && text.indexOf(ChatColor.COLOR_CHAR) >= 0;
-    }
-
-    private static String legacy(String text) {
-        return isLegacy(text) ? text : ChatUtil.legacy(text);
-    }
-
-    private static Component component(String text) {
-        return isLegacy(text) ? SECTION.deserialize(text) : ChatUtil.translate(text);
-    }
-
-    private static boolean hasIcon(Component component) {
-        return component instanceof ObjectComponent
-                || component.children().stream().anyMatch(NameTag::hasIcon);
-    }
-
-    private static void setComponent(Team team, String method, Component value) {
-        try {
-            Team.class.getMethod(method, Component.class).invoke(team, value);
-        } catch (Throwable ignored) {
+        if (color != null) {
+            team.color(color);
         }
     }
 
@@ -229,7 +208,8 @@ public class NameTag {
         return this.teamsByPlayer.get(player.getUniqueId());
     }
 
-    public void destroy() {}
+    public void destroy() {
+    }
 
     public boolean isLunar() {
         return this.apolloPlayer != null;
@@ -261,8 +241,8 @@ public class NameTag {
 
             List<String> reversedTag = new ArrayList<>(tag);
             Collections.reverse(reversedTag);
-            List<net.kyori.adventure.text.Component> components = reversedTag.stream()
-                    .map(NameTag::component)
+            List<Component> components = reversedTag.stream()
+                    .map(ChatUtil::translate)
                     .collect(Collectors.toList());
 
             module.overrideNametag(player, target.getUniqueId(), Nametag.builder()

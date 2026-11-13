@@ -8,11 +8,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * @author ROH0N
+ */
 @UtilityClass
 public class TimeUtil {
 
-    public final long HOUR = TimeUnit.HOURS.toMillis(60L);
-    public final long MINUTE = TimeUnit.SECONDS.toMillis(60L);
+    public final long HOUR = TimeUnit.HOURS.toMillis(1L);
+    public final long MINUTE = TimeUnit.MINUTES.toMillis(1L);
     public final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("MM/dd/yyyy HH:mm");
 
     public String formatIntoFancy(long millis) {

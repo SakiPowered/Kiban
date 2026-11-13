@@ -4,26 +4,26 @@ import gg.saki.kiban.Kiban;
 import gg.saki.kiban.menu.button.Button;
 import gg.saki.kiban.menu.item.ItemEditorMenu;
 import gg.saki.kiban.util.item.ItemBuilder;
+import lombok.AllArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
-import gg.saki.kiban.util.item.ItemType;
 
+/**
+ * @author ROH0N
+ */
+@AllArgsConstructor
 public class ItemToggleButton extends Button {
 
     private final ItemEditorMenu<?> editor;
-
-    public ItemToggleButton(ItemEditorMenu<?> editor) {
-        this.editor = editor;
-    }
 
     @Override
     public ItemStack getItem(Player player) {
 
         if (this.editor.isEditing()) {
-            return ItemBuilder.of(ItemType.firstOrThrow("REDSTONE_TORCH", "REDSTONE_TORCH_ON"))
+            return ItemBuilder.of(Material.REDSTONE_TORCH)
                     .name("<red><b>Quit Editing Layout")
                     .build();
         }

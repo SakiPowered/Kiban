@@ -9,6 +9,9 @@ import org.bukkit.entity.Player;
 
 import java.util.function.Consumer;
 
+/**
+ * @author ROH0N
+ */
 public interface KibanAI {
 
     void onEnable(Kiban kiban);

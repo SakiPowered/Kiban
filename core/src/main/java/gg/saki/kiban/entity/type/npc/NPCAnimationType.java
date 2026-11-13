@@ -3,6 +3,9 @@ package gg.saki.kiban.entity.type.npc;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * @author ROH0N
+ */
 @AllArgsConstructor
 @Getter
 public enum NPCAnimationType {

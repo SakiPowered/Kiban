@@ -2,6 +2,7 @@ package gg.saki.kiban.module;
 
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.command.CommandModule;
+import gg.saki.kiban.module.data.KibanModule;
 import lombok.Getter;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -12,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * @author ROH0N
  */
-public final class ModuleHandler<T extends JavaPlugin> {
+public class ModuleHandler<T extends JavaPlugin> {
 
     public static final Set<ModuleHandler<?>> HANDLERS = ConcurrentHashMap.newKeySet();
 

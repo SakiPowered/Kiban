@@ -3,6 +3,9 @@ package gg.saki.kiban.util.config;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * @author ROH0N
+ */
 @AllArgsConstructor
 @Getter
 public enum ConfigType {
@@ -10,5 +13,5 @@ public enum ConfigType {
     JSON(".json"),
     YML(".yml");
 
-    private String format;
+    private final String format;
 }

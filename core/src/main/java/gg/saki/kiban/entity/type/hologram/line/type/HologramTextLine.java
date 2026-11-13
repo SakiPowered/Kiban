@@ -6,11 +6,12 @@ import gg.saki.kiban.entity.type.hologram.adapter.HologramAdapter;
 import gg.saki.kiban.entity.type.hologram.line.HologramLine;
 import gg.saki.kiban.util.bukkit.ChatUtil;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import gg.saki.kiban.entity.type.hologram.render.HologramRenderer;
 import gg.saki.kiban.entity.type.hologram.render.LineHandle;
 import gg.saki.kiban.entity.type.hologram.render.LineSpec;
 import gg.saki.kiban.entity.type.hologram.render.TextAlignment;
-import gg.saki.kiban.entity.type.hologram.render.TextMetrics;
+import gg.saki.kiban.util.hologram.TextMetrics;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -20,7 +21,11 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * @author ROH0N
+ */
 @Getter
+@NoArgsConstructor
 public class HologramTextLine extends HologramLine {
 
     private static final double TEXT_ROW_HEIGHT = 0.28;
@@ -39,9 +44,6 @@ public class HologramTextLine extends HologramLine {
 
     private transient volatile int renderedWidth = -1;
 
-    public HologramTextLine() {
-    }
-
     public HologramTextLine(String text) {
         this.text = text;
     }
@@ -49,9 +51,17 @@ public class HologramTextLine extends HologramLine {
     @Override
     public void heal() {
         super.heal();
-        if (this.alignment == null) this.alignment = TextAlignment.CENTER;
-        if (this.lineWidth <= 0 || this.lineWidth == 200) this.lineWidth = NO_WRAP_LINE_WIDTH;
-        if (this.textOpacity == 0) this.textOpacity = -1;
+        if (this.alignment == null) {
+            this.alignment = TextAlignment.CENTER;
+        }
+
+        if (this.lineWidth <= 0 || this.lineWidth == 200) {
+            this.lineWidth = NO_WRAP_LINE_WIDTH;
+        }
+
+        if (this.textOpacity == 0) {
+            this.textOpacity = -1;
+        }
     }
 
     @Override
@@ -121,7 +131,7 @@ public class HologramTextLine extends HologramLine {
             Map<String, Object> map;
             try {
                 map = adapter.resolve(context);
-            } catch (Exception ex) {
+            } catch (Exception e) {
                 continue;
             }
             if (map == null) {
@@ -131,14 +141,14 @@ public class HologramTextLine extends HologramLine {
                 if (!result.toLowerCase().contains(entry.getKey().toLowerCase())) {
                     continue;
                 }
-                result = replaceIgnoreCase(result, entry.getKey(), String.valueOf(entry.getValue()));
+                result = this.replaceIgnoreCase(result, entry.getKey(), String.valueOf(entry.getValue()));
             }
         }
 
         return result;
     }
 
-    private static String replaceIgnoreCase(String source, String target, String replacement) {
+    private String replaceIgnoreCase(String source, String target, String replacement) {
         return Pattern.compile(Pattern.quote(target), Pattern.CASE_INSENSITIVE)
                 .matcher(source)
                 .replaceAll(Matcher.quoteReplacement(replacement));
