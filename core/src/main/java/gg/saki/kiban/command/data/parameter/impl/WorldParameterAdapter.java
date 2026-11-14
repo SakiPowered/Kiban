@@ -18,7 +18,6 @@ public class WorldParameterAdapter implements ParameterAdapter<World> {
 
     @Override
     public World transform(CommandSender sender, String source) {
-
         World world = Bukkit.getServer().getWorld(source);
 
         if (world == null) {

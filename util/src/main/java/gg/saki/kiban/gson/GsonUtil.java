@@ -119,12 +119,12 @@ public class GsonUtil {
                     TypeAdapter<R> delegate = (TypeAdapter<R>) delegateAdapters.get(srcType);
 
                     if (delegate == null) {
-                        gson.getDelegateAdapter(PolymorphicAdapter.this, TypeToken.get((Class<R>) srcType))
-                                .write(out, value);
+                        gson.getDelegateAdapter(PolymorphicAdapter.this, TypeToken.get((Class<R>) srcType)).write(out, value);
                         return;
                     }
 
                     JsonObject jsonObject = delegate.toJsonTree(value).getAsJsonObject();
+
                     if (label != null) {
                         jsonObject.addProperty(PolymorphicAdapter.this.typeFieldName, label);
                     }
@@ -132,12 +132,14 @@ public class GsonUtil {
                     out.beginObject();
                     out.name(PolymorphicAdapter.this.typeFieldName);
                     out.value(label);
+
                     for (Map.Entry<String, JsonElement> entry : jsonObject.entrySet()) {
                         if (!entry.getKey().equals(PolymorphicAdapter.this.typeFieldName)) {
                             out.name(entry.getKey());
                             gson.toJson(entry.getValue(), out);
                         }
                     }
+
                     out.endObject();
                 }
 
@@ -145,6 +147,7 @@ public class GsonUtil {
                 @SuppressWarnings("unchecked")
                 public R read(JsonReader in) throws IOException {
                     JsonElement element = JsonParser.parseReader(in);
+
                     if (element.isJsonNull()) {
                         return null;
                     }
@@ -164,6 +167,7 @@ public class GsonUtil {
                     }
 
                     TypeAdapter<R> delegate = (TypeAdapter<R>) delegateAdapters.get(subType);
+
                     return delegate.fromJsonTree(jsonObject);
                 }
             };

@@ -16,7 +16,6 @@ public class LongParameterAdapter implements ParameterAdapter<Long> {
 
     @Override
     public Long transform(CommandSender sender, String source) {
-
         if (source.regionMatches(true, 0, "perm", 0, 4)) {
             return 0L;
         }

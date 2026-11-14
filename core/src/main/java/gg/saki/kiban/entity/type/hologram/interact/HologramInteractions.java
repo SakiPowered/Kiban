@@ -48,9 +48,11 @@ public class HologramInteractions {
         if (previous == line) {
             return;
         }
+
         if (previous != null) {
             previous.hoverExit(player);
         }
+
         if (line != null) {
             line.hoverEnter(player);
         }
@@ -82,7 +84,9 @@ public class HologramInteractions {
             if (entry.getValue() != line) {
                 continue;
             }
+
             Player player = Bukkit.getPlayer(entry.getKey());
+
             if (player != null && player.isOnline()) {
                 players.add(player);
             }
@@ -104,18 +108,23 @@ public class HologramInteractions {
 
         long now = System.currentTimeMillis();
         Long last = this.lastClick.get(player.getUniqueId());
+
         if (last != null && now - last < CLICK_COOLDOWN) {
             return false;
         }
+
         this.lastClick.put(player.getUniqueId(), now);
 
         HologramLineClickEvent event = new HologramLineClickEvent(player, hologram, line, hologram.getLines().indexOf(line), action);
+
         Bukkit.getServer().getPluginManager().callEvent(event);
+
         if (event.isCancelled()) {
             return false;
         }
 
         line.click(player, action);
+
         return true;
     }
 }

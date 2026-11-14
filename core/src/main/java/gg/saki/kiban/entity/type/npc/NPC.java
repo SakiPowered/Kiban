@@ -79,11 +79,7 @@ public class NPC extends Entity {
     private final transient Set<UUID> lookingTowards = ConcurrentHashMap.newKeySet();
     private final transient Set<UUID> followingTowards = ConcurrentHashMap.newKeySet();
 
-    public NPC(
-            UUID uuid,
-            String name,
-            Location location
-    ) {
+    public NPC(UUID uuid, String name, Location location) {
         super(uuid, name, location, null);
 
         this.hologram = new Hologram(UUID.randomUUID(), "NPC_" + this.name + "_HOLOGRAM", location.clone().add(0.0, HOLOGRAM_OFFSET, 0.0), this.getId());
@@ -150,7 +146,6 @@ public class NPC extends Entity {
     }
 
     public void setFaces(boolean value) {
-
         if (this.faces == value) {
             return;
         }
@@ -184,6 +179,7 @@ public class NPC extends Entity {
     @Override
     public void sendDestroyPacket(Player player) {
         Kiban.getAI().getEntityAI().sendNPCDestroyPacket(player, this);
+
         this.hologram.sendDestroyPacket(player);
     }
 
@@ -206,16 +202,12 @@ public class NPC extends Entity {
     @Override
     public void updateLocation(Location location) {
         super.updateLocation(location);
-        this.hologram.updateLocation(location.clone().add(
-                0.0,
-                HOLOGRAM_OFFSET,
-                0.0
-        ));
+        this.hologram.updateLocation(location.clone().add(0.0, HOLOGRAM_OFFSET, 0.0));
     }
 
     public void setSkin(Player player) {
-
         Property property = GameProfiles.properties(NMSUtil.getGameProfile(player)).get("textures").stream().findFirst().orElse(null);
+
         if (property == null) {
             this.setSkinByUsername(player.getName());
             return;
@@ -233,8 +225,8 @@ public class NPC extends Entity {
     }
 
     public void setSkin(Player player, Player target) {
-
         Property property = GameProfiles.properties(NMSUtil.getGameProfile(player)).get("textures").stream().findFirst().orElse(null);
+
         if (property == null) {
             return;
         }
@@ -249,8 +241,8 @@ public class NPC extends Entity {
     }
 
     public void setSkin(GameProfile profile) {
-
         Property property = GameProfiles.properties(profile).get("textures").stream().findFirst().orElse(null);
+
         if (property == null) {
             return;
         }
@@ -267,7 +259,6 @@ public class NPC extends Entity {
     }
 
     public void setSkin(String username, String texture, String signature) {
-
         this.texture = texture;
         this.signature = signature;
         this.skinUsername = username;
@@ -280,7 +271,6 @@ public class NPC extends Entity {
     }
 
     private void applyTextureToProfile() {
-
         UUID profileId = GameProfiles.id(this.profile);
         String profileName = GameProfiles.name(this.profile);
 
@@ -300,7 +290,6 @@ public class NPC extends Entity {
     }
 
     public void setSkin(Player target, String username, String texture, String signature) {
-
         this.texture = texture;
         this.signature = signature;
         this.skinUsername = username;
@@ -312,17 +301,21 @@ public class NPC extends Entity {
 
     public void refreshAppearance() {
         Set<UUID> snapshot = new HashSet<>(this.getViewers());
+
         for (UUID uuid : snapshot) {
             Player viewer = Bukkit.getServer().getPlayer(uuid);
+
             if (viewer == null || !viewer.isOnline()) {
                 continue;
             }
 
             this.sendDestroyPacket(viewer);
         }
+
         Bukkit.getServer().getScheduler().runTaskLater(Kiban.getInstance(), () -> {
             for (UUID uuid : snapshot) {
                 Player viewer = Bukkit.getServer().getPlayer(uuid);
+
                 if (viewer == null || !viewer.isOnline()) {
                     continue;
                 }
@@ -338,6 +331,7 @@ public class NPC extends Entity {
         }
 
         this.sendDestroyPacket(target);
+
         Bukkit.getServer().getScheduler().runTaskLater(Kiban.getInstance(), () -> {
             if (target.isOnline()) {
                 this.sendCreatePacket(target);
@@ -352,8 +346,8 @@ public class NPC extends Entity {
                 return Boolean.FALSE;
             }
 
-            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () ->
-                    this.setSkin(skin.username, skin.value, skin.signature));
+            Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> this.setSkin(skin.username, skin.value, skin.signature));
+
             return Boolean.TRUE;
         });
     }
@@ -367,7 +361,6 @@ public class NPC extends Entity {
     }
 
     public void setEquipment(int slot, ItemStack item) {
-
         if (this.equipment[slot] != null && this.equipment[slot].equals(item)) {
             return;
         }
@@ -384,7 +377,6 @@ public class NPC extends Entity {
     }
 
     public void setEquipmentInternal(int slot, ItemStack item) {
-
         if (this.equipment[slot] != null && this.equipment[slot].equals(item)) {
             return;
         }
@@ -403,7 +395,6 @@ public class NPC extends Entity {
     }
 
     public void lookTowardsPlayer(Player player, boolean headOnly) {
-
         Location to = player.getLocation().clone();
         Location fromLocation = this.location.clone();
 
@@ -433,7 +424,6 @@ public class NPC extends Entity {
     }
 
     public void setImmovable(boolean immovable) {
-
         if (this.immovable == immovable) {
             return;
         }
@@ -446,7 +436,6 @@ public class NPC extends Entity {
     }
 
     public void setPose(NPCPose pose) {
-
         if (pose == null || this.pose == pose) {
             return;
         }
@@ -459,7 +448,6 @@ public class NPC extends Entity {
     }
 
     public void setMainHand(NPCMainHand mainHand) {
-
         if (mainHand == null || this.mainHand == mainHand) {
             return;
         }
@@ -476,7 +464,6 @@ public class NPC extends Entity {
     }
 
     public void setModelPartShown(NPCModelPart part, boolean shown) {
-
         boolean changed = shown
                 ? this.hiddenModelParts.remove(part)
                 : this.hiddenModelParts.add(part);
@@ -491,7 +478,6 @@ public class NPC extends Entity {
     }
 
     public void setDescription(String description) {
-
         if (Objects.equals(this.description, description)) {
             return;
         }
@@ -504,7 +490,6 @@ public class NPC extends Entity {
     }
 
     public void setHideDescription(boolean hideDescription) {
-
         if (this.hideDescription == hideDescription) {
             return;
         }
@@ -517,7 +502,6 @@ public class NPC extends Entity {
     }
 
     public void setHitEffects(boolean hitEffects) {
-
         if (this.hitEffects == hitEffects) {
             return;
         }
@@ -528,7 +512,6 @@ public class NPC extends Entity {
     }
 
     public void setGlowing(boolean glowing) {
-
         if (this.glowing == glowing) {
             return;
         }
@@ -541,7 +524,6 @@ public class NPC extends Entity {
     }
 
     public void setGlowColor(NamedTextColor color) {
-
         this.requireColor(color);
 
         if (this.glowColor == color) {
@@ -558,7 +540,6 @@ public class NPC extends Entity {
     }
 
     public void setGlow(boolean glowing, NamedTextColor color) {
-
         this.requireColor(color);
 
         if (this.glowing == glowing && this.glowColor == color) {
@@ -574,7 +555,6 @@ public class NPC extends Entity {
     }
 
     public void setGlow(Player viewer, NamedTextColor color) {
-
         this.requireColor(color);
 
         if (viewer == null) {
@@ -587,7 +567,6 @@ public class NPC extends Entity {
     }
 
     public void hideGlow(Player viewer) {
-
         if (viewer == null) {
             return;
         }
@@ -598,7 +577,6 @@ public class NPC extends Entity {
     }
 
     public void clearGlow(Player viewer) {
-
         if (viewer == null || this.glowOverrides.remove(viewer.getUniqueId()) == null) {
             return;
         }
@@ -607,7 +585,6 @@ public class NPC extends Entity {
     }
 
     public void clearGlows() {
-
         if (this.glowOverrides.isEmpty()) {
             return;
         }
@@ -618,7 +595,6 @@ public class NPC extends Entity {
     }
 
     public NamedTextColor getGlowColor(Player viewer) {
-
         if (viewer != null) {
             Optional<NamedTextColor> override = this.glowOverrides.get(viewer.getUniqueId());
 

@@ -19,7 +19,6 @@ public class CustomTimerListCommand {
 
     @Command(names = {"customtimer list"}, permission = "kiban.command.customtimer.list")
     public static void execute(CommandSender sender) {
-
         ChatUtil.send(sender, DIVIDER);
         ChatUtil.send(sender, "<green>Custom Timers");
 

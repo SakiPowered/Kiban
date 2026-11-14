@@ -25,13 +25,14 @@ public class MenuListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     private void onInventoryClick(InventoryClickEvent event) {
-
         if (!(event.getWhoClicked() instanceof Player)) {
             return;
         }
+
         Player player = (Player) event.getWhoClicked();
 
         Menu menu = Kiban.getInstance().getModule(MenuModule.class).getMenuById(player.getUniqueId());
+
         if (menu == null) {
             return;
         }
@@ -42,7 +43,6 @@ public class MenuListener implements Listener {
         }
 
         if (!(menu instanceof ItemEditorMenu)) {
-
             boolean inventoryMechanic = menu.isInventoryMechanicAllowed(player);
 
             if (event.getClickedInventory() == player.getInventory() && (!inventoryMechanic || event.getClick() == ClickType.DOUBLE_CLICK)) {
@@ -54,7 +54,6 @@ public class MenuListener implements Listener {
             boolean normalInserting = event.getCursor() != null && event.getCursor().getType() != Material.AIR && (event.getClick() == ClickType.LEFT || event.getClick() == ClickType.RIGHT || event.getClick() == ClickType.MIDDLE) && event.getClickedInventory() == event.getView().getTopInventory();
 
             if (shiftInserting || normalInserting) {
-
                 if (shiftInserting) {
                     event.setCancelled(true);
                     return;
@@ -75,7 +74,6 @@ public class MenuListener implements Listener {
         Button button = menu.getButton(event.getRawSlot());
 
         if (button == null) {
-
             if (menu instanceof ItemEditorMenu) {
 
                 if (event.getClick() == ClickType.UNKNOWN) {
@@ -106,7 +104,6 @@ public class MenuListener implements Listener {
         }
 
         if (button.isAllowedToInteract(player)) {
-
             if (menu instanceof ItemEditorMenu) {
 
                 if (event.getClick() == ClickType.UNKNOWN) {
@@ -129,14 +126,15 @@ public class MenuListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     private void onInventoryClose(InventoryCloseEvent event) {
-
         if (!(event.getPlayer() instanceof Player)) {
             return;
         }
+
         Player player = (Player) event.getPlayer();
 
         MenuModule module = Kiban.getInstance().getModule(MenuModule.class);
         Menu menu = module.getMenuById(player.getUniqueId());
+
         if (menu == null) {
             return;
         }
@@ -155,7 +153,6 @@ public class MenuListener implements Listener {
         Bukkit.getServer().getScheduler().runTaskLater(Kiban.getInstance(), new Runnable() {
             @Override
             public void run() {
-
                 if (player.getOpenInventory() != null && player.getOpenInventory().getType() == InventoryType.CHEST) {
                     return;
                 }

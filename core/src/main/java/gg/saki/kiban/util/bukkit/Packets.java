@@ -30,8 +30,7 @@ public class Packets {
         PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet);
     }
 
-    public void particle(Player player, String particleName, Location location,
-                         float offsetX, float offsetY, float offsetZ, float speed, int count) {
+    public void particle(Player player, String particleName, Location location, float offsetX, float offsetY, float offsetZ, float speed, int count) {
         if (player == null || location == null) {
             return;
         }
@@ -39,9 +38,7 @@ public class Packets {
         send(player, particlePacket(particleName, location, offsetX, offsetY, offsetZ, speed, count));
     }
 
-    public WrapperPlayServerParticle particlePacket(String particleName, Location location,
-                                                    float offsetX, float offsetY, float offsetZ,
-                                                    float speed, int count) {
+    public WrapperPlayServerParticle particlePacket(String particleName, Location location, float offsetX, float offsetY, float offsetZ, float speed, int count) {
         if (location == null) {
             return null;
         }
@@ -77,6 +74,7 @@ public class Packets {
 
     private String normalize(String particleName) {
         String name = particleName.toLowerCase(Locale.ROOT).trim();
+
         return name.contains(":") ? name : "minecraft:" + name;
     }
 

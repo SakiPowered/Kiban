@@ -2,6 +2,8 @@ package gg.saki.kiban.util.hologram;
 
 import gg.saki.kiban.entity.type.hologram.line.HologramLine;
 import gg.saki.kiban.entity.type.hologram.render.Billboard;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
 import org.bukkit.util.Vector;
@@ -32,11 +34,13 @@ public class LineGeometry {
         Vector direction = eye.getDirection();
 
         double facingness = direction.getX() * normal.x + direction.getY() * normal.y + direction.getZ() * normal.z;
+
         if (Math.abs(facingness) < 1.0E-4) {
             return -1;
         }
 
         double distance = ((cx - eye.getX()) * normal.x + (cy - eye.getY()) * normal.y + (cz - eye.getZ()) * normal.z) / facingness;
+
         if (distance < 0 || distance > maxDistance) {
             return -1;
         }
@@ -73,6 +77,7 @@ public class LineGeometry {
         float height = Math.max(2f * extentY, MIN_HITBOX_SIZE);
 
         Vector3f offset = centre(line, facing);
+
         return new Hitbox(anchor.clone().add(offset.x, offset.y - height / 2f, offset.z), width, height);
     }
 
@@ -96,32 +101,18 @@ public class LineGeometry {
 
     private Vector3f centre(HologramLine line, Quaternionf facing) {
         Vector3f centre = line.leftRotation().transform(new Vector3f(0f, (float) line.centerOffset(), 0f));
+
         centre.add(line.getTransX(), line.getTransY(), line.getTransZ());
+
         return facing.transform(centre);
     }
 
+    @AllArgsConstructor
+    @Data
     public static class Hitbox {
 
         private final Location location;
         private final float width;
         private final float height;
-
-        public Hitbox(Location location, float width, float height) {
-            this.location = location;
-            this.width = width;
-            this.height = height;
-        }
-
-        public Location getLocation() {
-            return this.location;
-        }
-
-        public float getWidth() {
-            return this.width;
-        }
-
-        public float getHeight() {
-            return this.height;
-        }
     }
 }

@@ -38,6 +38,8 @@ import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 /**
  * @author ROH0N
@@ -64,7 +66,10 @@ public class UtilModule extends KibanModule<Kiban> {
                 .registerTypeHierarchyAdapter(Sound.class, new RegistryAdapter<>(() -> Registry.SOUNDS))
                 .registerTypeHierarchyAdapter(PotionEffectType.class, new RegistryAdapter<>(() -> Registry.EFFECT))
                 .registerTypeHierarchyAdapter(Enchantment.class, new RegistryAdapter<>(EnchantType::registry))
+                .enableComplexMapKeySerialization()
         );
+
+        GsonUtil.addToPolymorphic(ConcurrentMap.class, ConcurrentHashMap.class, "concurrentHashMap");
 
         kiban.getServer().getMessenger().registerOutgoingPluginChannel(kiban, BungeeUtil.PROXY_CHANNEL);
     }
@@ -76,12 +81,6 @@ public class UtilModule extends KibanModule<Kiban> {
 
     @Override
     public List<Listener> getListeners() {
-        List<Listener> toReturn = new ArrayList<>();
-
-        toReturn.add(new ConnectionListener());
-        toReturn.add(new SpawnerListener());
-        toReturn.add(new PromptListener());
-
-        return toReturn;
+        return List.of(new ConnectionListener(), new SpawnerListener(), new PromptListener());
     }
 }

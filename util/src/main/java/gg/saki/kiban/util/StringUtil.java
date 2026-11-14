@@ -13,7 +13,6 @@ public class StringUtil {
     }
 
     public String join(String[] array, String joiner, String lastWord) {
-
         StringBuilder toReturn = new StringBuilder();
 
         for (int i = 0; i < array.length; i++) {
@@ -24,7 +23,6 @@ public class StringUtil {
     }
 
     public String repeat(String value, int amount) {
-
         String toReturn = "";
 
         for (int i = 0; i <= amount; i++) {
@@ -35,7 +33,6 @@ public class StringUtil {
     }
 
     public String capitalize(String word) {
-
         if (word.isEmpty()) {
             return word;
         }
@@ -44,7 +41,6 @@ public class StringUtil {
     }
 
     public String pluralize(String word, int amount) {
-
         if (amount == 1) {
             return word;
         }

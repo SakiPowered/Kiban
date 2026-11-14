@@ -17,6 +17,7 @@ public enum EntityVisibility {
     HIDDEN(entity -> {
         entity.sendToAll(player -> entity.sendDestroyPacket(player));
         entity.getViewers().clear();
+
         return true;
     }),
 
@@ -35,12 +36,12 @@ public enum EntityVisibility {
             entity.getViewers().add(player.getUniqueId());
             entity.sendCreatePacket(player);
         });
+
         return true;
     }),
 
     VISIBLE(entity -> {
         Bukkit.getServer().getOnlinePlayers().forEach(player -> {
-
             if (!entity.getLocation().getWorld().equals(player.getWorld())) {
                 return;
             }
@@ -52,6 +53,7 @@ public enum EntityVisibility {
             entity.getViewers().add(player.getUniqueId());
             entity.sendCreatePacket(player);
         });
+
         return true;
     });
 
@@ -59,7 +61,6 @@ public enum EntityVisibility {
     private String displayName = null;
 
     public String getDisplayName() {
-
         if (this.displayName == null) {
             this.displayName = WordUtils.capitalizeFully(this.name().replace("_", " ").toLowerCase());
         }

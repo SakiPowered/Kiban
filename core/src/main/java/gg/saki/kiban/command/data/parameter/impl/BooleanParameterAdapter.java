@@ -27,7 +27,6 @@ public class BooleanParameterAdapter implements ParameterAdapter<Boolean> {
 
     @Override
     public Boolean transform(CommandSender sender, String source) {
-
         Boolean value = this.map.get(source.toLowerCase());
 
         if (value == null) {

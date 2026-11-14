@@ -42,11 +42,7 @@ public class TabModule extends KibanModule<Kiban> {
 
     @Override
     public List<Listener> getListeners() {
-        List<Listener> toReturn = new ArrayList<>();
-
-        toReturn.add(new TabListener());
-
-        return toReturn;
+        return List.of(new TabListener());
     }
 
     public Tab getTabById(UUID id) {

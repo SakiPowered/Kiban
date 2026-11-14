@@ -41,6 +41,7 @@ public class ArgumentProcessor implements Processor<String[], Argument> {
 
         if (matcher.matches()) {
             String name = matcher.replaceAll("$2$3");
+
             return name.length() == 1 ? name : name.toLowerCase();
         }
 

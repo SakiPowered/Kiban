@@ -18,11 +18,7 @@ public class TimerRemoveCommand {
     public static final String PERMISSION = "kiban.command.timer.remove";
 
     @Command(names = {"timer remove"}, permission = PERMISSION)
-    public static void execute(CommandSender sender,
-                               @Parameter(name = "timer") PlayerTimerType type,
-                               @Parameter(name = "player", defaultValue = PlayerParameterAdapter.SELF_KEY_WORD) Player target
-    ) {
-
+    public static void execute(CommandSender sender, @Parameter(name = "timer") PlayerTimerType type, @Parameter(name = "player", defaultValue = PlayerParameterAdapter.SELF_KEY_WORD) Player target) {
         if (sender instanceof Player && !((Player) sender).getUniqueId().equals(target.getUniqueId()) && !sender.hasPermission(PERMISSION + ".other")) {
             ChatUtil.send(sender, "<red>You cannot remove timers from other players.");
             return;

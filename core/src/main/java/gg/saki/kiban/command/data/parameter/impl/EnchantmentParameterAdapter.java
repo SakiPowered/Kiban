@@ -23,7 +23,6 @@ public class EnchantmentParameterAdapter implements ParameterAdapter<Enchantment
 
     @Override
     public Enchantment transform(CommandSender sender, String source) {
-
         Enchantment enchantment = EnchantUtil.getByName(source);
 
         if (enchantment == null) {

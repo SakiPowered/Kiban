@@ -238,9 +238,10 @@ public class NameTag {
         this.linesByPlayer.put(target.getUniqueId(), tag);
 
         Bukkit.getServer().getScheduler().runTaskLater(Kiban.getInstance(), () -> {
-
             List<String> reversedTag = new ArrayList<>(tag);
+
             Collections.reverse(reversedTag);
+
             List<Component> components = reversedTag.stream()
                     .map(ChatUtil::translate)
                     .collect(Collectors.toList());
@@ -256,9 +257,11 @@ public class NameTag {
 
     public void removePlayer(Player player) {
         Team removed = this.teamsByPlayer.remove(player.getUniqueId());
+
         if (removed != null) {
             removed.removeEntry(player.getName());
         }
+
         this.linesByPlayer.remove(player.getUniqueId());
     }
 

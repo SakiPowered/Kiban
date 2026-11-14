@@ -232,16 +232,19 @@ public class EntityUtil {
 
     public int getEntityCountByChunk(Chunk chunk) {
         int livingCount = 0;
+
         for (Entity entity : chunk.getEntities()) {
             if (entity instanceof LivingEntity) {
                 livingCount++;
             }
         }
+
         return livingCount;
     }
 
     private EntityType byKey(String id) {
         NamespacedKey key = NamespacedKey.fromString(id.trim().toLowerCase(Locale.ROOT).replace(' ', '_'));
+
         return key == null ? null : Registry.ENTITY_TYPE.get(key);
     }
 

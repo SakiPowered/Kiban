@@ -16,7 +16,6 @@ public class ConnectionListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     private void onAsyncPreLogin(AsyncPlayerPreLoginEvent event) {
-
         if (!Kiban.getInstance().isAlive()) {
             event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, ChatUtil.translate("<red>You connected too fast, please reconnect."));
             return;

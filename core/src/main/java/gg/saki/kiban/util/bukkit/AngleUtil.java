@@ -40,12 +40,15 @@ public class AngleUtil {
 
     private int wrapAngle(int angle) {
         int wrappedAngle = angle;
+
         while (wrappedAngle <= -180) {
             wrappedAngle += 360;
         }
+
         while (wrappedAngle > 180) {
             wrappedAngle -= 360;
         }
+
         return wrappedAngle;
     }
 
@@ -54,7 +57,6 @@ public class AngleUtil {
     }
 
     public float opposite(float value) {
-
         if (value <= 0) {
             return Math.abs(value);
         }

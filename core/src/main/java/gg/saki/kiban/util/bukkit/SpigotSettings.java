@@ -10,8 +10,7 @@ import java.lang.reflect.Field;
 @UtilityClass
 public class SpigotSettings {
 
-    private final String DEFAULT_UNKNOWN_COMMAND =
-            "Unknown command. Type \"/help\" for help.";
+    private final String DEFAULT_UNKNOWN_COMMAND = "Unknown command. Type \"/help\" for help.";
 
     private final String unknownCommand = resolveUnknownCommand();
 
@@ -25,6 +24,7 @@ public class SpigotSettings {
             Field field = config.getField("unknownCommandMessage");
 
             Object value = field.get(null);
+
             if (value instanceof String && !((String) value).isEmpty()) {
                 return (String) value;
             }

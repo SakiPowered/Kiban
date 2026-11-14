@@ -29,6 +29,7 @@ public class HologramItemLine extends HologramLine {
     @Override
     public void heal() {
         super.heal();
+
         if (this.itemTransform == null) {
             this.itemTransform = ItemTransform.FIXED;
         }
@@ -47,8 +48,10 @@ public class HologramItemLine extends HologramLine {
     @Override
     protected LineSpec toSpec() {
         LineSpec spec = super.toSpec();
+
         spec.setItem(this.item);
         spec.setItemTransform(this.itemTransform != null ? this.itemTransform : ItemTransform.FIXED);
+
         return spec;
     }
 

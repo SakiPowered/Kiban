@@ -53,7 +53,6 @@ public class ColorUtil {
         colorToDyeColor.put(NamedTextColor.YELLOW,       DyeColor.YELLOW);
 
         for (NamedTextColor color : NamedTextColor.NAMES.values()) {
-
             if (colorToDyeColor.containsKey(color)) {
                 dyeColorToColor.put(colorToDyeColor.get(color), color);
             }
@@ -76,16 +75,19 @@ public class ColorUtil {
 
     public DyeColor getDyeColor(NamedTextColor color) {
         DyeColor dyeColor = colorToDyeColor.get(color);
+
         return (dyeColor != null) ? dyeColor : DyeColor.WHITE;
     }
 
     public NamedTextColor getTextColor(DyeColor color) {
         NamedTextColor textColor = dyeColorToColor.get(color);
+
         return (textColor != null) ? textColor : NamedTextColor.WHITE;
     }
 
     public NamedTextColor getTextColorByChar(char charValue) {
         LegacyFormat format = LegacyComponentSerializer.parseChar(charValue);
+
         return format != null && format.color() instanceof NamedTextColor ? (NamedTextColor) format.color() : NamedTextColor.WHITE;
     }
 
@@ -96,11 +98,13 @@ public class ColorUtil {
 
         for (int i = 0; i < text.length() - 1; i++) {
             char c = text.charAt(i);
+
             if (c != COLOR_CHAR && c != '&') {
                 continue;
             }
 
             LegacyFormat format = LegacyComponentSerializer.parseChar(text.charAt(i + 1));
+
             if (format != null && format.color() instanceof NamedTextColor) {
                 return (NamedTextColor) format.color();
             }
@@ -127,9 +131,11 @@ public class ColorUtil {
 
     public DyeColor getDyeColor(String colorString) {
         int[] rgb = extractRgb(colorString);
+
         if (rgb != null) {
             return getNearestDyeColor(rgb[0], rgb[1], rgb[2]);
         }
+
         return getDyeColor(getFirstTextColor(colorString));
     }
 
@@ -155,6 +161,7 @@ public class ColorUtil {
 
     public DyeColor getNearestDyeColor(String hex) {
         int[] rgb = toRgb(hex.replace("#", "").replace("&", "").replace("§", ""));
+
         return rgb == null ? DyeColor.WHITE : getNearestDyeColor(rgb[0], rgb[1], rgb[2]);
     }
 
@@ -164,24 +171,29 @@ public class ColorUtil {
         }
 
         Matcher gradient = GRADIENT.matcher(text);
+
         if (gradient.find()) {
             int[] averaged = averageHexStops(gradient.group(1));
+
             if (averaged != null) {
                 return averaged;
             }
         }
 
         Matcher miniHex = MINI_HEX.matcher(text);
+
         if (miniHex.find()) {
             return toRgb(miniHex.group(1));
         }
 
         Matcher shorthand = HEX_SHORTHAND.matcher(text);
+
         if (shorthand.find()) {
             return toRgb(shorthand.group(1));
         }
 
         Matcher expanded = HEX_EXPANDED.matcher(text);
+
         if (expanded.find()) {
             return toRgb(expanded.group(1).replace("§", ""));
         }
@@ -195,6 +207,7 @@ public class ColorUtil {
 
         for (String stop : stops.split(":")) {
             int[] rgb = toRgb(stop.replace("#", ""));
+
             if (rgb != null) {
                 r += rgb[0];
                 g += rgb[1];
@@ -210,8 +223,10 @@ public class ColorUtil {
         if (hex == null || hex.length() != 6) {
             return null;
         }
+
         try {
             int value = Integer.parseInt(hex, 16);
+
             return new int[]{(value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF};
         } catch (NumberFormatException e) {
             return null;
@@ -219,7 +234,6 @@ public class ColorUtil {
     }
 
     public double convertColorValue(double value) {
-
         double toReturn = value;
 
         if (toReturn <= 0.0) {

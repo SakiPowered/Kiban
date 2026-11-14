@@ -16,9 +16,7 @@ public class BossBarThread extends Thread {
 
     @Override
     public void run() {
-
         while (true) {
-
             if (Kiban.getInstance().isAlive()) {
                 try {
                     Kiban.getInstance().getModule(BossBarModule.class).tick();

@@ -17,7 +17,6 @@ public class SpawnerListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     private void onBlockPlace(BlockPlaceEvent event) {
-
         if (event.isCancelled()) {
             return;
         }

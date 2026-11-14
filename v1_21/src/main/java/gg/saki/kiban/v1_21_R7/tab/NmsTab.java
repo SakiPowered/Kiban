@@ -68,6 +68,7 @@ public class NmsTab implements Tab {
         this.destroyed = false;
 
         TabAdapter adapter = Kiban.getInstance().getModule(TabModule.class).getAdapter();
+
         if (adapter == null) {
             return;
         }

@@ -25,8 +25,7 @@ public class OptionTypeMeta implements ParameterMeta {
             return new Pair<>(this.defaultValue, true);
         }
 
-        boolean result = this.names.stream().anyMatch(argument::hasFlag);
-        return new Pair<>(result, true);
+        return new Pair<>(this.names.stream().anyMatch(argument::hasFlag), true);
     }
 
     @Override

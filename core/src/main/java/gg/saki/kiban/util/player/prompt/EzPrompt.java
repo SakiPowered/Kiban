@@ -105,11 +105,12 @@ public abstract class EzPrompt<T> {
     public abstract T parse(Player player, String input);
 
     public void start(Player player) {
-
         if (this.restoreMenu) {
             Menu foundMenu = Kiban.getInstance().getModule(MenuModule.class).getMenuById(player.getUniqueId());
+
             if (foundMenu != null) {
                 this.menu = foundMenu;
+
                 player.closeInventory();
             }
         }
@@ -126,7 +127,6 @@ public abstract class EzPrompt<T> {
     }
 
     void accept(Player player, String input) {
-
         if (this.intercept != null && this.intercept.test(input)) {
             return;
         }
@@ -171,13 +171,11 @@ public abstract class EzPrompt<T> {
     }
 
     private void finish(Player player) {
-
         if (!player.isOnline()) {
             return;
         }
 
         if (this.menu != null && this.restoreMenu) {
-
             if (this.queueMenuUpdate) {
                 this.menu.setRequiresUpdate(true);
                 this.menu.update(player);

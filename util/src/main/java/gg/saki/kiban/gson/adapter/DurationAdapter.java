@@ -36,6 +36,7 @@ public class DurationAdapter extends TypeAdapter<Duration> {
         }
 
         String value = in.nextString();
+
         return value.startsWith("P") ? Duration.parse(value) : Duration.ofMillis(TimeUtil.parseTime(value));
     }
 }

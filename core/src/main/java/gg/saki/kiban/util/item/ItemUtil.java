@@ -47,6 +47,7 @@ public class ItemUtil {
         }
 
         Material material = Material.matchMaterial(name.trim().replace(' ', '_'));
+
         return material == null ? null : new ItemStack(material);
     }
 
@@ -77,7 +78,9 @@ public class ItemUtil {
 
     public Set<String> getNames() {
         Set<String> keys = new HashSet<>(customItems.keySet());
+
         keys.addAll(customItemBuilders.keySet());
+
         return keys;
     }
 

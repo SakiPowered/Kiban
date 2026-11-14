@@ -60,21 +60,16 @@ public class HelixAnimation implements EntityAnimation {
         }
 
         if (state.reverse) {
-
             if (++state.stepY > MAX_STEP_Y) {
                 state.reverse = false;
             }
-
         } else {
-
             if (--state.stepY < -MAX_STEP_Y) {
                 state.reverse = true;
             }
-
         }
 
         for (int i = 0; i < ORBS; i++) {
-
             double dx = -ParticleMath.cos((double) state.stepX / MAX_STEP_X * (Math.PI * 2) + Math.PI * 2 / ORBS * i) * ((MAX_STEP_Y - Math.abs(state.stepY)) / (double) MAX_STEP_Y);
             double dy = (double) state.stepY / MAX_STEP_Y * 1.5;
             double dz = -ParticleMath.sin((double) state.stepX / MAX_STEP_X * (Math.PI * 2) + Math.PI * 2 / ORBS * i) * ((MAX_STEP_Y - Math.abs(state.stepY)) / (double) MAX_STEP_Y);

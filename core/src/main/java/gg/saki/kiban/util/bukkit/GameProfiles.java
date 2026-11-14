@@ -42,7 +42,9 @@ public class GameProfiles {
         for (String candidate : candidates) {
             try {
                 Method method = owner.getMethod(candidate);
+
                 method.setAccessible(true);
+
                 return method;
             } catch (NoSuchMethodException ignored) {
             }
@@ -119,7 +121,9 @@ public class GameProfiles {
         for (String name : new String[]{"properties", "delegate"}) {
             try {
                 Field f = PropertyMap.class.getDeclaredField(name);
+
                 f.setAccessible(true);
+
                 return f;
             } catch (NoSuchFieldException ignored) {
             }
@@ -130,7 +134,9 @@ public class GameProfiles {
     private Unsafe resolveUnsafe() {
         try {
             Field f = Unsafe.class.getDeclaredField("theUnsafe");
+
             f.setAccessible(true);
+
             return (Unsafe) f.get(null);
         } catch (ReflectiveOperationException e) {
             return null;
@@ -149,18 +155,21 @@ public class GameProfiles {
 
     public PropertyMap mutablePropertyMap() {
         PropertyMap pm = null;
+
         if (PROPERTY_MAP_CTOR_MULTIMAP != null) {
             try {
                 pm = PROPERTY_MAP_CTOR_MULTIMAP.newInstance(LinkedHashMultimap.create());
             } catch (ReflectiveOperationException ignored) {
             }
         }
+
         if (pm == null && PROPERTY_MAP_CTOR_NO_ARG != null) {
             try {
                 pm = PROPERTY_MAP_CTOR_NO_ARG.newInstance();
             } catch (ReflectiveOperationException ignored) {
             }
         }
+
         if (pm == null) {
             throw new IllegalStateException("No usable PropertyMap constructor — authlib layout changed again.");
         }

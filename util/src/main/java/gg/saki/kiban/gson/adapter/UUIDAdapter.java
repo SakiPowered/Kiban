@@ -21,6 +21,7 @@ public class UUIDAdapter extends TypeAdapter<UUID> {
             out.nullValue();
             return;
         }
+
         out.value(value.toString());
     }
 
@@ -41,6 +42,7 @@ public class UUIDAdapter extends TypeAdapter<UUID> {
         }
 
         String formatted = this.REGEX.matcher(json).replaceFirst("$1-$2-$3-$4-$5");
+
         return UUID.fromString(formatted);
     }
 }

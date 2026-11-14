@@ -17,7 +17,6 @@ public class ItemMenuListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     private void onInventoryDrag(InventoryDragEvent event) {
-
         if (!(event.getView().getPlayer() instanceof Player)) {
             return;
         }
@@ -36,7 +35,6 @@ public class ItemMenuListener implements Listener {
         }
 
         event.getNewItems().forEach((slot, item) -> {
-
             if (slot > (itemEditorMenu.getSize() + 8)) {
                 return;
             }

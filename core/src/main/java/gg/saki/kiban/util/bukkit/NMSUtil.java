@@ -28,12 +28,15 @@ public class NMSUtil {
         String[] parts = Bukkit.getServer().getClass().getName().split("\\.");
 
         String detectedNms = null;
+
         if (parts.length >= 5) {
             Matcher m = VERSIONED_PACKAGE.matcher(parts[3]);
+
             if (m.matches()) {
                 detectedNms = parts[3];
             }
         }
+
         nmsVersion = detectedNms;
 
         if (nmsVersion != null) {
@@ -91,6 +94,7 @@ public class NMSUtil {
 
             Class<?> packetClass = Class.forName("net.minecraft.network.protocol.Packet");
             Method sendMethod;
+
             try {
                 sendMethod = connection.getClass().getMethod("sendPacket", packetClass);
             } catch (NoSuchMethodException ignored) {

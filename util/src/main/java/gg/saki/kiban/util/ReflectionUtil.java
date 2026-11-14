@@ -14,7 +14,6 @@ public class ReflectionUtil {
 
     private final Logger LOGGER = Logger.getLogger("Kiban");
 
-
     public Object getField(Object instance, String fieldName) {
         try {
             return instance.getClass().getField(fieldName).get(instance);

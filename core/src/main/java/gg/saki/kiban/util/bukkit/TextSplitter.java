@@ -37,6 +37,7 @@ public class TextSplitter {
 
             if (sequenceAtIndexLen > lineLength) {
                 String remainingSequence = sequenceAtIndex;
+
                 while (stripColor(remainingSequence).length() >= lineLength) {
                     String substring = remainingSequence.substring(0, lineLength);
                     remainingSequence = remainingSequence.substring(lineLength - 1, remainingSequence.length());

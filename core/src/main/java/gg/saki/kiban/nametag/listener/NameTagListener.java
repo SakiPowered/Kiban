@@ -22,7 +22,6 @@ public class NameTagListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     private void onPlayerJoin(PlayerJoinEvent event) {
-
         NameTag tag = Kiban.getInstance().getModule(NameTagModule.class).create(event.getPlayer());
 
         Optional<ApolloPlayer> apolloPlayer = Apollo.getPlayerManager().getPlayer(event.getPlayer().getUniqueId());

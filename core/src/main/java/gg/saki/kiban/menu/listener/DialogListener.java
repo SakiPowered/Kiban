@@ -30,7 +30,6 @@ public class DialogListener extends PacketListenerAbstract implements Listener {
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
-
         if (event.getPacketType() != PacketType.Play.Client.CUSTOM_CLICK_ACTION) {
             return;
         }
@@ -45,16 +44,19 @@ public class DialogListener extends PacketListenerAbstract implements Listener {
         event.setCancelled(true);
 
         Player player = event.getPlayer();
+
         if (player == null) {
             return;
         }
 
         String[] path = id.getKey().split("/");
+
         if (path.length != 3 || !path[0].equals("dialog")) {
             return;
         }
 
         int session;
+
         try {
             session = Integer.parseInt(path[1]);
         } catch (NumberFormatException e) {
@@ -68,7 +70,6 @@ public class DialogListener extends PacketListenerAbstract implements Listener {
     }
 
     private void click(Player player, int session, String target, DialogResponse response) {
-
         if (!player.isOnline()) {
             return;
         }
@@ -113,6 +114,7 @@ public class DialogListener extends PacketListenerAbstract implements Listener {
     private DialogButton getButton(OpenDialog open, String target) {
         try {
             int index = Integer.parseInt(target);
+
             return index >= 0 && index < open.getButtons().size() ? open.getButtons().get(index) : null;
         } catch (NumberFormatException e) {
             return null;

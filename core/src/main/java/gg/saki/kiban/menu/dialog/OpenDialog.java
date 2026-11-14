@@ -22,7 +22,6 @@ public class OpenDialog {
     private final DialogButton confirmButton;
     private final List<DialogInput<?>> inputs;
 
-    // last known input values, kept so refreshing the dialog doesn't reset what the player entered
     private final Map<String, Object> values;
 
     public boolean applyInputs(Player player, DialogResponse response) {

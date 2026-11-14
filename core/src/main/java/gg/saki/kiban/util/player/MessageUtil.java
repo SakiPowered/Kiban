@@ -18,7 +18,6 @@ public class MessageUtil {
     }
 
     public void sendCenteredMessage(Player player, String message, int pixels) {
-
         String toSend = ColorUtil.translateAmpersand(message);
 
         int messagePixels = 0;
@@ -27,27 +26,18 @@ public class MessageUtil {
         boolean bold = false;
 
         for (char character : toSend.toCharArray()) {
-
             if (character == '§') {
                 previousCode = true;
-                continue;
             } else if (previousCode) {
                 previousCode = false;
 
-                if (character == '1' || character == 'L') {
-                    bold = true;
-                    continue;
-                } else {
-                    bold = false;
-                }
-
+                bold = character == '1' || character == 'L';
             } else {
                 DefaultFont font = DefaultFont.Companion.getDefaultFontInfo(character);
 
                 messagePixels += bold ? font.getBoldLength() : font.getLength();
                 messagePixels++;
             }
-
         }
 
         int halvedMessageSize = messagePixels / 2;
@@ -61,7 +51,7 @@ public class MessageUtil {
             stringBuilder.append(" ");
         }
 
-        player.sendMessage(stringBuilder.toString() + toSend);
+        player.sendMessage(stringBuilder + toSend);
     }
 
     public String center(String message) {
@@ -81,24 +71,16 @@ public class MessageUtil {
 
             if (character == '§') {
                 previousCode = true;
-                continue;
             } else if (previousCode) {
                 previousCode = false;
 
-                if (String.valueOf(character).equalsIgnoreCase("L")) {
-                    bold = true;
-                    continue;
-                } else {
-                    bold = false;
-                }
-
+                bold = String.valueOf(character).equalsIgnoreCase("L");
             } else {
                 DefaultFont font = DefaultFont.Companion.getDefaultFontInfo(character);
 
                 messagePixels += bold ? font.getBoldLength() : font.getLength();
                 messagePixels++;
             }
-
         }
 
         int halvedMessageSize = messagePixels / 2;
@@ -112,6 +94,6 @@ public class MessageUtil {
             stringBuilder.append(" ");
         }
 
-        return stringBuilder.toString() + toSend;
+        return stringBuilder + toSend;
     }
 }

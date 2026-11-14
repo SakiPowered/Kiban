@@ -38,9 +38,7 @@ public class NumberUtil {
     }
 
     public boolean isInteger(String input) {
-
         return tryParseInt(input);
-
     }
 
     private boolean tryParseInt(String input) {
@@ -53,9 +51,7 @@ public class NumberUtil {
     }
 
     public boolean isShort(String input) {
-
         return tryParseShort(input);
-
     }
 
     private boolean tryParseShort(String input) {
@@ -68,7 +64,6 @@ public class NumberUtil {
     }
 
     public String toRoman(int intValue) {
-
         Integer number = numberToRoman.floorKey(intValue);
 
         if (intValue == number) {
@@ -81,19 +76,21 @@ public class NumberUtil {
     }
 
     public int fromRoman(String text) {
-
         int sum = 0;
         int length = text.length();
 
         int i = 0;
+
         while (i < length) {
             String currentSymbol = String.valueOf(text.charAt(i));
+
             if (i != length - 1 && romanToNumber.get(currentSymbol) < romanToNumber.get(String.valueOf(text.charAt(i + 1)))) {
                 sum += romanToNumber.get(String.valueOf(text.charAt(i + 1))) - romanToNumber.get(currentSymbol);
                 i++;
             } else {
                 sum += romanToNumber.get(currentSymbol);
             }
+
             i++;
         }
 

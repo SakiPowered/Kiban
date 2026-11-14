@@ -13,7 +13,6 @@ import java.util.List;
 public class HSBUtil {
 
     public Color[] getColorsByInterval(float from, float to, float step) {
-
         List<Color> colors = new ArrayList<>();
 
         for (float i : step(from, to - step, step)) {
@@ -27,9 +26,11 @@ public class HSBUtil {
         if (!Float.isFinite(start)) {
             throw new IllegalArgumentException();
         }
+
         if (!Float.isFinite(endInclusive)) {
             throw new IllegalArgumentException();
         }
+
         if (!(step > 0.0)) {
             throw new IllegalArgumentException("Step must be positive, was: " + step + ".");
         }
@@ -37,6 +38,7 @@ public class HSBUtil {
         List<Float> values = new ArrayList<>();
 
         Float current = start;
+
         while (current != null) {
             values.add(current);
 
@@ -47,12 +49,14 @@ public class HSBUtil {
                 next = null;
             } else {
                 float calculatedNext = previous + step;
+
                 if (calculatedNext > endInclusive) {
                     next = null;
                 } else {
                     next = calculatedNext;
                 }
             }
+
             current = next;
         }
 

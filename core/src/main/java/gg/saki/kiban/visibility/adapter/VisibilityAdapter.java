@@ -1,4 +1,4 @@
-package gg.saki.kiban.visibility;
+package gg.saki.kiban.visibility.adapter;
 
 import org.bukkit.entity.Player;
 

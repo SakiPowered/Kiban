@@ -17,7 +17,6 @@ public class MathUtil {
     }
 
     public int floor(double value) {
-
         int result = (int) value;
 
         return (value < (double) result) ? result - 1 : result;

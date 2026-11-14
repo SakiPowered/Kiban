@@ -45,9 +45,11 @@ public class SkinFetcher {
         if (username == null || username.isEmpty()) {
             return CompletableFuture.completedFuture(null);
         }
+
         String key = username.toLowerCase();
 
         Skin cached = CACHE.get(key);
+
         if (cached != null) {
             return CompletableFuture.completedFuture(cached);
         }
@@ -55,9 +57,11 @@ public class SkinFetcher {
         return IN_FLIGHT.computeIfAbsent(key, k -> CompletableFuture.supplyAsync(() -> {
             try {
                 Skin fetched = fetchBlocking(username);
+
                 if (fetched != null) {
                     CACHE.put(key, fetched);
                 }
+
                 return fetched;
             } finally {
                 IN_FLIGHT.remove(k);
@@ -68,13 +72,16 @@ public class SkinFetcher {
     public Skin fetchBlocking(String username) {
         try {
             Skin ashcon = fetchFromAshcon(username);
+
             if (ashcon != null) {
                 return ashcon;
             }
         } catch (Throwable ignored) {
         }
+
         try {
             String dashedUuid = resolveUuid(username);
+
             if (dashedUuid == null) {
                 return null;
             }
@@ -87,42 +94,50 @@ public class SkinFetcher {
 
     private Skin fetchFromAshcon(String username) throws Exception {
         String json = httpGet("https://api.ashcon.app/mojang/v2/user/" + username);
+
         if (json == null || json.isEmpty()) {
             return null;
         }
 
         JsonObject obj = new JsonParser().parse(json).getAsJsonObject();
+
         if (!obj.has("textures")) {
             return null;
         }
 
         JsonObject textures = obj.getAsJsonObject("textures");
+
         if (!textures.has("raw")) {
             return null;
         }
 
         JsonObject raw = textures.getAsJsonObject("raw");
+
         if (!raw.has("value") || !raw.has("signature")) {
             return null;
         }
 
         String resolvedName = obj.has("username") ? obj.get("username").getAsString() : username;
+
         return new Skin(resolvedName, raw.get("value").getAsString(), raw.get("signature").getAsString());
     }
 
     private String resolveUuid(String username) throws Exception {
         String json = httpGet("https://api.mojang.com/users/profiles/minecraft/" + username);
+
         if (json == null || json.isEmpty()) {
             return null;
         }
 
         JsonObject obj = new JsonParser().parse(json).getAsJsonObject();
         JsonElement idEl = obj.get("id");
+
         if (idEl == null) {
             return null;
         }
 
         String raw = idEl.getAsString();
+
         if (raw.length() != 32) {
             return null;
         }
@@ -135,25 +150,28 @@ public class SkinFetcher {
     }
 
     private Skin resolveProfile(String dashedUuid, String username) throws Exception {
-        String json = httpGet("https://sessionserver.mojang.com/session/minecraft/profile/"
-                + dashedUuid.replace("-", "") + "?unsigned=false");
+        String json = httpGet("https://sessionserver.mojang.com/session/minecraft/profile/" + dashedUuid.replace("-", "") + "?unsigned=false");
+
         if (json == null || json.isEmpty()) {
             return null;
         }
 
         JsonObject obj = new JsonParser().parse(json).getAsJsonObject();
+
         if (!obj.has("properties")) {
             return null;
         }
 
         for (JsonElement el : obj.getAsJsonArray("properties")) {
             JsonObject prop = el.getAsJsonObject();
+
             if (!"textures".equals(prop.get("name").getAsString())) {
                 continue;
             }
 
             String value = prop.get("value").getAsString();
             String signature = prop.has("signature") ? prop.get("signature").getAsString() : null;
+
             return new Skin(username, value, signature);
         }
         return null;
@@ -162,11 +180,14 @@ public class SkinFetcher {
     private String httpGet(String urlStr) throws Exception {
         URL url = new URL(urlStr);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+
         conn.setRequestMethod("GET");
         conn.setConnectTimeout(5000);
         conn.setReadTimeout(5000);
         conn.setRequestProperty("User-Agent", "Kiban");
+
         int code = conn.getResponseCode();
+
         if (code == 204 || code == 404) {
             return null;
         }
@@ -176,12 +197,15 @@ public class SkinFetcher {
         }
 
         StringBuilder sb = new StringBuilder();
+
         try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
             String line;
+
             while ((line = br.readLine()) != null) {
                 sb.append(line);
             }
         }
+
         return sb.toString();
     }
 

@@ -33,7 +33,6 @@ public class PaginatedItemEditorButton extends Button {
 
     @Override
     public void onClick(Player player, InventoryClickEvent event) {
-
         if (this.increment < 0 && this.page == 1) {
             return;
         }

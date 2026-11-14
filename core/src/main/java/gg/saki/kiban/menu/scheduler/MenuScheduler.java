@@ -16,7 +16,6 @@ public class MenuScheduler implements Runnable {
 
     @Override
     public void run() {
-
         if (this.baseTick > 20) {
             this.baseTick = 0;
         } else {
@@ -31,7 +30,6 @@ public class MenuScheduler implements Runnable {
 
 
         for (Menu menu : Kiban.getInstance().getModule(MenuModule.class).getAllMenus()) {
-
             if (!menu.isAutoRefresh()) {
                 continue;
             }
@@ -47,7 +45,6 @@ public class MenuScheduler implements Runnable {
                 }
 
             } else {
-
                 if (this.tick % menu.getAutoRefreshTick() != 0) {
                     continue;
                 }
@@ -55,8 +52,8 @@ public class MenuScheduler implements Runnable {
             }
 
             Player player = Bukkit.getServer().getPlayer(menu.getUuid());
-            if (player != null) {
 
+            if (player != null) {
                 if (player.getOpenInventory().getTopInventory() != menu.getInventory()) {
                     continue;
                 }

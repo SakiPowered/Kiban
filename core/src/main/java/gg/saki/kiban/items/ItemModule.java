@@ -37,11 +37,7 @@ public class ItemModule extends KibanModule<Kiban> {
 
     @Override
     public List<Listener> getListeners() {
-        List<Listener> toReturn = new ArrayList<>();
-
-        toReturn.add(new ItemListener());
-
-        return toReturn;
+        return List.of(new ItemListener());
     }
 
     public ItemLayout getItemLayout(UUID uuid) {
@@ -50,6 +46,10 @@ public class ItemModule extends KibanModule<Kiban> {
 
     public void setItemLayout(UUID uuid, ItemLayout layout) {
         Player player = Bukkit.getPlayer(uuid);
+
+        if (player == null) {
+            return;
+        }
 
         if (!layout.isValid(player)) {
             return;

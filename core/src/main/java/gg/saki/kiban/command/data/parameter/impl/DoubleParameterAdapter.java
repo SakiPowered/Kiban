@@ -15,13 +15,13 @@ public class DoubleParameterAdapter implements ParameterAdapter<Double> {
 
     @Override
     public Double transform(CommandSender sender, String source) {
-
         if (source.toLowerCase().contains("e")) {
             ChatUtil.send(sender, "<red>" + ChatUtil.escape(source) + " is not a valid number.");
             return null;
         }
 
         Double value;
+
         try {
             value = Double.parseDouble(source);
         } catch (NumberFormatException e) {

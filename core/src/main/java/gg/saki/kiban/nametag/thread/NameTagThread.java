@@ -20,13 +20,9 @@ public class NameTagThread extends Thread {
 
     @Override
     public void run() {
-
         while (true) {
-
             if (Kiban.getInstance().getModule(NameTagModule.class).getAdapter() != null && Kiban.getInstance().isAlive()) {
-
                 for (Player player : Bukkit.getServer().getOnlinePlayers()) {
-
                     NameTag nameTag = Kiban.getInstance().getModule(NameTagModule.class).getNameTagByPlayer(player);
 
                     if (nameTag == null) {

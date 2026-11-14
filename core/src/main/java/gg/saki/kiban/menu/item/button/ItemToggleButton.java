@@ -21,16 +21,13 @@ public class ItemToggleButton extends Button {
 
     @Override
     public ItemStack getItem(Player player) {
-
-        if (this.editor.isEditing()) {
-            return ItemBuilder.of(Material.REDSTONE_TORCH)
-                    .name("<red><b>Quit Editing Layout")
-                    .build();
-        }
-
-        return ItemBuilder.of(Material.LEVER)
-                .name("<green><b>Start Editing Layout")
-                .build();
+        return this.editor.isEditing() ?
+                ItemBuilder.of(Material.REDSTONE_TORCH)
+                .name("<red><b>Quit Editing Layout")
+                .build() :
+                ItemBuilder.of(Material.LEVER)
+                        .name("<green><b>Start Editing Layout")
+                        .build();
     }
 
     @Override

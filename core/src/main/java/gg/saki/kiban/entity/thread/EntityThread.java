@@ -30,9 +30,7 @@ public class EntityThread extends Thread implements Listener {
 
     @Override
     public void run() {
-
         while (true) {
-
             boolean tickViewers = false;
 
             if (++this.tick > 20) {
@@ -42,13 +40,13 @@ public class EntityThread extends Thread implements Listener {
 
             try {
                 for (Entity entity : Kiban.getInstance().getModule(EntityModule.class).getAllEntities()) {
-
                     if (entity.getVisibility() == EntityVisibility.HIDDEN) {
                         continue;
                     }
 
                     if (tickViewers) {
                         Entity entityRef = entity;
+
                         Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> {
                             try {
                                 Kiban.getAI().getEntityAI().handleEntityViewerTick(entityRef);
@@ -66,8 +64,8 @@ public class EntityThread extends Thread implements Listener {
 
                         if (entity instanceof NPC) {
                             NPC npc = (NPC) entity;
-                            if (npc.isFaces()) {
 
+                            if (npc.isFaces()) {
                                 Set<UUID> outsideOfFacing = new HashSet<>(npc.getLookingTowards());
 
                                 Kiban.getAI().forEachNearbyOptimized(npc.getLocation().getWorld(), npc.getLocation().getX(), npc.getLocation().getY(), npc.getLocation().getZ(), NPC.FACE_DISTANCE, (player) -> {
@@ -80,7 +78,6 @@ public class EntityThread extends Thread implements Listener {
                                 });
 
                                 if (!outsideOfFacing.isEmpty()) {
-
                                     for (UUID uuid : outsideOfFacing) {
                                         npc.getLookingTowards().remove(uuid);
 
@@ -102,11 +99,11 @@ public class EntityThread extends Thread implements Listener {
                                 }
                             }
                         }
-
                     }
 
                     for (EntityAnimation animation : entity.getAnimations()) {
                         animation.onTick(entity);
+
                         for (Player viewer : viewers) {
                             animation.onTick(entity, viewer);
                         }
@@ -129,9 +126,7 @@ public class EntityThread extends Thread implements Listener {
 
             @Override
             public void run() {
-
                 for (Entity entity : Kiban.getInstance().getModule(EntityModule.class).getAllEntities()) {
-
                     if (entity.getVisibility() == EntityVisibility.HIDDEN) {
                         continue;
                     }

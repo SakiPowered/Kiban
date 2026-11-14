@@ -81,11 +81,13 @@ public class EnchantUtil {
 
     public void addEnchant(Enchantment enchantment, String displayName, String... extraAliases) {
         Set<String> names = new LinkedHashSet<>();
+
         names.add(displayName);
         names.add(displayName.replace(" ", ""));
         names.addAll(Arrays.asList(extraAliases));
 
         String[] combined = names.toArray(String[]::new);
+
         aliases.put(enchantment, combined);
 
         for (String alias : combined) {
@@ -104,6 +106,7 @@ public class EnchantUtil {
         }
 
         String pretty = WordUtils.capitalizeFully(enchantment.getKey().getKey().replace('_', ' '));
+
         aliases.put(enchantment, new String[]{pretty});
 
         return pretty;
@@ -121,6 +124,7 @@ public class EnchantUtil {
 
     public String[] getAliasesByEnchant(Enchantment enchantment) {
         String[] enchantmentAliases = aliases.get(enchantment);
+
         return enchantmentAliases != null ? enchantmentAliases : new String[]{getName(enchantment)};
     }
 }

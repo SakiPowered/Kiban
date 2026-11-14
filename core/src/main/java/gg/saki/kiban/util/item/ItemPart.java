@@ -17,6 +17,7 @@ public enum ItemPart {
                 return it;
             }
         }
+
         return null;
     }
 

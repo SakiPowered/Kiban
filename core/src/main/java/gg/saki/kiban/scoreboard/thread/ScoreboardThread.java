@@ -21,17 +21,13 @@ public class ScoreboardThread extends Thread {
 
     @Override
     public void run() {
-
         while (true) {
-
             if (Kiban.getInstance().getModule(ScoreboardModule.class).getAdapter() != null && Kiban.getInstance().isAlive()) {
-
                 if (this.interval != Kiban.getInstance().getModule(ScoreboardModule.class).getAdapter().getUpdateInterval()) {
                     this.interval = Kiban.getInstance().getModule(ScoreboardModule.class).getAdapter().getUpdateInterval();
                 }
 
                 for (Player player : Bukkit.getServer().getOnlinePlayers()) {
-
                     Scoreboard scoreboard = Kiban.getInstance().getModule(ScoreboardModule.class).getScoreboardById(player.getUniqueId());
 
                     if (scoreboard == null) {

@@ -24,6 +24,7 @@ public class PotionEffectAdapter extends TypeAdapter<PotionEffect> {
         }
 
         out.beginObject();
+
         out.name("type").value(value.getType().getKey().toString());
         out.name("duration").value(value.getDuration());
         out.name("amplifier").value(value.getAmplifier());
@@ -47,6 +48,7 @@ public class PotionEffectAdapter extends TypeAdapter<PotionEffect> {
         }
 
         in.beginObject();
+
         PotionEffectType type = null;
         int duration = PotionEffect.INFINITE_DURATION;
         int amplifier = 0;
@@ -86,6 +88,7 @@ public class PotionEffectAdapter extends TypeAdapter<PotionEffect> {
                     break;
             }
         }
+
         in.endObject();
 
         if (type == null) {

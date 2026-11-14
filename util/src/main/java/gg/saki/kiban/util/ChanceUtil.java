@@ -29,5 +29,4 @@ public class ChanceUtil {
     public boolean percent(double chance) {
         return ThreadLocalRandom.current().nextDouble(100.0) >= 100.0 - chance;
     }
-
 }

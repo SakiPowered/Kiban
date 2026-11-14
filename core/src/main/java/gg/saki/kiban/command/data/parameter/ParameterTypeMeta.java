@@ -41,8 +41,8 @@ public class ParameterTypeMeta implements ParameterMeta {
 
     @Override
     public Pair<Object, Boolean> process(int index, CommandSender sender, Argument argument) {
-
         String arg;
+
         if (index < argument.getArguments().size()) {
             arg = argument.getArguments().get(index);
         } else if (this.defaultValue.isEmpty()) {
@@ -59,7 +59,9 @@ public class ParameterTypeMeta implements ParameterMeta {
 
         if (adapter == null) {
             Class<?> displayType = (this.parameterType != null) ? this.parameterType : this.type;
+
             ChatUtil.send(sender, "<red>No parameter adapter found for: " + ChatUtil.escape(displayType.getSimpleName()));
+
             return new Pair<>(null, true);
         }
 
@@ -68,7 +70,6 @@ public class ParameterTypeMeta implements ParameterMeta {
         }
 
         for (Filter filter : Kiban.getInstance().getModule(CommandModule.class).getAllFilters()) {
-
             if (filter.filters(sender, arg)) {
                 return new Pair<>(null, true);
             }

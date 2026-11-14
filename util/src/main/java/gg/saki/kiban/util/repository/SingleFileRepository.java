@@ -25,7 +25,6 @@ public abstract class SingleFileRepository<T> {
 
     private static final Logger LOGGER = Logger.getLogger("Kiban");
 
-
     private final Class<T> clazz;
     private final File file;
     private final Type listType;
@@ -41,20 +40,21 @@ public abstract class SingleFileRepository<T> {
     }
 
     public List<T> findAll() {
-
         try (JsonReader reader = new JsonReader(new FileReader(this.file))) {
             List<T> result = GsonUtil.instance.fromJson(reader, this.listType);
+
             return result != null ? result : new ArrayList<>();
         } catch (IOException e) {
             LOGGER.log(Level.SEVERE, "Failed to read " + this.file.getName(), e);
+
             return new ArrayList<>();
         }
     }
 
     public void update(List<T> values) {
-
         try (JsonWriter writer = new JsonWriter(new FileWriter(this.file))) {
             writer.setIndent(GsonUtil.PRETTY_PRINT_INDENT);
+
             GsonUtil.instance.toJson(values, this.listType, writer);
         } catch (IOException e) {
             LOGGER.log(Level.SEVERE, "Failed to save " + this.file.getName(), e);
@@ -62,7 +62,6 @@ public abstract class SingleFileRepository<T> {
     }
 
     public void delete() {
-
         if (!this.file.exists()) {
             return;
         }

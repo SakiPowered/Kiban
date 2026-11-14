@@ -98,8 +98,11 @@ public class EntityModule extends KibanModule<Kiban> {
         }, 20L);
 
         EntityPacketListener packetListener = new EntityPacketListener();
+
         kiban.getServer().getPluginManager().registerEvents(packetListener, kiban);
+
         PacketEvents.getAPI().getEventManager().registerListener(packetListener);
+
 
         this.entityThread.setupDamageTickTask();
         this.entityThread.start();
@@ -200,11 +203,6 @@ public class EntityModule extends KibanModule<Kiban> {
 
     @Override
     public List<Listener> getListeners() {
-        List<Listener> toReturn = new ArrayList<>();
-
-        toReturn.add(new EntityListener());
-        toReturn.add(new HologramInteractListener());
-
-        return toReturn;
+        return List.of(new EntityListener(), new HologramInteractListener());
     }
 }

@@ -30,7 +30,6 @@ class BossBarView {
     private boolean paused = false;
 
     synchronized void render(Player player, List<BossBarAdapter> adapters) {
-
         if (this.paused) {
             return;
         }

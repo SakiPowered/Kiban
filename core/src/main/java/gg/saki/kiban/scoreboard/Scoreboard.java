@@ -53,8 +53,8 @@ public class Scoreboard {
     }
 
     public void update(Player player) {
-
         ScoreboardAdapter adapter = Kiban.getInstance().getModule(ScoreboardModule.class).getAdapter();
+
         if (adapter == null) {
             return;
         }
@@ -107,7 +107,6 @@ public class Scoreboard {
     }
 
     private void sendEntry(int index, String line) {
-
         String text = line;
         ScoreboardEntry entry = this.getEntryByPosition(index);
 
@@ -125,7 +124,6 @@ public class Scoreboard {
     }
 
     public String getUniqueId(int position) {
-
         String score = ColorUtil.getLegacyCodeByIndex(position) + ColorUtil.legacy(NamedTextColor.WHITE);
 
         while (this.scores.contains(score)) {

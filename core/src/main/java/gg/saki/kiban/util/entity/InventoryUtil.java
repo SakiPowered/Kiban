@@ -25,7 +25,6 @@ public class InventoryUtil {
     }
 
     public void addItem(Player player, ItemStack[] array) {
-
         if (getAvailableSlots(player.getInventory()) > array.length) {
             player.getInventory().addItem(array);
             return;
@@ -34,7 +33,6 @@ public class InventoryUtil {
         int j = 0;
 
         for (int i = 0; i < player.getInventory().getSize(); i++) {
-
             if (j >= array.length) {
                 break;
             }
@@ -55,7 +53,5 @@ public class InventoryUtil {
 
             player.getInventory().setItem(i, array[j++]);
         }
-
     }
-
 }

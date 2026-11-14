@@ -30,11 +30,13 @@ public class TextMetrics {
 
             if (c == ColorUtil.COLOR_CHAR && i + 1 < text.length()) {
                 char code = Character.toLowerCase(text.charAt(++i));
+
                 if (code == 'l') {
                     bold = true;
                 } else if (code == 'r' || code == 'x' || Character.digit(code, 16) >= 0) {
                     bold = false;
                 }
+
                 continue;
             }
 
@@ -55,41 +57,13 @@ public class TextMetrics {
     }
 
     private int advance(char c) {
-        switch (c) {
-            case '!':
-            case '\'':
-            case ',':
-            case '.':
-            case ':':
-            case ';':
-            case '|':
-            case 'i':
-                return 2;
-            case '`':
-            case 'l':
-                return 3;
-            case ' ':
-            case '"':
-            case '(':
-            case ')':
-            case '*':
-            case 'I':
-            case '[':
-            case ']':
-            case 't':
-                return 4;
-            case '<':
-            case '>':
-            case 'f':
-            case 'k':
-            case '{':
-            case '}':
-                return 5;
-            case '@':
-            case '~':
-                return 7;
-            default:
-                return DEFAULT_ADVANCE;
-        }
+        return switch (c) {
+            case '!', '\'', ',', '.', ':', ';', '|', 'i' -> 2;
+            case '`', 'l' -> 3;
+            case ' ', '"', '(', ')', '*', 'I', '[', ']', 't' -> 4;
+            case '<', '>', 'f', 'k', '{', '}' -> 5;
+            case '@', '~' -> 7;
+            default -> DEFAULT_ADVANCE;
+        };
     }
 }

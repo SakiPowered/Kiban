@@ -56,8 +56,8 @@ public class LanguageUtil {
 
     public String fromLatinToGalactic(String text, boolean ignoreMinecraftColorChar) {
         StringBuilder sb = new StringBuilder();
-
         char[] chars = text.toCharArray();
+
         for (int index = 0; index < chars.length; index++) {
             char character = chars[index];
 
@@ -66,6 +66,7 @@ public class LanguageUtil {
                 if (ignoreMinecraftColorChar && index > 0) {
                     char prevChar = text.charAt(index - 1);
                     boolean isColorChar = false;
+
                     for (char colorChar : MINECRAFT_COLOR_CHARS) {
                         if (colorChar == prevChar) {
                             isColorChar = true;

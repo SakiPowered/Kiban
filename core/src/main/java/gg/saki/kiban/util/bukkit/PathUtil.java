@@ -13,7 +13,6 @@ import org.bukkit.util.Vector;
 public class PathUtil {
 
     public boolean isObstructed(Location start, Location finish) {
-
         if (start.distanceSquared(finish) <= 4.0) {
             return false;
         }

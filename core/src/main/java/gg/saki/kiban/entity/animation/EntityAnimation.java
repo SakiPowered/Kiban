@@ -29,7 +29,6 @@ public interface EntityAnimation {
     }
 
     default Iterable<Double> step(double start, double endInclusive, double step) {
-
         if (!Double.isFinite(start)) {
             throw new IllegalArgumentException();
         }

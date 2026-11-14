@@ -53,22 +53,20 @@ public abstract class PaginatedMenu extends Menu {
 
     @Override
     public Map<Integer, Button> getButtons(Player player) {
-
         Map<Integer, Button> toReturn = new HashMap<>();
 
         int[] slots = this.getButtonSlots();
         Map<Integer, Button> buttons = this.getPagedButtons(player);
 
         this.amount = this.getButtonsPerPage(player);
-        this.pages = this.calculatePages(
-                buttons,
-                this.amount);
+        this.pages = this.calculatePages(buttons, this.amount);
 
         if (this.current > this.pages) {
             this.current = this.pages;
         }
 
         Pair<Integer, Integer> pageSlots = this.getPageSlots();
+
         if (pageSlots != null) {
             toReturn.put(pageSlots.getFirst(), new PaginatedButton(-1, this));
             toReturn.put(pageSlots.getSecond(), new PaginatedButton(1, this));
@@ -103,7 +101,6 @@ public abstract class PaginatedMenu extends Menu {
     }
 
     private int calculatePages(Map<Integer, Button> buttons, int amount) {
-
         int toReturn = buttons.size() / amount;
 
         if (buttons.size() - (amount * toReturn) > 0) {
@@ -121,7 +118,6 @@ public abstract class PaginatedMenu extends Menu {
     }
 
     public void open(Player player, int page) {
-
         if (page == 1) {
             super.open(player);
             return;

@@ -50,6 +50,7 @@ public abstract class DialogInput<T> {
     @SuppressWarnings("unchecked")
     T getValue(Player player, Map<String, Object> values) {
         Object stored = values.get(this.key);
+
         return stored != null ? (T) stored : this.getInitial(player);
     }
 

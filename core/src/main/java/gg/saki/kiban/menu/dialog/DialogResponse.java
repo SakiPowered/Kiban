@@ -28,6 +28,7 @@ public class DialogResponse {
 
     public float getNumber(String key) {
         Number number = this.payload.getNumberTagValueOrNull(key);
+
         return number == null ? 0 : number.floatValue();
     }
 }

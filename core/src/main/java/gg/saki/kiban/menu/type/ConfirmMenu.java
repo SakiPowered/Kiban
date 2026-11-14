@@ -46,6 +46,7 @@ public abstract class ConfirmMenu extends Menu {
             if (this.backup == null) {
                 throw new NullPointerException("Backup menu cannot be null when generating buttons for ConfirmMenu");
             }
+
             toReturn.put(entry.getKey(), new ConfirmButton(entry.getValue(), this.predicate, this.backup));
         }
 

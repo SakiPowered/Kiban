@@ -24,7 +24,6 @@ public abstract class KeyValueRepository<K, V> {
 
     private static final Logger LOGGER = Logger.getLogger("Kiban");
 
-
     private final Class<? extends K> keyClass;
     private final Class<? extends V> valueClass;
     private final File file;
@@ -42,28 +41,29 @@ public abstract class KeyValueRepository<K, V> {
     }
 
     public Map<K, V> findAll() {
-
         try (JsonReader reader = new JsonReader(new FileReader(this.file))) {
             Map<K, V> result = GsonUtil.instance.fromJson(reader, this.mapType);
+
             return result != null ? result : new HashMap<>();
         } catch (IOException e) {
             LOGGER.log(Level.SEVERE, "Failed to read " + this.file.getName(), e);
+
             return new HashMap<>();
         }
     }
 
     public void update(Map<K, V> values) {
-
         try (JsonWriter writer = new JsonWriter(new FileWriter(this.file))) {
             writer.setIndent(GsonUtil.PRETTY_PRINT_INDENT);
+
             GsonUtil.instance.toJson(values, this.mapType, writer);
+
         } catch (IOException e) {
             LOGGER.log(Level.SEVERE, "Failed to save " + this.file.getName(), e);
         }
     }
 
     public void delete() {
-
         if (!this.file.exists()) {
             return;
         }

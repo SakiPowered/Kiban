@@ -49,7 +49,6 @@ public abstract class Menu {
     }
 
     public void open(Player player) {
-
         if (this.uuid != null) {
             this.executeMethod(player);
             this.update(player);
@@ -80,13 +79,11 @@ public abstract class Menu {
         this.inventory = this.createInventory(player, this.size, this.title);
 
         for (int i = 0; i < this.size; i++) {
-
             if (i > this.size) {
                 break;
             }
 
             if (this.fill && !buttons.containsKey(i)) {
-
                 if (this.isFillFiltered(i)) {
                     continue;
                 }
@@ -97,7 +94,6 @@ public abstract class Menu {
             Button button = this.buttons.get(i);
 
             if (button == null) {
-
                 if (this.fill && !this.isFillFiltered(i)) {
                     this.inventory.setItem(i, BLANK_BUTTON_ITEM);
                 }
@@ -118,19 +114,17 @@ public abstract class Menu {
     }
 
     public void update(Player player) {
-
         Map<Integer, Button> buttons = this.buttons;
         Map<Integer, Button> newButtons = this.getButtons(player);
         boolean itemUpdate = this.requiresUpdate;
 
         int limit = Math.max(this.size, this.getSize(player, newButtons));
-        for (int i = 0; i <= limit; i++) {
 
+        for (int i = 0; i <= limit; i++) {
             Button button = buttons.get(i);
             Button newButton = newButtons.get(i);
 
             if (button != null) {
-
                 if (newButton == null) {
                     buttons.remove(i);
                 } else {
@@ -236,9 +230,11 @@ public abstract class Menu {
 
     public int getSize(Player player, Map<Integer, Button> buttons) {
         int maxSlot = 0;
+
         if (!buttons.isEmpty()) {
             maxSlot = buttons.keySet().stream().max(Integer::compareTo).orElse(0);
         }
+
         return (int) (Math.ceil(((maxSlot) + 1) / 9.0) * 9.0);
     }
 

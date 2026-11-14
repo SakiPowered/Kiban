@@ -22,12 +22,14 @@ public class LocationAdapter extends TypeAdapter<Location> {
             return;
         }
         out.beginObject();
+
         out.name("world").value(value.getWorld() != null ? value.getWorld().getName() : null);
         out.name("x").value(value.getX());
         out.name("y").value(value.getY());
         out.name("z").value(value.getZ());
         out.name("yaw").value(value.getYaw());
         out.name("pitch").value(value.getPitch());
+
         out.endObject();
     }
 
@@ -68,9 +70,11 @@ public class LocationAdapter extends TypeAdapter<Location> {
                     break;
             }
         }
+
         in.endObject();
 
         World world = worldName != null ? Bukkit.getWorld(worldName) : null;
+
         return new Location(world, x, y, z, yaw, pitch);
     }
 }

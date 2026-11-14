@@ -19,7 +19,9 @@ public class ServerVersion {
 
         try {
             String[] parts = raw.startsWith("v") ? raw.substring(1).split("_") : raw.split("_");
+
             parsedMajor = Integer.parseInt(parts[0]);
+
             if (parts.length > 1) {
                 parsedMinor = Integer.parseInt(parts[1]);
             }
@@ -60,6 +62,7 @@ public class ServerVersion {
     private int getPatch() {
         try {
             String[] parts = Bukkit.getBukkitVersion().split("-")[0].split("\\.");
+
             return parts.length > 2 ? Integer.parseInt(parts[2]) : 0;
         } catch (RuntimeException ignored) {
             return 0;

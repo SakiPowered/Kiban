@@ -22,6 +22,7 @@ public class VectorAdapter extends TypeAdapter<Vector> {
         }
 
         out.beginObject();
+
         out.name("x").value(value.getX());
         out.name("y").value(value.getY());
         out.name("z").value(value.getZ());
@@ -41,6 +42,7 @@ public class VectorAdapter extends TypeAdapter<Vector> {
         }
 
         in.beginObject();
+
         double x = 0, y = 0, z = 0;
         boolean block = false;
 
@@ -63,6 +65,7 @@ public class VectorAdapter extends TypeAdapter<Vector> {
                     break;
             }
         }
+
         in.endObject();
 
         return block ? new BlockVector(x, y, z) : new Vector(x, y, z);

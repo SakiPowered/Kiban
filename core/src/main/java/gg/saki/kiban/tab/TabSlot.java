@@ -54,6 +54,7 @@ public class TabSlot {
         Property properties = GameProfiles.properties(NMSUtil.getGameProfile(player)).get("textures").iterator().next();
 
         this.skin = new TabSkins.TabSkin(GameProfiles.value(properties), GameProfiles.signature(properties));
+
         return this;
     }
 }

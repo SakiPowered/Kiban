@@ -86,7 +86,9 @@ public abstract class Item {
         if (item == null) {
             return false;
         }
+
         String name = item.getType().name();
+
         return name.contains("SKULL") || name.contains("HEAD");
     }
 }

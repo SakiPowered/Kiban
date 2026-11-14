@@ -15,12 +15,7 @@ import org.bukkit.command.CommandSender;
 public class CustomTimerCreateCommand {
 
     @Command(names = {"customtimer create"}, permission = "kiban.command.customtimer.create")
-    public static void execute(CommandSender sender,
-                               @Parameter(name = "name") String name,
-                               @Parameter(name = "duration") long duration,
-                               @Parameter(name = "text", wildcard = true) String text
-    ) {
-
+    public static void execute(CommandSender sender, @Parameter(name = "name") String name, @Parameter(name = "duration") long duration, @Parameter(name = "text", wildcard = true) String text) {
         CustomTimer timer = new CustomTimer(duration, name, text, true);
 
         Kiban.getInstance().getModule(TimerModule.class).addCustomTimer(name, timer);

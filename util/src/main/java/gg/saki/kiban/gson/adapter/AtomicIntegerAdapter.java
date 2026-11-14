@@ -27,6 +27,7 @@ public class AtomicIntegerAdapter extends TypeAdapter<AtomicInteger> {
             in.nextNull();
             return null;
         }
+
         return new AtomicInteger(in.nextInt());
     }
 }

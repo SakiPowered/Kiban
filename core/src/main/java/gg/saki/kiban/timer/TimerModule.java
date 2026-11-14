@@ -59,25 +59,7 @@ public class TimerModule extends KibanModule<Kiban> {
         commandModule.registerClass(CustomTimerDeleteCommand.class);
         commandModule.registerAdapter(PlayerTimerType.class, new PlayerTimerParameterAdapter());
 
-        this.initModule(kiban, 0);
-    }
-
-    private void initModule(Kiban kiban, int attempt) {
-        Bukkit.getServer().getScheduler().runTaskLater(kiban, () -> {
-            if (this.isApolloReady()) {
-                this.module = Apollo.getModuleManager().getModule(CooldownModule.class);
-            } else if (attempt < 100) {
-                this.initModule(kiban, attempt + 1);
-            }
-        }, 15L);
-    }
-
-    public boolean isApolloReady() {
-        try {
-            return Apollo.getModuleManager() != null;
-        } catch (Throwable ignored) {
-            return false;
-        }
+        this.module = Apollo.getModuleManager().getModule(CooldownModule.class);
     }
 
     private void showCooldown(Player player, TimerType type, long remaining) {
@@ -100,9 +82,7 @@ public class TimerModule extends KibanModule<Kiban> {
             return;
         }
 
-        Apollo.getPlayerManager().getPlayer(player.getUniqueId()).ifPresent(apolloPlayer ->
-                this.module.removeCooldown(apolloPlayer, type.getId())
-        );
+        Apollo.getPlayerManager().getPlayer(player.getUniqueId()).ifPresent(apolloPlayer -> this.module.removeCooldown(apolloPlayer, type.getId()));
     }
 
     @Override
@@ -111,7 +91,7 @@ public class TimerModule extends KibanModule<Kiban> {
 
     @Override
     public List<Listener> getListeners() {
-        return Collections.singletonList(new TimerListener());
+        return List.of(new TimerListener());
     }
 
     public void register(TimerType type, JavaPlugin plugin) {
@@ -125,7 +105,6 @@ public class TimerModule extends KibanModule<Kiban> {
     }
 
     public void unregister(TimerType type) {
-
         if (type instanceof Listener) {
             HandlerList.unregisterAll((Listener) type);
         }
@@ -204,7 +183,6 @@ public class TimerModule extends KibanModule<Kiban> {
         PlayerTimer timer = timersByPlayer.get(type.getId());
 
         if (timer == null) {
-
             TimerAddEvent event = new TimerAddEvent(type, player, duration);
 
             event.setPaused(paused);
@@ -269,6 +247,7 @@ public class TimerModule extends KibanModule<Kiban> {
         }
 
         List<PlayerTimer> list = this.timers.get(player.getUniqueId());
+
         if (list != null) {
             list.remove(timer);
         }
@@ -294,6 +273,7 @@ public class TimerModule extends KibanModule<Kiban> {
         }
 
         List<PlayerTimer> list = this.timers.get(offline);
+
         if (list != null) {
             list.remove(timer);
         }

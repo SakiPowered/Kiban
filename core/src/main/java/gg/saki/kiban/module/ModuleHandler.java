@@ -20,6 +20,7 @@ public class ModuleHandler<T extends JavaPlugin> {
     @Getter private final T plugin;
 
     @Getter private final Map<Class<? extends KibanModule>, KibanModule<T>> modules = new ConcurrentHashMap<>();
+
     public ModuleHandler(T plugin) {
         this.plugin = plugin;
 

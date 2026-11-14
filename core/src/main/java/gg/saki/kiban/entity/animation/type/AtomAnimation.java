@@ -31,7 +31,6 @@ public class AtomAnimation extends ParticleAnimation {
             for (int trail = 0; trail <= TRAIL; trail++) {
                 double angle = (tick - trail) * 0.22 + orbit * 1.3;
 
-                // flat circle, tilted up then turned around the body
                 double x = ParticleMath.cos(angle) * RADIUS;
                 double z = ParticleMath.sin(angle) * RADIUS;
 

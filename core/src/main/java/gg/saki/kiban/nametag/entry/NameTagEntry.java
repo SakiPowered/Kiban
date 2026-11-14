@@ -21,6 +21,7 @@ public class NameTagEntry {
 
     public NameTagEntry(String team, String prefix, String suffix, NameTagOption... options) {
         this(team, prefix, suffix);
+
         Collections.addAll(this.options, options);
     }
 

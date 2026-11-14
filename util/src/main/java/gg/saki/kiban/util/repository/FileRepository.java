@@ -23,7 +23,6 @@ public abstract class FileRepository<T> {
 
     private static final Logger LOGGER = Logger.getLogger("Kiban");
 
-
     private final Class<T> clazz;
     private final File container;
 
@@ -36,8 +35,8 @@ public abstract class FileRepository<T> {
     public abstract File getFile(T type);
 
     public List<T> findAll() {
-
         File[] files = this.container.listFiles();
+
         if (files == null) {
             return Collections.emptyList();
         }
@@ -64,7 +63,6 @@ public abstract class FileRepository<T> {
     }
 
     public void updateById(T type) {
-
         try (JsonWriter writer = new JsonWriter(new FileWriter(this.getFile(type)))) {
             writer.setIndent(GsonUtil.PRETTY_PRINT_INDENT);
             GsonUtil.instance.toJson(type, this.clazz, writer);
@@ -74,7 +72,6 @@ public abstract class FileRepository<T> {
     }
 
     public void deleteById(T type) {
-
         File file = this.getFile(type);
 
         if (!file.exists()) {

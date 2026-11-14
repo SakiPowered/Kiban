@@ -26,6 +26,7 @@ public class FrameAnimation implements ScoreboardAnimation {
 
     public FrameAnimation then(FrameAnimation animation) {
         List<String> frames = new ArrayList<>(this.frames);
+
         frames.addAll(animation.getFrames());
 
         return new FrameAnimation(this.tickRate, frames);

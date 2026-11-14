@@ -42,13 +42,13 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
 
     public BukkitCommand(CommandMeta meta, JavaPlugin plugin) {
         super(meta.getName(), "", "/", new ArrayList<>(meta.getRealAliases()));
+
         this.meta = meta;
         this.plugin = plugin;
     }
 
     @Override
     public boolean execute(CommandSender sender, String label, String[] args) {
-
         if (this.meta.isDisabled() && !sender.isOp()) {
             ChatUtil.send(sender, "<red>That command is currently disabled!");
             return true;
@@ -64,7 +64,6 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
         }
 
         if (command.isHidden() && !sender.isOp() && command.getParent() != null) {
-
             if (command.getParent().isHidden() && !sender.isOp()) {
                 sender.sendMessage(SpigotSettings.unknownCommandMessage());
                 return true;
@@ -83,11 +82,8 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
     }
 
     private void execute(CommandSender commandSender, Argument arguments, CommandMeta executionMeta, String realLabel) {
-
         Runnable runnable = () -> {
-
             try {
-
                 if (executionMeta.invoke(commandSender, arguments)) {
                     return;
                 }
@@ -100,9 +96,7 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
                 if (commandSender.isOp()) {
                     this.sendStackTrace(commandSender, e);
                 }
-
             }
-
         };
 
         if (executionMeta.isAsync()) {
@@ -115,14 +109,14 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
 
     @Override
     public List<String> tabComplete(CommandSender sender, String alias, String[] args) throws IllegalArgumentException {
-        String cmdLine = args.length == 0 ? alias : alias + " " + String.join(" ", args);
-        return this.tabComplete(sender, cmdLine);
+        return this.tabComplete(sender, args.length == 0 ? alias : alias + " " + String.join(" ", args));
     }
 
     public List<String> tabComplete(CommandSender sender, String cmdLine) {
         if (!(sender instanceof Player)) {
             return ImmutableList.of();
         }
+
         String[] rawArgs = cmdLine.replace(this.plugin.getName().toLowerCase() + ":", "").split(" ");
 
         if (rawArgs.length == 0) {
@@ -132,6 +126,7 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
                 return ImmutableList.of();
             }
         }
+
         Argument arguments = new ArgumentProcessor().process(rawArgs);
 
         CommandMeta realNode = this.meta.getChildByArgument(arguments);
@@ -168,10 +163,12 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
                     }
                 }
             }
+
             if (completions.size() > 0) {
                 return completions;
             }
         }
+
         if (rawArgs[rawArgs.length - 1].equalsIgnoreCase(realNode.getName()) && !cmdLine.endsWith(" ")) {
             return ImmutableList.of();
         }
@@ -180,12 +177,14 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
         if (!realNode.getOptions().isEmpty()) {
             for (String flags : realNode.getOptions()) {
                 String arg = rawArgs[rawArgs.length - 1];
+
                 if (Option.FLAG_PATTERN.matcher(arg).matches() || arg.equals("-")) {
                     if (StringUtils.startsWithIgnoreCase(flags, arg.substring(1)) || arg.equals("-")) {
                         completions.add("-" + flags);
                     }
                 }
             }
+
             if (completions.size() > 0) {
                 return completions;
             }
@@ -197,6 +196,7 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
 
             if (!realNode.getParameters().isEmpty()) {
                 List<ParameterTypeMeta> params = new ArrayList<>();
+
                 for (Object param : realNode.getParameters()) {
                     if (param instanceof ParameterTypeMeta) {
                         params.add((ParameterTypeMeta) param);
@@ -204,6 +204,7 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
                 }
 
                 int fixed = Math.max(0, currentIndex - 1);
+
                 if (fixed < params.size()) {
                     data = params.get(fixed);
                     parameterType = Kiban.getInstance().getModule(CommandModule.class).getAdapterByClass(data.getType());
@@ -216,14 +217,14 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
                     realArgs.add("");
                     currentIndex++;
                 }
+
                 String argumentBeingCompleted = (currentIndex >= realArgs.size() || realArgs.isEmpty()) ? "" : realArgs.get(currentIndex);
                 Set<String> tabFlags = (data != null && data.getTabCompleteFlags() != null) ? data.getTabCompleteFlags() : new HashSet<>();
                 List<String> suggested = parameterType.tabComplete((Player) sender, tabFlags, argumentBeingCompleted);
 
                 String finalArgumentBeingCompleted = argumentBeingCompleted;
-                completions.addAll(suggested.stream().filter(s ->
-                        StringUtils.startsWithIgnoreCase(s, finalArgumentBeingCompleted)
-                ).collect(Collectors.toList()));
+
+                completions.addAll(suggested.stream().filter(s -> StringUtils.startsWithIgnoreCase(s, finalArgumentBeingCompleted)).collect(Collectors.toList()));
             }
         } catch (Exception e) {
         }
@@ -244,13 +245,11 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
     }
 
     private String getFullLabel(CommandMeta meta) {
-
         List<String> toReturn = new ArrayList<>();
 
         CommandMeta workingNode = meta;
 
         while (workingNode != null) {
-
             String name = workingNode.getName();
 
             if (name != null) {
@@ -261,6 +260,7 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
         }
 
         Collections.reverse(toReturn);
+
         if (!toReturn.isEmpty()) {
             toReturn.remove(0);
         }
@@ -284,7 +284,6 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
         boolean parsingNeeded = false;
 
         while (tokenizer.hasMoreTokens()) {
-
             String token = tokenizer.nextToken();
 
             if (token.equalsIgnoreCase("Caused")) {
@@ -293,13 +292,10 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
                 parsingNeeded = true;
                 exceptionType = tokenizer.nextToken();
             } else {
-
                 if (token.equalsIgnoreCase("at") && parsingNeeded) {
                     details = tokenizer.nextToken();
                     break;
                 }
-
-                continue;
             }
         }
 
@@ -307,5 +303,4 @@ public class BukkitCommand extends Command implements PluginIdentifiableCommand 
         ChatUtil.send(sender, "<red>Details:");
         ChatUtil.send(sender, "<red>" + ChatUtil.escape(details));
     }
-
 }

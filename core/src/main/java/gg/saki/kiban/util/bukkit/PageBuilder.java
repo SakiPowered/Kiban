@@ -31,7 +31,6 @@ public abstract class PageBuilder<T> {
     }
 
     public void send(CommandSender sender, int page, List<T> results) {
-
         if (results.isEmpty()) {
             ChatUtil.send(sender, this.getEmptyResultMessage());
             return;
@@ -41,6 +40,7 @@ public abstract class PageBuilder<T> {
         int currentPage = Math.max(1, Math.min(page, maxPages));
 
         Component header = this.getHeader(currentPage, maxPages);
+
         if (header != null) {
             ChatUtil.send(sender, header);
         }

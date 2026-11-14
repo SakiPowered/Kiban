@@ -20,7 +20,6 @@ public class Argument {
     }
 
     public String join(int from, int to, char delimiter) {
-
         int end = to;
 
         if (end > this.arguments.size() - 1 || end < 1) {
@@ -28,8 +27,10 @@ public class Argument {
         }
 
         StringBuilder builder = new StringBuilder();
+
         for (int i = from; i <= end; i++) {
             builder.append(this.arguments.get(i));
+
             if (i != end) {
                 builder.append(delimiter);
             }

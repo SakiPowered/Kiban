@@ -39,13 +39,7 @@ public class MenuModule extends KibanModule<Kiban> {
 
     @Override
     public List<Listener> getListeners() {
-        List<Listener> toReturn = new ArrayList<>();
-
-        toReturn.add(new MenuListener());
-        toReturn.add(new ItemMenuListener());
-        toReturn.add(this.dialogListener);
-
-        return toReturn;
+        return List.of(new MenuListener(), new ItemMenuListener(), this.dialogListener);
     }
 
 

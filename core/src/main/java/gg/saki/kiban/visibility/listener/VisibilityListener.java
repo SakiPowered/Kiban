@@ -1,6 +1,7 @@
-package gg.saki.kiban.visibility;
+package gg.saki.kiban.visibility.listener;
 
 import gg.saki.kiban.Kiban;
+import gg.saki.kiban.visibility.VisibilityModule;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;

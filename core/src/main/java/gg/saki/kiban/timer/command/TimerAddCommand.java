@@ -19,12 +19,7 @@ public class TimerAddCommand {
     public static final String PERMISSION = "kiban.command.timer.add";
 
     @Command(names = {"timer add", "timer set"}, permission = PERMISSION)
-    public static void execute(CommandSender sender,
-                               @Parameter(name = "timer") PlayerTimerType type,
-                               @Parameter(name = "duration") long duration,
-                               @Parameter(name = "player", defaultValue = PlayerParameterAdapter.SELF_KEY_WORD) Player target
-    ) {
-
+    public static void execute(CommandSender sender, @Parameter(name = "timer") PlayerTimerType type, @Parameter(name = "duration") long duration, @Parameter(name = "player", defaultValue = PlayerParameterAdapter.SELF_KEY_WORD) Player target) {
         if (sender instanceof Player && !((Player) sender).getUniqueId().equals(target.getUniqueId()) && !sender.hasPermission(PERMISSION + ".other")) {
             ChatUtil.send(sender, "<red>You cannot add timers to other players.");
             return;

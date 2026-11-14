@@ -19,13 +19,9 @@ public class TabThread extends Thread {
 
     @Override
     public void run() {
-
         while (true) {
-
             if (Kiban.getInstance().getModule(TabModule.class).getAdapter() != null && Kiban.getInstance().isAlive()) {
-
                 for (Player it : Bukkit.getServer().getOnlinePlayers()) {
-
                     Tab tab = Kiban.getInstance().getModule(TabModule.class).getTabById(it.getUniqueId());
 
                     if (tab == null) {

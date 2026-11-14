@@ -27,7 +27,6 @@ public class MethodProcessor implements Processor<Method, Set<CommandMeta>> {
 
     @Override
     public Set<CommandMeta> process(Method type) {
-
         if (!type.isAnnotationPresent(Command.class)) {
             return new HashSet<>();
         }
@@ -40,9 +39,7 @@ public class MethodProcessor implements Processor<Method, Set<CommandMeta>> {
         List<ParameterMeta> metadata = new ArrayList<>();
 
         if (type.getParameterCount() > 1) {
-
             for (int i = 1; i < type.getParameterCount(); i++) {
-
                 java.lang.reflect.Parameter it = type.getParameters()[i];
 
                 if (it.isAnnotationPresent(Parameter.class)) {
@@ -84,10 +81,9 @@ public class MethodProcessor implements Processor<Method, Set<CommandMeta>> {
         for (String name : command.names()) {
             boolean change = true;
             boolean hadChild = false;
-
             String fixedName = name.toLowerCase().trim();
-
             String[] cmdNames;
+
             if (fixedName.contains(" ")) {
                 cmdNames = fixedName.split(" ");
             } else {
@@ -113,6 +109,7 @@ public class MethodProcessor implements Processor<Method, Set<CommandMeta>> {
             workingNode.setConsoleExecutable(consoleExecutable);
 
             CommandMeta parentNode = new CommandMeta(clazz);
+
             if (workingNode.hasChild(cmdNames[0])) {
                 parentNode = workingNode.getChildByName(cmdNames[0]);
             } else {
@@ -122,15 +119,21 @@ public class MethodProcessor implements Processor<Method, Set<CommandMeta>> {
 
             if (cmdNames.length > 1) {
                 hadChild = true;
+
                 workingNode.registerCommand(parentNode);
+
                 CommandMeta childNode = new CommandMeta(clazz);
+
                 for (int j = 1; j < cmdNames.length; j++) {
                     String subName = cmdNames[j];
                     childNode.setName(subName);
+
                     if (parentNode.hasChild(subName)) {
                         childNode = parentNode.getChildByName(subName);
                     }
+
                     parentNode.registerCommand(childNode);
+
                     if (j == cmdNames.length - 1) {
                         childNode.setMethod(type);
                         childNode.setAsync(command.async());

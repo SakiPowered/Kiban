@@ -41,6 +41,7 @@ public class ItemType {
 
         return Optional.ofNullable(CACHE.computeIfAbsent(id, key -> {
             Material material = Material.matchMaterial(key.trim().replace(' ', '_').replace('-', '_'));
+
             return material == null ? null : new ItemType(material);
         }));
     }
@@ -48,10 +49,12 @@ public class ItemType {
     public static Optional<ItemType> first(String... ids) {
         for (String id : ids) {
             Optional<ItemType> resolved = resolve(id);
+
             if (resolved.isPresent()) {
                 return resolved;
             }
         }
+
         return Optional.empty();
     }
 

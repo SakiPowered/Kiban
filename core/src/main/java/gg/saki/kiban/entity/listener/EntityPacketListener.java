@@ -44,7 +44,6 @@ public class EntityPacketListener extends PacketListenerAbstract implements List
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
-
         int entityId;
         InteractAction action;
 
@@ -53,6 +52,7 @@ public class EntityPacketListener extends PacketListenerAbstract implements List
             action = InteractAction.ATTACK;
         } else if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
             WrapperPlayClientInteractEntity packet = new WrapperPlayClientInteractEntity(event);
+
             entityId = packet.getEntityId();
             action = packet.getAction();
         } else {
@@ -64,6 +64,7 @@ public class EntityPacketListener extends PacketListenerAbstract implements List
         }
 
         HologramLine line = Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().getByHitbox(entityId);
+
         if (line != null) {
             this.handleHitbox(event, line, action);
             return;
@@ -88,6 +89,7 @@ public class EntityPacketListener extends PacketListenerAbstract implements List
         }
 
         Player player = event.getPlayer();
+
         if (player == null) {
             return;
         }
@@ -105,6 +107,7 @@ public class EntityPacketListener extends PacketListenerAbstract implements List
         }
 
         Player player = event.getPlayer();
+
         if (player == null) {
             return;
         }
@@ -123,7 +126,6 @@ public class EntityPacketListener extends PacketListenerAbstract implements List
         Long timeSinceLastInteraction = (pair != null) ? now - pair.getSecond() : null;
 
         if (pair != null && timeSinceLastInteraction != null && timeSinceLastInteraction < entity.getInteractCooldown()) {
-
             if (timeSinceLastInteraction <= (entity.getInteractCooldown() / 4)) {
                 if (player.getGameMode() != GameMode.CREATIVE) {
                     return;
@@ -149,7 +151,6 @@ public class EntityPacketListener extends PacketListenerAbstract implements List
             if (action != InteractAction.ATTACK) {
                 return;
             }
-
         }
 
         if (entity.getLocation().distanceSquared(player.getLocation()) > 12.0) {
@@ -160,7 +161,6 @@ public class EntityPacketListener extends PacketListenerAbstract implements List
 
         switch (action) {
             case ATTACK: {
-
                 if (entity.getNoDamageTick() > 0) {
                     return;
                 }

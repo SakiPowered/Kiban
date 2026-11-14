@@ -27,7 +27,6 @@ public class NameTagInvisibilityListener implements Listener {
 
         Player player = (Player) event.getEntity();
 
-        Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(),
-                () -> Kiban.getInstance().getModule(NameTagModule.class).updateAll(player));
+        Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> Kiban.getInstance().getModule(NameTagModule.class).updateAll(player));
     }
 }

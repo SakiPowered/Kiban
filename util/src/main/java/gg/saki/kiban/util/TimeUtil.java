@@ -19,7 +19,6 @@ public class TimeUtil {
     public final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("MM/dd/yyyy HH:mm");
 
     public String formatIntoFancy(long millis) {
-
         if (millis >= MINUTE) {
             return formatIntoMMSS(millis);
         }
@@ -30,7 +29,6 @@ public class TimeUtil {
     }
 
     public String formatIntoHHMMSS(long millis) {
-
         long toReturn = (millis / 1000);
 
         long seconds = toReturn % 60;
@@ -48,7 +46,6 @@ public class TimeUtil {
     }
 
     public String formatIntoMMSS(long millis) {
-
         long toReturn = (millis / 1000);
 
         long seconds = toReturn % 60;
@@ -66,7 +63,6 @@ public class TimeUtil {
     }
 
     public String formatIntoDetailedString(long millis) {
-
         if (millis <= 0L) {
             return "0 seconds";
         }
@@ -104,7 +100,6 @@ public class TimeUtil {
     }
 
     public String formatIntoShortString(long millis, boolean suppress) {
-
         if (millis <= 1000L) {
             return "0s";
         }
@@ -164,7 +159,6 @@ public class TimeUtil {
     }
 
     public long parseTime(String time) {
-
         if (time.isEmpty() || time.toLowerCase().startsWith("perm")) {
             return 0L;
         }

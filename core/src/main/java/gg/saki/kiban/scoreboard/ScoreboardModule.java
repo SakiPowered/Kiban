@@ -50,11 +50,7 @@ public class ScoreboardModule extends KibanModule<Kiban> {
 
     @Override
     public List<Listener> getListeners() {
-        List<Listener> toReturn = new ArrayList<>();
-
-        toReturn.add(new ScoreboardListener());
-
-        return toReturn;
+        return List.of(new ScoreboardListener());
     }
 
     public Scoreboard getScoreboardById(UUID id) {

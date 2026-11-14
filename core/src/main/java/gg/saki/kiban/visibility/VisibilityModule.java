@@ -2,6 +2,8 @@ package gg.saki.kiban.visibility;
 
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.module.data.KibanModule;
+import gg.saki.kiban.visibility.adapter.VisibilityAdapter;
+import gg.saki.kiban.visibility.listener.VisibilityListener;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -27,38 +29,31 @@ public class VisibilityModule extends KibanModule<Kiban> {
 
     @Override
     public List<Listener> getListeners() {
-        List<Listener> toReturn = new ArrayList<>();
-
-        toReturn.add(new VisibilityListener());
-
-        return toReturn;
+        return List.of(new VisibilityListener());
     }
 
     public void update(Player player, Player target) {
         for (VisibilityAdapter adapter : this.adapters) {
-
             boolean visibility = adapter.isAbleToSee(player, target);
 
             if (visibility && !player.canSee(target)) {
-                player.showPlayer(target);
+                player.showPlayer(this.getPlugin(), target);
             } else if (!visibility && player.canSee(target)) {
-                player.hidePlayer(target);
+                player.hidePlayer(this.getPlugin(),target);
             }
 
             visibility = adapter.isAbleToSee(target, player);
 
             if (visibility && !target.canSee(player)) {
-                target.showPlayer(player);
+                target.showPlayer(this.getPlugin(),player);
             } else if (!visibility && target.canSee(player)) {
-                target.hidePlayer(player);
+                target.hidePlayer(this.getPlugin(),player);
             }
-
         }
 
     }
 
     public void updateAll(Player player) {
-
         if (this.adapters.isEmpty()) {
             return;
         }

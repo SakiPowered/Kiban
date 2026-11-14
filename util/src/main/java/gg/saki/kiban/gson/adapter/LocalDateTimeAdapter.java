@@ -27,7 +27,9 @@ public class LocalDateTimeAdapter extends TypeAdapter<LocalDateTime> {
             in.nextNull();
             return null;
         }
+
         String value = in.nextString();
+
         return LocalDateTime.parse(value);
     }
 

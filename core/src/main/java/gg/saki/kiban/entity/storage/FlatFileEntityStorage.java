@@ -36,12 +36,14 @@ public class FlatFileEntityStorage implements EntityStorage {
         String name = this.container.getName();
         int lastDot = name.lastIndexOf('.');
         String nameWithoutExtension = (lastDot == -1) ? name : name.substring(0, lastDot);
+
         return nameWithoutExtension + " container";
     }
 
     @Override
     public List<Entity> findAll() {
         File[] files = this.container.listFiles();
+
         if (files == null) {
             files = new File[0];
         }
@@ -97,8 +99,10 @@ public class FlatFileEntityStorage implements EntityStorage {
         this.ensureContainer();
 
         BigDecimal sum = BigDecimal.ZERO;
+
         for (Entity it : entities) {
             BigDecimal result;
+
             try {
                 this.updateById(it);
                 result = BigDecimal.ONE;
@@ -106,6 +110,7 @@ public class FlatFileEntityStorage implements EntityStorage {
                 Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to save an entity", e);
                 result = BigDecimal.ZERO;
             }
+
             sum = sum.add(result);
         }
 

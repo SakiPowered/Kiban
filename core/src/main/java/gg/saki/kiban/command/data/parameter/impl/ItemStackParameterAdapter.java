@@ -19,7 +19,6 @@ public class ItemStackParameterAdapter implements ParameterAdapter<ItemStack> {
 
     @Override
     public ItemStack transform(CommandSender sender, String source) {
-
         ItemStack itemStack = ItemUtil.getByName(source);
 
         if (itemStack == null) {
@@ -32,7 +31,6 @@ public class ItemStackParameterAdapter implements ParameterAdapter<ItemStack> {
 
     @Override
     public List<String> tabComplete(Player player, Set<String> flags, String source) {
-
         if (source.isEmpty()) {
             return new ArrayList<>();
         }

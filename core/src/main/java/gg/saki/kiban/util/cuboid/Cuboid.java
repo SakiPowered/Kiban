@@ -1,5 +1,6 @@
 package gg.saki.kiban.util.cuboid;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -11,6 +12,7 @@ import java.util.Iterator;
  * @author ROH0N
  */
 @Data
+@AllArgsConstructor
 public class Cuboid implements Iterable<Block> {
 
     private final World world;
@@ -20,16 +22,6 @@ public class Cuboid implements Iterable<Block> {
     private final int x2;
     private final int y2;
     private final int z2;
-
-    public Cuboid(World world, int x1, int y1, int z1, int x2, int y2, int z2) {
-        this.world = world;
-        this.x1 = x1;
-        this.y1 = y1;
-        this.z1 = z1;
-        this.x2 = x2;
-        this.y2 = y2;
-        this.z2 = z2;
-    }
 
     public Cuboid(Location first, Location second) {
         this(
@@ -111,6 +103,7 @@ public class Cuboid implements Iterable<Block> {
 
             if (++this.x >= this.sizeX) {
                 this.x = 0;
+
                 if (++this.y >= this.sizeY) {
                     this.y = 0;
                     ++this.z;

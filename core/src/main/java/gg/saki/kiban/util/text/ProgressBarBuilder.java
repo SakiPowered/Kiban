@@ -42,7 +42,6 @@ public class ProgressBarBuilder {
     }
 
     public String build(double percentage) {
-
         double current = percentage;
         String[] steps = new String[this.steps];
 
@@ -66,11 +65,7 @@ public class ProgressBarBuilder {
     }
 
     public double percentage(int value, int goal) {
-        if (value > goal) {
-            return 100.0;
-        } else {
-            return (double) value / (double) goal * 100.0;
-        }
+        return value > goal ? 100.0 : (double) value / (double) goal * 100.0;
     }
 
     public NamedTextColor colorPercentage(double percentage) {

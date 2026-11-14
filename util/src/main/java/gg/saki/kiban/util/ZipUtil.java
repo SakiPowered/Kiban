@@ -24,16 +24,13 @@ public class ZipUtil {
 
     private final Logger LOGGER = Logger.getLogger("Kiban");
 
-
     public File zip(String sourcDirPath, String zipPath) throws IOException {
-
         Path zipFile = Files.createFile(Paths.get(zipPath));
         Path sourceDirPath = Paths.get(sourcDirPath);
 
         try (ZipOutputStream zipOutputStream = new ZipOutputStream(Files.newOutputStream(zipFile))) {
             try (Stream<Path> paths = Files.walk(sourceDirPath)) {
-                paths
-                        .filter(path -> !Files.isDirectory(path))
+                paths.filter(path -> !Files.isDirectory(path))
                         .forEach(path -> {
                             ZipEntry zipEntry = new ZipEntry(sourceDirPath.relativize(path).toString());
                             try {
@@ -51,24 +48,19 @@ public class ZipUtil {
     }
 
     public void unZip(File file, File destination) throws IOException {
-
         byte[] buffer = new byte[1024];
         ZipInputStream stream = new ZipInputStream(new FileInputStream(file));
 
         ZipEntry entry = stream.getNextEntry();
 
         while (entry != null) {
-
             File newFile = createFile(destination, entry);
 
             if (entry.isDirectory()) {
-
                 if (!newFile.isDirectory() && !newFile.mkdirs()) {
                     throw new IOException("Failed to create directory " + newFile + " whilst unzipping " + file.getName());
                 }
-
             } else {
-
                 File parent = newFile.getParentFile();
 
                 if (!parent.isDirectory() && !parent.mkdirs()) {
@@ -94,7 +86,6 @@ public class ZipUtil {
     }
 
     private File createFile(File destination, ZipEntry entry) throws IOException {
-
         File toReturn = new File(destination, entry.getName());
 
         String path = destination.getCanonicalPath();

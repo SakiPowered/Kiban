@@ -39,8 +39,7 @@ public class SoundType {
     }
 
     public static SoundType of(String id) {
-        return resolve(id).orElseThrow(() -> new IllegalArgumentException(
-                "Unknown sound " + id + " on Minecraft " + ServerVersion.asString()));
+        return resolve(id).orElseThrow(() -> new IllegalArgumentException("Unknown sound " + id + " on Minecraft " + ServerVersion.asString()));
     }
 
     public static Optional<SoundType> resolve(String id) {
@@ -49,28 +48,32 @@ public class SoundType {
         }
 
         SoundType cached = CACHE.get(id);
+
         if (cached != null) {
             return Optional.of(cached);
         }
 
         Optional<SoundType> resolved = doResolve(id);
+
         resolved.ifPresent(it -> CACHE.put(id, it));
+
         return resolved;
     }
 
     public static Optional<SoundType> first(String... ids) {
         for (String id : ids) {
             Optional<SoundType> resolved = resolve(id);
+
             if (resolved.isPresent()) {
                 return resolved;
             }
         }
+
         return Optional.empty();
     }
 
     public static SoundType firstOrThrow(String... ids) {
-        return first(ids).orElseThrow(() -> new IllegalArgumentException(
-                "None of " + String.join(", ", ids) + " exist on Minecraft " + ServerVersion.asString()));
+        return first(ids).orElseThrow(() -> new IllegalArgumentException("None of " + String.join(", ", ids) + " exist on Minecraft " + ServerVersion.asString()));
     }
 
     public static Map<String, Sound> names() {
@@ -82,6 +85,7 @@ public class SoundType {
 
         NamespacedKey key = NamespacedKey.fromString(id);
         Sound byKey = key == null ? null : Registry.SOUNDS.get(key);
+
         if (byKey != null) {
             return Optional.of(new SoundType(byKey));
         }
@@ -91,6 +95,7 @@ public class SoundType {
 
     private static String normalize(String id) {
         String name = id.startsWith(NamespacedKey.MINECRAFT + ":") ? id.substring(NamespacedKey.MINECRAFT.length() + 1) : id;
+
         return name.toUpperCase(Locale.ROOT).replace(' ', '_').replace('-', '_').replace('.', '_');
     }
 

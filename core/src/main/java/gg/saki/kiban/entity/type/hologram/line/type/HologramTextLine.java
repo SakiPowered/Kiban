@@ -51,6 +51,7 @@ public class HologramTextLine extends HologramLine {
     @Override
     public void heal() {
         super.heal();
+
         if (this.alignment == null) {
             this.alignment = TextAlignment.CENTER;
         }
@@ -102,6 +103,7 @@ public class HologramTextLine extends HologramLine {
     @Override
     public double approximateWidth() {
         int pixels = this.renderedWidth >= 0 ? this.renderedWidth : TextMetrics.width(this.text);
+
         return (Math.min(pixels, this.lineWidth) + 2) * TextMetrics.BLOCKS_PER_PIXEL * Math.max(0.01f, this.scaleX);
     }
 
@@ -120,6 +122,7 @@ public class HologramTextLine extends HologramLine {
         }
 
         List<HologramAdapter> adapters = Kiban.getInstance().getModule(EntityModule.class).getAdapters();
+
         if (adapters.isEmpty()) {
             return input;
         }
@@ -129,18 +132,22 @@ public class HologramTextLine extends HologramLine {
 
         for (HologramAdapter adapter : adapters) {
             Map<String, Object> map;
+
             try {
                 map = adapter.resolve(context);
             } catch (Exception e) {
                 continue;
             }
+
             if (map == null) {
                 continue;
             }
+
             for (Map.Entry<String, Object> entry : map.entrySet()) {
                 if (!result.toLowerCase().contains(entry.getKey().toLowerCase())) {
                     continue;
                 }
+
                 result = this.replaceIgnoreCase(result, entry.getKey(), String.valueOf(entry.getValue()));
             }
         }

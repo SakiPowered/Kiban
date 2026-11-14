@@ -20,11 +20,9 @@ public class JsonObject {
     }
 
     public JsonObject(Map<?, ?> entries) {
-
         Map<String, Object> newEntries = new LinkedHashMap<>();
 
         for (Map.Entry<?, ?> entry : entries.entrySet()) {
-
             if (!(entry.getKey() instanceof String)) {
                 continue;
             }
@@ -51,7 +49,6 @@ public class JsonObject {
     }
 
     public Integer getInt(String key) {
-
         Object value = this.entries.get(key);
 
         if (value instanceof Double) {
@@ -62,7 +59,6 @@ public class JsonObject {
     }
 
     public Long getLong(String key) {
-
         Object value = this.entries.get(key);
 
         if (value instanceof Double) {
@@ -102,12 +98,13 @@ public class JsonObject {
 
     public JsonObject getJsonObject(String key) {
         Object value = this.entries.get(key);
+
         if (value instanceof Map) {
             return new JsonObject((Map<?, ?>) value);
         } else if (value instanceof String) {
             String strValue = (String) value;
-            if (GsonUtil.isJsonObject(strValue)) {
 
+            if (GsonUtil.isJsonObject(strValue)) {
                 JsonObject fromJson = fromJson(strValue);
 
                 this.entries.put(key, fromJson.get());
@@ -124,7 +121,6 @@ public class JsonObject {
     }
 
     public String toJson(Gson gson, boolean serializeNulls) {
-
         if (this.lastJsonUpdateNulls != serializeNulls) {
             this.lastJsonUpdateNulls = serializeNulls;
             this.jsonUpdateRequired = true;

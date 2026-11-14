@@ -128,7 +128,9 @@ public class ItemBuilder {
 
     private List<Component> currentLore() {
         ItemMeta meta = this.item.getItemMeta();
+
         List<Component> lore = meta == null ? null : meta.lore();
+
         return lore == null ? new ArrayList<>() : new ArrayList<>(lore);
     }
 
@@ -136,7 +138,9 @@ public class ItemBuilder {
         List<Component> lore = lines.stream()
                 .map(ChatUtil::translate)
                 .collect(Collectors.toCollection(ArrayList::new));
+
         lore.addAll(extra);
+
         return this.loreComponents(lore);
     }
 
@@ -156,11 +160,14 @@ public class ItemBuilder {
 
     public ItemBuilder setLoreLine(int index, String text) {
         List<Component> lines = this.currentLore();
+
         if (index >= lines.size()) {
             return this;
         }
 
+
         lines.set(index, ChatUtil.translate(text));
+
         return this.loreComponents(lines);
     }
 
@@ -242,12 +249,14 @@ public class ItemBuilder {
 
     public ItemBuilder glow() {
         ItemStack glowed = Kiban.getAI().getNmsAI().applyGlowEffect(this.item);
+
         if (glowed != null && glowed != this.item) {
             this.item.setItemMeta(glowed.getItemMeta());
             return this;
         }
 
         Enchantment glow = Kiban.getAI().getGlowEnchantment();
+
         if (glow == null) {
             this.enchant(Enchantment.UNBREAKING, 10);
             this.flags(ItemFlag.HIDE_ENCHANTS);

@@ -44,11 +44,7 @@ public class BossBarModule extends KibanModule<Kiban> {
 
     @Override
     public List<Listener> getListeners() {
-        List<Listener> toReturn = new ArrayList<>();
-
-        toReturn.add(new BossBarListener());
-
-        return toReturn;
+        return List.of(new BossBarListener());
     }
 
     public void addAdapter(BossBarAdapter adapter) {
@@ -60,8 +56,7 @@ public class BossBarModule extends KibanModule<Kiban> {
     }
 
     public void addAdapter(Player player, BossBarAdapter adapter) {
-        ((CopyOnWriteArrayList<BossBarAdapter>) this.personal.computeIfAbsent(player.getUniqueId(), uuid -> new CopyOnWriteArrayList<>()))
-                .addIfAbsent(adapter);
+        ((CopyOnWriteArrayList<BossBarAdapter>) this.personal.computeIfAbsent(player.getUniqueId(), uuid -> new CopyOnWriteArrayList<>())).addIfAbsent(adapter);
 
         this.refresh(player);
     }
@@ -139,7 +134,6 @@ public class BossBarModule extends KibanModule<Kiban> {
 
     private void collect(List<BossBarAdapter> into, Player player, List<BossBarAdapter> adapters) {
         for (BossBarAdapter adapter : adapters) {
-
             if (adapter instanceof TimedBossBarAdapter && ((TimedBossBarAdapter) adapter).isExpired()) {
                 continue;
             }
@@ -152,7 +146,6 @@ public class BossBarModule extends KibanModule<Kiban> {
 
     private void expire(List<BossBarAdapter> adapters) {
         for (BossBarAdapter adapter : adapters) {
-
             if (!(adapter instanceof TimedBossBarAdapter)) {
                 continue;
             }

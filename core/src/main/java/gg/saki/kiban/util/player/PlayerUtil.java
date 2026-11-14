@@ -51,7 +51,6 @@ public class PlayerUtil {
     }
 
     public GameProfile createCloneProfile(GameProfile profile) {
-
         GameProfile toReturn = GameProfiles.create(GameProfiles.id(profile), GameProfiles.name(profile));
 
         Collection<Property> textureProperties = GameProfiles.properties(profile).get("textures");
@@ -67,7 +66,6 @@ public class PlayerUtil {
     }
 
     public BlockFace getCardinalDirection(Player player) {
-
         double rot = (player.getLocation().getYaw() - 90) % 360.0;
 
         if (rot < 0) {
@@ -78,7 +76,6 @@ public class PlayerUtil {
     }
 
     public BlockFace getDirection(double rot) {
-
         if (0 <= rot && rot < 22.5) {
             return BlockFace.WEST;
         } else if (22.5 <= rot && rot < 67.5) {
@@ -103,7 +100,6 @@ public class PlayerUtil {
     }
 
     public Block getTargetBlock(Player player, int range) {
-
         Block block = null;
         BlockIterator iterator = new BlockIterator(player, range);
 

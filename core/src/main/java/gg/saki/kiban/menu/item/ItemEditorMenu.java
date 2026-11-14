@@ -88,7 +88,6 @@ public abstract class ItemEditorMenu<T> extends Menu {
     }
 
     public Map<Integer, Button> getButtons() {
-
         Map<Integer, Button> buttons = new HashMap<>();
 
         buttons.put(4, new ItemToggleButton(this));
@@ -98,7 +97,6 @@ public abstract class ItemEditorMenu<T> extends Menu {
         }
 
         for (int i = 0; i < 9; i++) {
-
             if (buttons.containsKey(i)) {
                 continue;
             }
@@ -151,7 +149,6 @@ public abstract class ItemEditorMenu<T> extends Menu {
     }
 
     public void setItem(int slot, Object value) {
-
         if (value == null) {
             this.addTransfer(slot);
 
@@ -173,8 +170,8 @@ public abstract class ItemEditorMenu<T> extends Menu {
     }
 
     public void addTransfer(int slot) {
-
         T item = this.getItems().get(slot);
+
         if (item == null) {
             return;
         }
@@ -185,11 +182,9 @@ public abstract class ItemEditorMenu<T> extends Menu {
     }
 
     public T removeTransfer(ItemStack item) {
-
         ItemStack transferred = null;
 
         for (ItemStack transfer : this.transferring.keySet()) {
-
             if (item.equals(transfer)) {
                 transferred = transfer;
                 break;
@@ -209,11 +204,9 @@ public abstract class ItemEditorMenu<T> extends Menu {
     }
 
     public void addItem(int slot, ItemStack item, InventoryEvent event) {
-
         T type = this.create(item, slot);
 
         if (type == null) {
-
             if (event instanceof Cancellable) {
                 ((Cancellable) event).setCancelled(true);
             }
@@ -232,7 +225,6 @@ public abstract class ItemEditorMenu<T> extends Menu {
     }
 
     public void handleItems(Player player, InventoryClickEvent event) {
-
         if (event.getClickedInventory() == this.inventory && event.getSlot() < 9) {
             return;
         }
@@ -246,7 +238,6 @@ public abstract class ItemEditorMenu<T> extends Menu {
         int rawSlot = event.getSlot();
 
         if (this instanceof PaginatedItemEditorMenu) {
-
             PaginatedItemEditorMenu<T> paginatedMenu = (PaginatedItemEditorMenu<T>) this;
             int page = paginatedMenu.getPage(player);
 
@@ -264,7 +255,6 @@ public abstract class ItemEditorMenu<T> extends Menu {
         ItemStack current = (event.getCurrentItem() != null && event.getCurrentItem().getType() != Material.AIR) ? event.getCurrentItem() : null;
 
         if (event.isShiftClick()) {
-
             if (current == null) {
                 return;
             }
@@ -293,7 +283,6 @@ public abstract class ItemEditorMenu<T> extends Menu {
         }
 
         if (cursor != null && current == null) {
-
             if (!this.isAllowed(cursor)) {
                 event.setCancelled(true);
                 return;
@@ -302,7 +291,6 @@ public abstract class ItemEditorMenu<T> extends Menu {
             T type = this.removeTransfer(cursor);
 
             if (type != null) {
-
                 if (event.getAction() == InventoryAction.PLACE_ONE) {
                     this.setItemAmount(type, 1);
                 }
@@ -325,7 +313,6 @@ public abstract class ItemEditorMenu<T> extends Menu {
             super.getButtons().put(rawSlot, new ItemEditButton(this, this.converter.apply(type)));
             this.onItemAdd(slot, type);
         } else if (cursor == null && current != null) {
-
             if (event.getClick() == ClickType.MIDDLE) {
                 return;
             }
@@ -333,7 +320,6 @@ public abstract class ItemEditorMenu<T> extends Menu {
             this.setItem(slot, null);
             super.getButtons().remove(rawSlot);
         } else if (cursor != null && current != null) {
-
             if (!this.isAllowed(cursor)) {
                 event.setCancelled(true);
                 return;
@@ -341,6 +327,7 @@ public abstract class ItemEditorMenu<T> extends Menu {
 
             if (cursor.isSimilar(current) && cursor.getAmount() < cursor.getMaxStackSize()) {
                 T item = this.getItems().get(slot);
+
                 if (item != null) {
                     if (event.isLeftClick()) {
                         this.addToItem(item, cursor.getAmount());
@@ -348,6 +335,7 @@ public abstract class ItemEditorMenu<T> extends Menu {
                         this.addToItem(item, 1);
                     }
                 }
+
                 return;
             }
 
@@ -361,6 +349,7 @@ public abstract class ItemEditorMenu<T> extends Menu {
 
             this.setItem(slot, null);
             this.setItem(slot, type);
+
             if (type != null) {
                 this.onItemAdd(slot, type);
                 super.getButtons().put(rawSlot, new ItemEditButton(this, this.converter.apply(type)));
@@ -371,23 +360,19 @@ public abstract class ItemEditorMenu<T> extends Menu {
 
     @Override
     public void update(Player player) {
-
         Map<Integer, Button> buttons = super.getButtons();
         Map<Integer, Button> newButtons = this.getButtons(player);
 
         ItemStack[] contents = new ItemStack[this.getSize() + 9];
 
         for (int i = 0; i <= this.getSize() + 9; i++) {
-
             Button button = buttons.get(i);
             Button newButton = newButtons.get(i);
 
             if (button != null) {
-
                 if (newButton == null) {
                     buttons.remove(i);
                 } else {
-
                     boolean isSameType = button.getClass() == newButton.getClass();
                     boolean isSameValue = button.equals(newButton);
 
@@ -401,7 +386,6 @@ public abstract class ItemEditorMenu<T> extends Menu {
 
                     contents[i] = newButtons.get(i).getItem(player);
                 }
-
             } else if (newButton != null) {
                 contents[i] = newButton.getItem(player);
             }

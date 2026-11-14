@@ -23,6 +23,7 @@ public class CuboidAdapter extends TypeAdapter<Cuboid> {
         }
 
         out.beginObject();
+
         out.name("world").value(value.getWorld() != null ? value.getWorld().getName() : null);
         out.name("x1").value(value.getX1());
         out.name("y1").value(value.getY1());
@@ -30,6 +31,7 @@ public class CuboidAdapter extends TypeAdapter<Cuboid> {
         out.name("x2").value(value.getX2());
         out.name("y2").value(value.getY2());
         out.name("z2").value(value.getZ2());
+
         out.endObject();
     }
 
@@ -41,6 +43,7 @@ public class CuboidAdapter extends TypeAdapter<Cuboid> {
         }
 
         in.beginObject();
+
         String worldName = null;
         int x1 = 0, y1 = 0, z1 = 0;
         int x2 = 0, y2 = 0, z2 = 0;
@@ -77,9 +80,11 @@ public class CuboidAdapter extends TypeAdapter<Cuboid> {
                     break;
             }
         }
+
         in.endObject();
 
         World world = worldName != null ? Bukkit.getWorld(worldName) : null;
+
         return new Cuboid(world, Math.min(x1, x2), Math.min(y1, y2), Math.min(z1, z2), Math.max(x1, x2), Math.max(y1, y2), Math.max(z1, z2));
     }
 }

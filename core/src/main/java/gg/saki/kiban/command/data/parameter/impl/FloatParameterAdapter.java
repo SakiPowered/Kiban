@@ -16,13 +16,13 @@ public class FloatParameterAdapter implements ParameterAdapter<Float> {
 
     @Override
     public Float transform(CommandSender sender, String source) {
-
         if (source.toLowerCase().contains("e")) {
             ChatUtil.send(sender, "<red>" + ChatUtil.escape(source) + " is not a valid number.");
             return null;
         }
 
         Float parsedFloat;
+
         try {
             parsedFloat = Float.valueOf(source);
         } catch (NumberFormatException e) {

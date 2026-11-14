@@ -26,8 +26,7 @@ public class BukkitCommandTopic extends HelpTopic {
             this.shortText = description.substring(0, 32);
         }
 
-        String text = "<gold>Description: <white>" + ChatUtil.escape(description)
-                + "<newline><gold>Usage: <white>" + ChatUtil.escape(this.meta.getUsageForHelpTopic());
+        String text = "<gold>Description: <white>" + ChatUtil.escape(description) + "<newline><gold>Usage: <white>" + ChatUtil.escape(this.meta.getUsageForHelpTopic());
 
         if (aliases != null && !aliases.isEmpty()) {
             text += "<newline><gold>Aliases: <white>" + ChatUtil.escape(String.join(", ", aliases));

@@ -56,18 +56,23 @@ public class Hologram extends Entity {
         if (this.lines == null) {
             this.lines = new ArrayList<>();
         }
+
         if (this.viewRange <= 0) {
             this.viewRange = 1.0f;
         }
+
         if (this.billboard == null) {
             this.billboard = Billboard.CENTER;
         }
+
         if (this.lineGap <= 0) {
             this.lineGap = DEFAULT_LINE_GAP;
         }
+
         if (this.interactRange <= 0) {
             this.interactRange = DEFAULT_INTERACT_RANGE;
         }
+
         for (HologramLine line : this.lines) {
             line.setParent(this);
             line.heal();
@@ -80,9 +85,11 @@ public class Hologram extends Entity {
 
     private double dropTo(int index) {
         double offset = 0.0;
+
         for (int i = 1; i <= index && i < this.lines.size(); i++) {
             offset += (this.lines.get(i - 1).approximateHeight() + this.lines.get(i).approximateHeight()) / 2.0 + this.lineGap;
         }
+
         return offset;
     }
 
@@ -127,6 +134,7 @@ public class Hologram extends Entity {
         if (++this.placeholderTick < 20) {
             return;
         }
+
         this.placeholderTick = 0;
 
         if (this.resolveViewers().isEmpty() || Kiban.getInstance().getModule(EntityModule.class).getAdapters().isEmpty()) {
@@ -137,6 +145,7 @@ public class Hologram extends Entity {
             if (!this.hasPlaceholders()) {
                 return;
             }
+
             for (HologramLine line : this.lines) {
                 line.applyToHandle();
             }
@@ -146,12 +155,14 @@ public class Hologram extends Entity {
     private void tickInteractions() {
         HologramLine[] lines = this.lines.toArray(new HologramLine[0]);
         boolean interactive = false;
+
         for (HologramLine line : lines) {
             if (line != null && line.isInteractive()) {
                 interactive = true;
                 break;
             }
         }
+
         if (!interactive) {
             return;
         }
@@ -176,16 +187,19 @@ public class Hologram extends Entity {
         }
 
         Location eye = player.getEyeLocation();
+
         if (!Objects.equals(eye.getWorld(), this.location.getWorld())) {
             return null;
         }
 
         double reach = this.interactRange + 2.0;
+
         for (HologramLine line : lines) {
             if (line != null) {
                 reach += line.approximateHeight() + this.lineGap;
             }
         }
+
         if (eye.distanceSquared(this.location) > reach * reach) {
             return null;
         }
@@ -197,12 +211,15 @@ public class Hologram extends Entity {
             if (line == null || !line.isInteractive() || !line.isSpawned()) {
                 continue;
             }
+
             Location anchor = line.getAnchor();
+
             if (anchor == null) {
                 continue;
             }
 
             double distance = LineGeometry.raycast(line, anchor, eye, this.billboard, nearestDistance);
+
             if (distance >= 0) {
                 nearest = line;
                 nearestDistance = distance;
@@ -218,6 +235,7 @@ public class Hologram extends Entity {
                 return true;
             }
         }
+
         return false;
     }
 
@@ -252,31 +270,43 @@ public class Hologram extends Entity {
 
     public void addText(String text) {
         HologramTextLine line = new HologramTextLine(text);
+
         line.setParent(this);
+
         this.lines.add(line);
+
         this.rerender();
     }
 
     public void addText(int slot, String text) {
         HologramTextLine line = new HologramTextLine(text);
+
         line.setParent(this);
+
         this.lines.add(Math.max(0, Math.min(slot, this.lines.size())), line);
+
         this.rerender();
     }
 
     public HologramTextLine addButton(String text, HologramClickAction action) {
         HologramTextLine line = new HologramTextLine(text);
+
         line.setGrowOnHover(true);
         line.onClick(action);
         line.setParent(this);
+
         this.lines.add(line);
+
         this.rerender();
+
         return line;
     }
 
     public void addItem(ItemStack item) {
         HologramItemLine line = new HologramItemLine(item);
+
         line.setParent(this);
+
         this.lines.add(line);
         this.rerender();
     }
@@ -307,8 +337,11 @@ public class Hologram extends Entity {
         }
 
         HologramTextLine replacement = new HologramTextLine(text);
+
         replacement.setParent(this);
+
         this.lines.set(index, replacement);
+
         this.rerender();
     }
 
@@ -340,8 +373,11 @@ public class Hologram extends Entity {
         }
 
         HologramItemLine replacement = new HologramItemLine(item);
+
         replacement.setParent(this);
+
         this.lines.set(index, replacement);
+
         this.rerender();
     }
 
@@ -349,17 +385,22 @@ public class Hologram extends Entity {
         if (index < 0 || index >= this.lines.size()) {
             return;
         }
+
         HologramLine removed = this.lines.remove(index);
+
         this.runSync(removed::despawn);
         this.rerender();
     }
 
     public void moveLine(int index, int delta) {
         int target = index + delta;
+
         if (index < 0 || index >= this.lines.size() || target < 0 || target >= this.lines.size()) {
             return;
         }
+
         Collections.swap(this.lines, index, target);
+
         this.rerender();
     }
 
@@ -401,10 +442,12 @@ public class Hologram extends Entity {
 
     public void rerender() {
         List<Player> viewers = this.resolveViewers();
+
         this.runSync(() -> {
             for (HologramLine line : this.lines) {
                 line.despawn();
             }
+
             for (Player player : viewers) {
                 for (int i = 0; i < this.lines.size(); i++) {
                     HologramLine line = this.lines.get(i);
@@ -424,6 +467,7 @@ public class Hologram extends Entity {
         }
 
         Entity parentEntity = Kiban.getInstance().getModule(EntityModule.class).getEntityById(this.parent);
+
         if (parentEntity != null) {
             parentEntity.sendToAll(lambda);
         } else {
@@ -434,10 +478,12 @@ public class Hologram extends Entity {
     private List<Player> resolveViewers() {
         if (this.parent != null) {
             Entity parentEntity = Kiban.getInstance().getModule(EntityModule.class).getEntityById(this.parent);
+
             if (parentEntity != null) {
                 return parentEntity.getAllViewers();
             }
         }
+
         return this.getAllViewers();
     }
 

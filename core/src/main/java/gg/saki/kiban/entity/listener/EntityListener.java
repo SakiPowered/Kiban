@@ -39,7 +39,6 @@ public class EntityListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     private void onPlayerInteractEvent(PlayerInteractEvent event) {
-
         if (event.getPlayer().getInventory().getItemInMainHand() == null || !(event.getAction() == Action.RIGHT_CLICK_BLOCK || event.getAction() == Action.RIGHT_CLICK_AIR)) {
             return;
         }
@@ -54,6 +53,7 @@ public class EntityListener implements Listener {
         }
 
         Location location;
+
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
             location = event.getClickedBlock().getLocation().clone().add(0.5, Entity.BLOCK_HEIGHTS.getOrDefault(event.getClickedBlock().getType(), 1.0), 0.5);
 
@@ -67,11 +67,13 @@ public class EntityListener implements Listener {
 
         if (entity instanceof Hologram) {
             Location playerLocation = event.getPlayer().getLocation();
+
             if (playerLocation.getWorld().equals(location.getWorld()) && location.distanceSquared(playerLocation) > 0.04) {
                 location.setYaw(VectorUtil.convertYawFromVectors(playerLocation.toVector(), location.toVector()));
             } else {
                 location.setYaw(playerLocation.getYaw());
             }
+
             location.setPitch(0.0f);
         }
 
@@ -84,7 +86,6 @@ public class EntityListener implements Listener {
 
     @EventHandler(priority = EventPriority.NORMAL)
     private void onInventoryClickEvent(InventoryClickEvent event) {
-
         if (event.getAction().name().contains("DROP") && this.isMoveTool(event.getCurrentItem())) {
             event.setCancelled(true);
         }
@@ -93,7 +94,6 @@ public class EntityListener implements Listener {
 
     @EventHandler(priority = EventPriority.NORMAL)
     private void onInventoryDragEvent(InventoryDragEvent event) {
-
         if (event.getCursor() == null || !this.isMoveTool(event.getCursor())) {
             return;
         }
@@ -108,7 +108,6 @@ public class EntityListener implements Listener {
 
     @EventHandler(priority = EventPriority.NORMAL)
     private void onPlayerDropItem(PlayerDropItemEvent event) {
-
         if (!this.isMoveTool(event.getItemDrop().getItemStack())) {
             return;
         }
@@ -142,11 +141,13 @@ public class EntityListener implements Listener {
 
     private void clearInventoryOfTool(Player player) {
         ItemStack[] contents = player.getInventory().getContents();
+
         for (int i = 0; i < contents.length; i++) {
             ItemStack item = contents[i];
-            if (this.isMoveTool(item)) {
 
+            if (this.isMoveTool(item)) {
                 Entity entity = Kiban.getInstance().getModule(EntityModule.class).getEntityById(Integer.parseInt(ColorUtil.stripColor(item.getItemMeta().getLore().get(0)).replace(Entity.MOVE_ITEM_LORE_KEY_PLAIN, "")));
+
                 if (entity == null) {
                     continue;
                 }

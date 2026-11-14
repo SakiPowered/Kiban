@@ -47,6 +47,7 @@ public class DisplayHologramRenderer implements HologramRenderer {
     @Override
     public void applyItem(LineHandle handle, LineSpec spec) {
         Display display = this.unwrap(handle);
+
         if (display == null) {
             return;
         }
@@ -79,11 +80,13 @@ public class DisplayHologramRenderer implements HologramRenderer {
         }
 
         Entity entity = ((EntityLineHandle) handle).entity;
+
         if (!(entity instanceof Interaction) || !entity.isValid()) {
             return;
         }
 
         Interaction interaction = (Interaction) entity;
+
         interaction.setInteractionWidth(width);
         interaction.setInteractionHeight(height);
     }
@@ -91,6 +94,7 @@ public class DisplayHologramRenderer implements HologramRenderer {
     @Override
     public void sendHover(LineHandle handle, Player player, LineSpec spec, float factor, int ticks) {
         Display display = this.unwrap(handle);
+
         if (display == null) {
             return;
         }
@@ -164,6 +168,7 @@ public class DisplayHologramRenderer implements HologramRenderer {
         }
 
         ItemDisplay id = (ItemDisplay) display;
+
         id.setItemStack(spec.getItem());
         id.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.valueOf(spec.getItemTransform().name()));
     }
@@ -174,6 +179,7 @@ public class DisplayHologramRenderer implements HologramRenderer {
         }
 
         Entity entity = ((EntityLineHandle) handle).entity;
+
         return entity instanceof Display && entity.isValid() ? (Display) entity : null;
     }
 

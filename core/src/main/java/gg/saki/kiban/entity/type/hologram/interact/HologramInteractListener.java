@@ -25,6 +25,7 @@ public class HologramInteractListener implements Listener {
         }
 
         HologramLine target = Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().getTarget(event.getPlayer());
+
         if (target == null || !target.isClickable()) {
             return;
         }

@@ -36,6 +36,7 @@ public abstract class DialogOptionsInput extends DialogInput<String> {
 
         for (Map.Entry<String, String> option : options.entrySet()) {
             boolean initial = selected == null ? entries.isEmpty() : option.getKey().equals(selected);
+
             entries.add(new SingleOptionInputControl.Entry(option.getKey(), ChatUtil.translate(option.getValue()), initial));
         }
 

@@ -38,19 +38,21 @@ public class ConfigUtil {
 
     public List<Config> getByPlugin(String plugin) {
         Map<String, Config> pluginCache = cache.get(plugin.toLowerCase());
+
         if (pluginCache == null) {
             return Collections.emptyList();
         }
+
         return new ArrayList<>(pluginCache.values());
     }
 
     public Config getByPluginAndName(String plugin, String name) {
-
         if (!cache.containsKey(plugin.toLowerCase())) {
             return null;
         }
 
         Map<String, Config> pluginCache = cache.get(plugin.toLowerCase());
+
         if (pluginCache == null) {
             return null;
         }
@@ -60,7 +62,6 @@ public class ConfigUtil {
 
     @SuppressWarnings("unchecked")
     public <T> T register(String name, String plugin, File dataFolder, Config config) {
-
         if (!Config.class.isAssignableFrom(config.getClass())) {
             throw new IllegalStateException(config.getClass().getSimpleName() + " is not a Config!");
         }
@@ -78,9 +79,7 @@ public class ConfigUtil {
         T toReturn;
 
         if (!file.exists()) {
-
             try (FileWriter writer = new FileWriter(file)) {
-
                 if (config.getType() == ConfigType.JSON) {
                     writer.write(GsonUtil.instance.toJson(config));
                 } else {
@@ -126,7 +125,6 @@ public class ConfigUtil {
     }
 
     public void save(Config config) {
-
         if (config.getFile() != null && config.getFile().exists()) {
             config.getFile().delete();
         }
@@ -136,7 +134,6 @@ public class ConfigUtil {
         }
 
         try (FileWriter writer = new FileWriter(config.getFile())) {
-
             if (config.getType() == ConfigType.JSON) {
                 writer.write(GsonUtil.instance.toJson(config));
             } else {

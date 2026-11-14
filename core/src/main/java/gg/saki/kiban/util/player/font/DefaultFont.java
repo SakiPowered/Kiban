@@ -1,5 +1,7 @@
 package gg.saki.kiban.util.player.font;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.experimental.UtilityClass;
 import java.util.HashMap;
 import java.util.Map;
@@ -7,6 +9,8 @@ import java.util.Map;
 /**
  * @author ROH0N
  */
+@AllArgsConstructor
+@Getter
 public enum DefaultFont {
 
     A('A', 5),
@@ -109,21 +113,11 @@ public enum DefaultFont {
     private final char character;
     private final int length;
 
-    DefaultFont(char character, int length) {
-        this.character = character;
-        this.length = length;
-    }
-
     public char getChar() {
         return this.character;
     }
 
-    public int getLength() {
-        return this.length;
-    }
-
     public int getBoldLength() {
-
         if (this == SPACE) {
             return this.length;
         }

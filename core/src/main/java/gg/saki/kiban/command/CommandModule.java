@@ -120,8 +120,10 @@ public class CommandModule extends KibanModule<Kiban> {
 
     private void registerMethod(Method method) {
         method.setAccessible(true);
+
         new MethodProcessor().process(method).forEach(it -> {
             this.register(new BukkitCommand(it, JavaPlugin.getProvidingPlugin(method.getDeclaringClass())));
+
             it.getChildren().forEach(child -> this.registerHelpTopic(child, it.getAliases()));
         });
     }
@@ -135,6 +137,7 @@ public class CommandModule extends KibanModule<Kiban> {
 
         for (String alias : command.getAliases()) {
             Command cmd = this.knownCommands.get(alias);
+
             if (cmd != null) {
                 cmd.getAliases().add(alias);
             }
@@ -169,8 +172,8 @@ public class CommandModule extends KibanModule<Kiban> {
         URL resource = plugin.getClass().getProtectionDomain().getCodeSource().getLocation();
         String relPath = packageName.replace('.', '/');
         String jarPath = resource.getPath().replace("%20", " ").replaceFirst("[.]jar[!].*", ".jar").replaceFirst("file:", "");
-
         JarFile jarFile;
+
         try {
             jarFile = new JarFile(jarPath);
         } catch (IOException e) {

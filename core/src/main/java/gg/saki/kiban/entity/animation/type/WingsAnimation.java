@@ -11,7 +11,6 @@ import org.bukkit.Location;
  */
 public class WingsAnimation extends ParticleAnimation {
 
-    // x is out from the spine, y is up from the shoulders
     private static final double[][] SHAPE = {
             {0.15, 0.05}, {0.3, 0.15}, {0.45, 0.3}, {0.6, 0.45}, {0.75, 0.55},
             {0.7, 0.3}, {0.62, 0.1}, {0.5, -0.1}, {0.35, -0.25}, {0.2, -0.3},
@@ -27,7 +26,6 @@ public class WingsAnimation extends ParticleAnimation {
 
     @Override
     public void draw(Entity entity, Location location, int tick) {
-
         if (tick % 2 != 0) {
             return;
         }

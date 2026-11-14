@@ -15,7 +15,6 @@ public class CustomTimerDeleteCommand {
 
     @Command(names = {"customtimer delete"}, permission = "kiban.command.customtimer.delete")
     public static void execute(CommandSender sender, @Parameter(name = "name") String name) {
-
         CustomTimer timer = Kiban.getInstance().getModule(TimerModule.class).removeCustomTimer(name);
 
         if (timer == null) {

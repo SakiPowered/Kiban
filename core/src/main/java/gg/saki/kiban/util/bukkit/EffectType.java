@@ -34,8 +34,7 @@ public class EffectType {
     }
 
     public static EffectType of(String id) {
-        return resolve(id).orElseThrow(() -> new IllegalArgumentException(
-                "Unknown potion effect " + id + " on Minecraft " + ServerVersion.asString()));
+        return resolve(id).orElseThrow(() -> new IllegalArgumentException("Unknown potion effect " + id + " on Minecraft " + ServerVersion.asString()));
     }
 
     public static Optional<EffectType> resolve(String id) {
@@ -44,28 +43,32 @@ public class EffectType {
         }
 
         EffectType cached = CACHE.get(id);
+
         if (cached != null) {
             return Optional.of(cached);
         }
 
         Optional<EffectType> resolved = doResolve(id);
+
         resolved.ifPresent(it -> CACHE.put(id, it));
+
         return resolved;
     }
 
     public static Optional<EffectType> first(String... ids) {
         for (String id : ids) {
             Optional<EffectType> resolved = resolve(id);
+
             if (resolved.isPresent()) {
                 return resolved;
             }
         }
+
         return Optional.empty();
     }
 
     public static EffectType firstOrThrow(String... ids) {
-        return first(ids).orElseThrow(() -> new IllegalArgumentException(
-                "None of " + String.join(", ", ids) + " exist on Minecraft " + ServerVersion.asString()));
+        return first(ids).orElseThrow(() -> new IllegalArgumentException("None of " + String.join(", ", ids) + " exist on Minecraft " + ServerVersion.asString()));
     }
 
     public static List<PotionEffectType> values() {
@@ -78,6 +81,7 @@ public class EffectType {
 
     private static Optional<EffectType> byKey(String name) {
         NamespacedKey key = NamespacedKey.fromString(name);
+
         if (key == null) {
             return Optional.empty();
         }
@@ -87,6 +91,7 @@ public class EffectType {
 
     private static String normalize(String id) {
         String name = id.trim().toLowerCase(Locale.ROOT).replace(' ', '_').replace('-', '_');
+
         return name.startsWith(NamespacedKey.MINECRAFT + ":") ? name.substring(NamespacedKey.MINECRAFT.length() + 1) : name;
     }
 

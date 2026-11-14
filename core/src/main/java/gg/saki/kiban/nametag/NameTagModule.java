@@ -45,13 +45,7 @@ public class NameTagModule extends KibanModule<Kiban> {
 
     @Override
     public List<Listener> getListeners() {
-        List<Listener> toReturn = new ArrayList<>();
-
-        toReturn.add(new NameTagListener());
-
-        toReturn.add(new NameTagInvisibilityListener());
-
-        return toReturn;
+        return List.of(new NameTagListener(), new NameTagInvisibilityListener());
     }
 
     public NameTag create(Player player) {
@@ -80,6 +74,7 @@ public class NameTagModule extends KibanModule<Kiban> {
     public void update(Player player, Collection<? extends Player> players) {
         players.forEach(it -> {
             NameTag tag = this.nametags.get(it.getUniqueId());
+
             if (tag != null) {
                 tag.addUpdates(player.getUniqueId());
             }
@@ -93,12 +88,14 @@ public class NameTagModule extends KibanModule<Kiban> {
     public void updateAll(Player player, Collection<? extends Player> players) {
         for (Player target : players) {
             NameTag tag = this.nametags.get(target.getUniqueId());
+
             if (tag != null) {
                 tag.addUpdates(player.getUniqueId());
             }
         }
 
         NameTag playerTag = this.nametags.get(player.getUniqueId());
+
         if (playerTag != null) {
             for (Player people : players) {
                 playerTag.addUpdates(people.getUniqueId());

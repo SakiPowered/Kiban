@@ -20,11 +20,11 @@ public class PlayerTimerParameterAdapter implements ParameterAdapter<PlayerTimer
 
     @Override
     public PlayerTimerType transform(CommandSender sender, String source) {
-
         TimerType type = Kiban.getInstance().getModule(TimerModule.class).getTimerTypeByName(source);
 
         if (!(type instanceof PlayerTimerType)) {
             ChatUtil.send(sender, "<red>Timer <yellow>" + ChatUtil.escape(source) + "<red> not found.");
+
             return null;
         }
 

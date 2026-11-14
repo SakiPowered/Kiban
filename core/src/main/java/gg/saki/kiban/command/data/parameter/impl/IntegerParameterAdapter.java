@@ -17,6 +17,7 @@ public class IntegerParameterAdapter implements ParameterAdapter<Integer> {
     @Override
     public Integer transform(CommandSender sender, String source) {
         Integer value;
+
         try {
             value = Integer.parseInt(source);
         } catch (NumberFormatException e) {

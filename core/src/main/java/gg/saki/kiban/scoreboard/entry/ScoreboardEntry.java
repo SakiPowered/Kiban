@@ -37,10 +37,10 @@ public class ScoreboardEntry {
     }
 
     public void setup() {
-
         String name = (this.score.length() > 16) ? this.score.substring(0, 16) : this.score;
 
         Team team = this.scoreboard.getScoreboard().getTeam(name);
+
         if (team == null) {
             team = this.scoreboard.getScoreboard().registerNewTeam(name);
         }
@@ -57,7 +57,6 @@ public class ScoreboardEntry {
     }
 
     public void send(int position) {
-
         Score score = this.scoreboard.getObjective().getScore(this.score);
 
         if (this.setComponentPrefix(ChatUtil.translate(this.text))) {

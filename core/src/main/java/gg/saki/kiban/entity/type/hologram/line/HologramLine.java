@@ -83,11 +83,13 @@ public abstract class HologramLine {
         if (this.isSpawned()) {
             return;
         }
+
         if (location == null || location.getWorld() == null) {
             return;
         }
 
         HologramRenderer renderer = this.renderer();
+
         if (renderer == null) {
             return;
         }
@@ -97,7 +99,9 @@ public abstract class HologramLine {
 
         if (this.clickable) {
             LineGeometry.Hitbox box = LineGeometry.hitbox(this, this.anchor, this.billboard());
+
             this.hitbox = renderer.spawnHitbox(box.getLocation(), box.getWidth(), box.getHeight());
+
             if (this.hitbox != null) {
                 Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().registerHitbox(this.hitbox.getEntityId(), this);
             }
@@ -108,8 +112,10 @@ public abstract class HologramLine {
         if (!this.isSpawned()) {
             return;
         }
+
         this.anchor = location.clone();
         this.handle.teleport(location);
+
         this.fitHitbox();
     }
 
@@ -117,19 +123,25 @@ public abstract class HologramLine {
         if (!this.isSpawned()) {
             return;
         }
+
         this.handle.showTo(player);
+
         if (this.hitbox != null) {
             this.hitbox.showTo(player);
         }
+
         Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().release(player, this, true);
     }
 
     public void hideFrom(Player player) {
         Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().release(player, this, false);
+
         if (!this.isSpawned()) {
             return;
         }
+
         this.handle.hideFrom(player);
+
         if (this.hitbox != null) {
             this.hitbox.hideFrom(player);
         }
@@ -141,6 +153,7 @@ public abstract class HologramLine {
         }
 
         HologramRenderer renderer = this.renderer();
+
         if (renderer == null) {
             return;
         }
@@ -151,12 +164,15 @@ public abstract class HologramLine {
 
     public void despawn() {
         Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().forget(this);
+
         if (this.handle != null) {
             this.handle.remove();
             this.handle = null;
         }
+
         if (this.hitbox != null) {
             Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().unregisterHitbox(this.hitbox.getEntityId());
+
             this.hitbox.remove();
             this.hitbox = null;
         }
@@ -164,11 +180,15 @@ public abstract class HologramLine {
 
     private void fitHitbox() {
         HologramRenderer renderer = this.renderer();
+
         if (this.hitbox == null || !this.hitbox.isValid() || this.anchor == null || renderer == null) {
             return;
         }
+
         LineGeometry.Hitbox box = LineGeometry.hitbox(this, this.anchor, this.billboard());
+
         renderer.applyHitbox(this.hitbox, box.getWidth(), box.getHeight());
+
         this.hitbox.teleport(box.getLocation());
     }
 
@@ -216,6 +236,7 @@ public abstract class HologramLine {
         if (this.parent != null) {
             this.parent.lineChanged(this);
         }
+
         this.resyncHoverLater();
     }
 
@@ -234,9 +255,11 @@ public abstract class HologramLine {
     private void sendHover(Player player, float factor) {
         LineHandle handle = this.handle;
         HologramRenderer renderer = this.renderer();
+
         if (handle == null || renderer == null) {
             return;
         }
+
         renderer.sendHover(handle, player, this.transformSpec(), factor, HOVER_TICKS);
     }
 
@@ -244,6 +267,7 @@ public abstract class HologramLine {
         if (!Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().isTargeted(this)) {
             return;
         }
+
         Bukkit.getServer().getScheduler().runTaskLater(Kiban.getInstance(), () -> {
             for (Player player : Kiban.getInstance().getModule(EntityModule.class).getHologramInteractions().targeting(this)) {
                 this.sendHover(player, this.growOnHover ? this.hoverScale : 1f);
@@ -255,6 +279,7 @@ public abstract class HologramLine {
         for (String command : this.clickCommands) {
             player.chat("/" + command.replace("{player}", player.getName()));
         }
+
         if (this.clickAction != null) {
             this.clickAction.onClick(player, action);
         }
@@ -283,6 +308,7 @@ public abstract class HologramLine {
         this.scaleX = x;
         this.scaleY = y;
         this.scaleZ = z;
+
         this.changed();
     }
 
@@ -290,6 +316,7 @@ public abstract class HologramLine {
         this.rotX = x;
         this.rotY = y;
         this.rotZ = z;
+
         this.changed();
     }
 
@@ -313,6 +340,7 @@ public abstract class HologramLine {
         this.transX = x;
         this.transY = y;
         this.transZ = z;
+
         this.changed();
     }
 
@@ -320,7 +348,9 @@ public abstract class HologramLine {
         if (this.clickable == clickable) {
             return;
         }
+
         this.clickable = clickable;
+
         if (this.parent != null) {
             this.parent.rerender();
         }
@@ -328,6 +358,7 @@ public abstract class HologramLine {
 
     public void onClick(HologramClickAction action) {
         this.clickAction = action;
+
         if (action != null) {
             this.setClickable(true);
         }
@@ -347,7 +378,9 @@ public abstract class HologramLine {
         if (index < 0 || index >= this.clickCommands.size()) {
             return;
         }
+
         this.clickCommands.remove(index);
+
         this.saved();
     }
 

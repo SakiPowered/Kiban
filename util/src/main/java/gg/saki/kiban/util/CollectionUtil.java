@@ -17,7 +17,9 @@ public class CollectionUtil {
 
         for (Pair<Pair<R, C>, V> pair : pairs) {
             Pair<R, C> key = pair.getFirst();
+
             V value = pair.getSecond();
+
             table.put(key.getFirst(), key.getSecond(), value);
         }
 

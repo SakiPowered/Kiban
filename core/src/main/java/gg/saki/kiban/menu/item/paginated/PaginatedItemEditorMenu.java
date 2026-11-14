@@ -37,6 +37,7 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
 
     public int getPage(Player player) {
         Integer page = this.pagesByViewers.get(player.getUniqueId());
+
         return page != null ? page : 1;
     }
 
@@ -67,7 +68,9 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
     @Override
     public Map<Integer, Button> getEditorButtons() {
         Map<Integer, Button> buttons = new HashMap<>();
+
         buttons.put(8, new PaginatedItemEditorButton(1, 1, this));
+
         return buttons;
     }
 
@@ -77,10 +80,12 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
 
     public Map<Integer, Button> getButtons(int page) {
         ItemEditorMenu<T> menu;
+
         if (page == 1) {
             menu = this;
         } else {
             menu = this.pages.get(page);
+
             if (menu == null) {
                 throw new NullPointerException();
             }
@@ -100,6 +105,7 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
             if (buttons.containsKey(i)) {
                 continue;
             }
+
             buttons.put(i, BLANK_BUTTON);
         }
 
@@ -132,6 +138,7 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
                         if (indexWrapper[0] > (slots.length - 1)) {
                             indexWrapper[0] = 0;
                         }
+
                         buttons.put(slots[indexWrapper[0]++], button);
                     }
                 });
@@ -155,10 +162,12 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
         int page = pageObj != null ? pageObj : 1;
 
         ItemEditorMenu<T> menu;
+
         if (page == 1) {
             menu = this;
         } else {
             menu = this.pages.get(page);
+
             if (menu == null) {
                 throw new NullPointerException();
             }
@@ -189,6 +198,7 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
                     }
 
                     Button finalButton = newButtons.get(i);
+
                     if (finalButton != null) {
                         contents[i] = finalButton.getItem(player);
                     }
@@ -200,6 +210,7 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
 
         if (menu instanceof PaginatedItemEditorMenu.PagedItemEditorMenu) {
             PagedItemEditorMenu pagedMenu = (PagedItemEditorMenu) menu;
+
             if (!pagedMenu.initialized) {
                 pagedMenu.setInventory(Bukkit.createInventory(null, contents.length, ChatUtil.legacy(this.getTitle())));
                 pagedMenu.initialized = true;
@@ -229,6 +240,7 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
         }
 
         PagedItemEditorMenu menu = new PagedItemEditorMenu(page);
+
         this.pages.put(page, menu);
     }
 
@@ -283,8 +295,10 @@ public abstract class PaginatedItemEditorMenu<T> extends ItemEditorMenu<T> {
         @Override
         public Map<Integer, Button> getEditorButtons() {
             Map<Integer, Button> buttons = new HashMap<>();
+
             buttons.put(0, new PaginatedItemEditorButton(this.page, -1, this.parent));
             buttons.put(8, new PaginatedItemEditorButton(this.page, 1, this.parent));
+
             return buttons;
         }
 

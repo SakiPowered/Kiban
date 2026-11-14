@@ -91,12 +91,12 @@ public class CommandMeta {
     }
 
     public CommandMeta getChildByArgument(Argument arguments) {
-
         if (arguments.getArguments().isEmpty()) {
             return this;
         }
 
         CommandMeta child = this.getChildByName(arguments.getArguments().get(0));
+
         if (child == null) {
             return this;
         }
@@ -111,7 +111,6 @@ public class CommandMeta {
     }
 
     public boolean isAbleToSee(CommandSender sender) {
-
         if (!(sender instanceof Player)) {
             return true;
         }
@@ -120,9 +119,7 @@ public class CommandMeta {
     }
 
     public boolean hasPermission(CommandSender sender) {
-
         if (this.permission == null || this.permission.equals("")) {
-
             if (this.hidden && !sender.isOp()) {
                 return false;
             }
@@ -138,7 +135,6 @@ public class CommandMeta {
     }
 
     public Component getUsage(String realLabel, CommandSender sender) {
-
         Component tooltip = Component.text(Strings.nullToEmpty(this.description), NamedTextColor.AQUA);
 
         TextComponent.Builder usage = Component.text()
@@ -175,7 +171,6 @@ public class CommandMeta {
         }
 
         for (int i = 0; i < parameters.size(); i++) {
-
             ParameterTypeMeta parameter = parameters.get(i);
             String surroundingPrefix = parameter.getDefaultValue().equals("") ? "<" : "[";
             String surroundingSuffix = parameter.getDefaultValue().equals("") ? ">" : "]";
@@ -192,7 +187,6 @@ public class CommandMeta {
     }
 
     public boolean invoke(CommandSender sender, Argument arguments) throws CommandException {
-
         if (this.method == null) {
             this.getSubCommands(sender, true);
             return true;
@@ -210,6 +204,7 @@ public class CommandMeta {
         int index = 0;
 
         List<ParameterMeta> sortedParameters = new ArrayList<>(this.parameters);
+
         sortedParameters.sort((a, b) -> {
             int aVal = (a instanceof OptionTypeMeta) ? 1 : 0;
             int bVal = (b instanceof OptionTypeMeta) ? 1 : 0;
@@ -217,8 +212,7 @@ public class CommandMeta {
         });
 
         for (ParameterMeta data : sortedParameters) {
-
-            Pair<?, Boolean> processed = (Pair<?, Boolean>) data.process(index, sender, arguments);
+            Pair<?, Boolean> processed = data.process(index, sender, arguments);
 
             if (processed.getFirst() == null) {
                 return processed.getSecond();
@@ -235,7 +229,9 @@ public class CommandMeta {
             Object instance = null;
             try {
                 Field instanceField = this.method.getDeclaringClass().getDeclaredField("INSTANCE");
+
                 instance = instanceField.get(null);
+
             } catch (NoSuchFieldException | IllegalAccessException ignored) {
             }
 
@@ -247,14 +243,12 @@ public class CommandMeta {
     }
 
     public Set<String> getRealAliases() {
-
         this.aliases.remove(this.name);
 
         return this.aliases;
     }
 
     private String getFullLabel() {
-
         List<String> labels = new ArrayList<>();
         CommandMeta meta = this;
 
@@ -270,6 +264,7 @@ public class CommandMeta {
         }
 
         Collections.reverse(labels);
+
         if (!labels.isEmpty()) {
             labels.remove(0);
         }
@@ -284,7 +279,6 @@ public class CommandMeta {
     }
 
     public String getUsageForHelpTopic() {
-
         if (this.method != null) {
             return "/" + this.getFullLabel() + " " + ChatUtil.plain(this.getUsage(null, null));
         }
@@ -293,9 +287,7 @@ public class CommandMeta {
     }
 
     public List<String> getSubCommands(CommandSender sender, boolean print) {
-
         if (this.children.isEmpty()) {
-
             if (print) {
                 sender.sendMessage(SpigotSettings.unknownCommandMessage());
             }
@@ -308,7 +300,6 @@ public class CommandMeta {
                 .collect(Collectors.toCollection(ArrayList::new));
 
         if (childrenList.isEmpty()) {
-
             if (print) {
                 long hiddenCount = this.children.stream()
                         .filter(it -> it.hidden && !sender.isOp())
@@ -338,10 +329,8 @@ public class CommandMeta {
         }
         ChatUtil.send(sender, DIVIDER);
 
-        return childrenList.stream().map(it -> {
-            return (sender instanceof Player ? "/" : "") + this.getFullLabel() +
-                    (!this.parameters.isEmpty() ? " " + ChatUtil.plain(this.getUsage(null, null)) : "") +
-                    (!Strings.isNullOrEmpty(this.description) ? " - " + this.description : "");
-        }).collect(Collectors.toCollection(ArrayList::new));
+        return childrenList.stream().map(it -> (sender instanceof Player ? "/" : "") + this.getFullLabel() +
+                (!this.parameters.isEmpty() ? " " + ChatUtil.plain(this.getUsage(null, null)) : "") +
+                (!Strings.isNullOrEmpty(this.description) ? " - " + this.description : "")).collect(Collectors.toCollection(ArrayList::new));
     }
 }

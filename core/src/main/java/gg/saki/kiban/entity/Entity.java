@@ -91,7 +91,6 @@ public abstract class Entity {
     }
 
     public double getDistanceSquared(Location location) {
-
         if (!Objects.equals(location.getWorld(), this.location.getWorld())) {
             return -1.0;
         }
@@ -126,6 +125,7 @@ public abstract class Entity {
     public void sendToAll(Consumer<Player> lambda) {
         for (UUID uuid : this.viewers) {
             Player player = Bukkit.getServer().getPlayer(uuid);
+
             if (player != null && player.isOnline() && !player.isDead()) {
                 lambda.accept(player);
             }
@@ -175,9 +175,9 @@ public abstract class Entity {
     }
 
     public void flagForSave() {
-
         if (this.parent != null) {
             Entity parentEntity = Kiban.getInstance().getModule(EntityModule.class).getEntityById(this.parent);
+
             if (parentEntity != null) {
                 parentEntity.flagForSave();
             }

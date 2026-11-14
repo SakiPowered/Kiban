@@ -47,17 +47,11 @@ public class ChatUtil {
             )))
     );
 
-    private final Map<String, String> SKULLS =
-            new ConcurrentHashMap<>();
+    private final Map<String, String> SKULLS = new ConcurrentHashMap<>();
 
-    private final MiniMessage MINI = MiniMessage.builder()
-            .tags(SAFE_TAGS)
-            .build();
+    private final MiniMessage MINI = MiniMessage.builder().tags(SAFE_TAGS).build();
 
-    private final ComponentFlattener FLATTENER =
-            ComponentFlattener.basic().toBuilder()
-                    .mapper(ObjectComponent.class, object -> "")
-                    .build();
+    private final ComponentFlattener FLATTENER = ComponentFlattener.basic().toBuilder().mapper(ObjectComponent.class, object -> "").build();
 
     private final LegacyComponentSerializer LEGACY =
             LegacyComponentSerializer.builder()
@@ -67,13 +61,9 @@ public class ChatUtil {
                     .flattener(FLATTENER)
                     .build();
 
-    private final PlainTextComponentSerializer PLAIN =
-            PlainTextComponentSerializer.builder()
-                    .flattener(FLATTENER)
-                    .build();
+    private final PlainTextComponentSerializer PLAIN = PlainTextComponentSerializer.builder().flattener(FLATTENER).build();
 
     public Component translate(String text) {
-
         if (text == null) {
             return Component.empty();
         }
@@ -94,10 +84,8 @@ public class ChatUtil {
     }
 
     public Component skull(String texture, boolean hat) {
-        String base64 = SKULLS.getOrDefault(texture.toLowerCase(), texture);
-
         return Component.object(ObjectContents.playerHead()
-                .profileProperty(PlayerHeadObjectContents.property("textures", base64))
+                .profileProperty(PlayerHeadObjectContents.property("textures", SKULLS.getOrDefault(texture.toLowerCase(), texture)))
                 .hat(hat)
                 .build());
     }
@@ -126,52 +114,22 @@ public class ChatUtil {
         return text == null ? "" : MINI.escapeTags(text);
     }
 
-    public String gradient(
-            String text,
-            Color from,
-            Color to,
-            boolean bold
-    ) {
-
-        String tags = "<gradient:" + hex(from) + ":" + hex(to) + ">" + (bold ? "<b>" : "");
-
-        return tags + escape(text) + (bold ? "</b>" : "") + "</gradient>";
+    public String gradient(String text, Color from, Color to, boolean bold) {
+        return "<gradient:" + hex(from) + ":" + hex(to) + ">" + (bold ? "<b>" : "") + escape(text) + (bold ? "</b>" : "") + "</gradient>";
     }
 
-    public String gradient(
-            String text,
-            Color from,
-            Color to
-    ) {
-
-        return gradient(
-                text,
-                from,
-                to,
-                false
-        );
+    public String gradient(String text, Color from, Color to) {
+        return gradient(text, from, to, false);
     }
 
-    public String rainbow(
-            String text,
-            float phase,
-            boolean bold
-    ) {
-
+    public String rainbow(String text, float phase, boolean bold) {
         int miniPhase = Math.round(phase * 10f);
 
-        String tags = (miniPhase == 0 ? "<rainbow>" : "<rainbow:" + miniPhase + ">") + (bold ? "<b>" : "");
-
-        return tags + escape(text) + (bold ? "</b>" : "") + "</rainbow>";
+        return (miniPhase == 0 ? "<rainbow>" : "<rainbow:" + miniPhase + ">") + (bold ? "<b>" : "") + escape(text) + (bold ? "</b>" : "") + "</rainbow>";
     }
 
     public String rainbow(String text) {
-
-        return rainbow(
-                text,
-                0f,
-                false
-        );
+        return rainbow(text, 0f, false);
     }
 
     private String hex(Color color) {
