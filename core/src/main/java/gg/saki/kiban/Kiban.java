@@ -9,7 +9,7 @@ import gg.saki.kiban.command.CommandModule;
 import gg.saki.kiban.entity.EntityModule;
 import gg.saki.kiban.items.ItemModule;
 import gg.saki.kiban.menu.MenuModule;
-import gg.saki.kiban.module.data.KibanModule;
+import gg.saki.kiban.module.KibanModule;
 import gg.saki.kiban.module.ModuleHandler;
 import gg.saki.kiban.nametag.NameTagModule;
 import gg.saki.kiban.scoreboard.ScoreboardModule;

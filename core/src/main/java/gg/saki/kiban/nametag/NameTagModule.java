@@ -1,7 +1,7 @@
 package gg.saki.kiban.nametag;
 
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.data.KibanModule;
+import gg.saki.kiban.module.KibanModule;
 import gg.saki.kiban.nametag.adapter.NameTagAdapter;
 import gg.saki.kiban.nametag.entry.NameTagEntry;
 import gg.saki.kiban.nametag.listener.NameTagInvisibilityListener;
@@ -13,7 +13,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;

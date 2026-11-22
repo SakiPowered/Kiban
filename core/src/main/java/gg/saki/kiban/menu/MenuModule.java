@@ -2,7 +2,7 @@ package gg.saki.kiban.menu;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.data.KibanModule;
+import gg.saki.kiban.module.KibanModule;
 import gg.saki.kiban.menu.dialog.OpenDialog;
 import gg.saki.kiban.menu.item.listener.ItemMenuListener;
 import gg.saki.kiban.menu.listener.DialogListener;

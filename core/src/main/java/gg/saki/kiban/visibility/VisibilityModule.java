@@ -1,7 +1,7 @@
 package gg.saki.kiban.visibility;
 
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.data.KibanModule;
+import gg.saki.kiban.module.KibanModule;
 import gg.saki.kiban.visibility.adapter.VisibilityAdapter;
 import gg.saki.kiban.visibility.listener.VisibilityListener;
 import lombok.Getter;

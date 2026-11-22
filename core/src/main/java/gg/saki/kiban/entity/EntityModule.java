@@ -8,7 +8,7 @@ import lombok.Setter;
 import net.kyori.adventure.text.format.NamedTextColor;
 import com.github.retrooper.packetevents.PacketEvents;
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.data.KibanModule;
+import gg.saki.kiban.module.KibanModule;
 import gg.saki.kiban.entity.animation.type.AtomAnimation;
 import gg.saki.kiban.entity.animation.type.AuraAnimation;
 import gg.saki.kiban.entity.animation.type.CrownAnimation;

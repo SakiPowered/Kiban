@@ -1,7 +1,7 @@
 package gg.saki.kiban.tab;
 
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.data.KibanModule;
+import gg.saki.kiban.module.KibanModule;
 import gg.saki.kiban.tab.adapter.TabAdapter;
 import gg.saki.kiban.tab.adapter.TabAdapterBuilder;
 import gg.saki.kiban.tab.listener.TabListener;
@@ -10,7 +10,7 @@ import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
-import java.util.ArrayList;
+
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;

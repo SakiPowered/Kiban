@@ -2,7 +2,7 @@ package gg.saki.kiban.bossbar;
 
 import java.util.logging.Level;
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.data.KibanModule;
+import gg.saki.kiban.module.KibanModule;
 import gg.saki.kiban.bossbar.adapter.BossBarAdapter;
 import gg.saki.kiban.bossbar.adapter.TimedBossBarAdapter;
 import gg.saki.kiban.bossbar.listener.BossBarListener;

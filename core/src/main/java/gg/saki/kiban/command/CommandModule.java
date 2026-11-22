@@ -2,7 +2,7 @@ package gg.saki.kiban.command;
 
 import java.util.logging.Level;
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.data.KibanModule;
+import gg.saki.kiban.module.KibanModule;
 import gg.saki.kiban.command.bukkit.BukkitCommand;
 import gg.saki.kiban.command.bukkit.BukkitCommandTopic;
 import gg.saki.kiban.command.data.CommandMeta;

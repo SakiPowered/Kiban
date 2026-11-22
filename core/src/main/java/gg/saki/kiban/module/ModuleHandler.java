@@ -2,7 +2,6 @@ package gg.saki.kiban.module;
 
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.command.CommandModule;
-import gg.saki.kiban.module.data.KibanModule;
 import lombok.Getter;
 import org.bukkit.plugin.java.JavaPlugin;
 

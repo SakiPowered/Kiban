@@ -1,4 +1,4 @@
-package gg.saki.kiban.module.data;
+package gg.saki.kiban.module;
 
 import gg.saki.kiban.command.data.parameter.ParameterAdapter;
 import lombok.Getter;

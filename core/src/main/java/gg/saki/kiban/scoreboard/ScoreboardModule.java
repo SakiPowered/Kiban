@@ -1,9 +1,10 @@
 package gg.saki.kiban.scoreboard;
 
 import gg.saki.kiban.Kiban;
-import gg.saki.kiban.module.data.KibanModule;
+import gg.saki.kiban.module.KibanModule;
 import gg.saki.kiban.scoreboard.adapter.ScoreboardAdapter;
 import gg.saki.kiban.scoreboard.adapter.ScoreboardAdapterBuilder;
+import gg.saki.kiban.scoreboard.adapter.animation.ScoreboardAnimation;
 import gg.saki.kiban.scoreboard.listener.ScoreboardListener;
 import gg.saki.kiban.scoreboard.thread.ScoreboardThread;
 import lombok.Getter;
@@ -15,7 +16,6 @@ import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Team;
 
 import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -30,6 +30,7 @@ public class ScoreboardModule extends KibanModule<Kiban> {
     @Getter private ScoreboardAdapter adapter = null;
     private final Map<UUID, Scoreboard> scoreboards = new ConcurrentHashMap<>();
 
+    @Getter private ScoreboardAnimation animation = null;
     private BukkitTask animationTask = null;
 
     private Method componentPrefix = null;
@@ -44,6 +45,11 @@ public class ScoreboardModule extends KibanModule<Kiban> {
 
     @Override
     public void onDisable(Kiban kiban) {
+        if (this.animationTask != null) {
+            this.animationTask.cancel();
+            this.animationTask = null;
+        }
+
         this.scoreboards.clear();
         this.thread.interrupt();
     }
@@ -82,31 +88,31 @@ public class ScoreboardModule extends KibanModule<Kiban> {
 
     public void setAdapter(ScoreboardAdapter adapter) {
 
-        if (adapter == null) {
-            if (this.animationTask != null) {
-                this.animationTask.cancel();
-                this.animationTask = null;
-            }
-        } else if (adapter.getAnimation() != null) {
+        if (this.animationTask != null) {
+            this.animationTask.cancel();
+            this.animationTask = null;
+        }
 
-            if (this.animationTask != null) {
-                this.animationTask.cancel();
-                this.animationTask = null;
-            }
+        ScoreboardAnimation animation = adapter == null ? null : adapter.getAnimation();
+
+        this.animation = animation;
+
+        if (animation != null) {
+            long rate = Math.max(1L, animation.getTickRate());
 
             BukkitRunnable task = new BukkitRunnable() {
 
                 @Override
                 public void run() {
-                    adapter.getAnimation().onTick();
+                    animation.onTick();
                 }
 
             };
 
-            if (adapter.getAnimation().isAsync()) {
-                this.animationTask = task.runTaskTimerAsynchronously(Kiban.getInstance(), adapter.getAnimation().getTickRate(), adapter.getAnimation().getTickRate());
+            if (animation.isAsync()) {
+                this.animationTask = task.runTaskTimerAsynchronously(Kiban.getInstance(), rate, rate);
             } else {
-                this.animationTask = task.runTaskTimer(Kiban.getInstance(), adapter.getAnimation().getTickRate(), adapter.getAnimation().getTickRate());
+                this.animationTask = task.runTaskTimer(Kiban.getInstance(), rate, rate);
             }
         }
 
@@ -116,7 +122,7 @@ public class ScoreboardModule extends KibanModule<Kiban> {
     public void setAdapter(Consumer<ScoreboardAdapterBuilder> lambda) {
         ScoreboardAdapterBuilder builder = new ScoreboardAdapterBuilder();
         lambda.accept(builder);
-        this.adapter = builder.build();
+        this.setAdapter(builder.build());
     }
 
     public Method getComponentPrefix() {

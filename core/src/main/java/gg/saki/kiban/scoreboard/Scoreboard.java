@@ -7,9 +7,10 @@ import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import net.kyori.adventure.text.format.NamedTextColor;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.scoreboard.adapter.ScoreboardAdapter;
+import gg.saki.kiban.scoreboard.adapter.animation.ScoreboardAnimation;
 import gg.saki.kiban.scoreboard.entry.ScoreboardEntry;
 import gg.saki.kiban.util.bukkit.ColorUtil;
-import gg.saki.kiban.util.bukkit.ScoreboardUtil;
+import gg.saki.kiban.util.bukkit.ChatUtil;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
@@ -32,6 +33,8 @@ public class Scoreboard {
 
     @Setter private List<String> lines = new ArrayList<>();
 
+    private volatile String lastTitle = null;
+
     public Scoreboard(Player player) {
         this.scoreboard = player.getScoreboard();
         Objective existing = this.scoreboard.getObjective("Kiban");
@@ -53,7 +56,9 @@ public class Scoreboard {
     }
 
     public void update(Player player) {
-        ScoreboardAdapter adapter = Kiban.getInstance().getModule(ScoreboardModule.class).getAdapter();
+        ScoreboardModule module = Kiban.getInstance().getModule(ScoreboardModule.class);
+        ScoreboardAdapter adapter = module.getAdapter();
+        ScoreboardAnimation animation = module.getAnimation();
 
         if (adapter == null) {
             return;
@@ -62,18 +67,17 @@ public class Scoreboard {
         Objective objective = this.objective;
 
         String title;
-        if (adapter.getAnimation() != null) {
-            title = adapter.getAnimation().getTitle();
+        if (animation != null) {
+            title = animation.getTitle();
         } else {
             title = adapter.getTitle(player);
         }
 
-        title = ScoreboardUtil.translate(title);
-
         List<String> scores = new ArrayList<>(adapter.getScores(player));
 
-        if (!objective.getDisplayName().equals(title)) {
-            objective.setDisplayName(title);
+        if (title != null && !title.equals(this.lastTitle)) {
+            objective.displayName(ChatUtil.translate(title));
+            this.lastTitle = title;
         }
 
         if (scores.isEmpty()) {
