@@ -1,0 +1,13 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+version: 1
+
+site:
+  title: Kiban
+  structure:
+    - type: space
+      key: space-kiban
+      title: Kiban
+      path: kiban
+      default: true
+      content:
+        directory: ./docs
