@@ -274,7 +274,7 @@ without scheduling back with `Bukkit.getScheduler().runTask(...)`.
 
 ## Built-in commands
 
-Kiban registers these for [timers](timers.md):
+Kiban registers these for [timers](timers/README.md):
 
 | Command | Permission |
 | --- | --- |

@@ -19,13 +19,13 @@ These modules are always enabled:
 | --- | --- |
 | `BossBarModule` | [Boss bars](../modules/boss-bars.md) |
 | `CommandModule` | [Commands](../modules/commands.md) |
-| `EntityModule` | [Entities](../modules/entities.md) |
-| `ItemModule` | [Items](../modules/items.md) |
+| `EntityModule` | [Entities](../modules/entities/README.md) |
+| `ItemModule` | [Items](../modules/items/README.md) |
 | `MenuModule` | [Menus](../modules/menus/README.md) |
 | `NameTagModule` | [Nametags](../modules/nametags.md) |
 | `ScoreboardModule` | [Scoreboard](../modules/scoreboard.md) |
 | `TabModule` | [Tablist](../modules/tablist.md) |
-| `TimerModule` | [Timers](../modules/timers.md) |
+| `TimerModule` | [Timers](../modules/timers/README.md) |
 | `VisibilityModule` | [Visibility](../modules/visibility.md) |
 | `UtilModule` | Internal (chat prompts, JSON adapters) |
 

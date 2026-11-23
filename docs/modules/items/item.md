@@ -1,19 +1,18 @@
 ---
-description: Clickable hotbar items, and layouts that give players a full set of them.
-icon: compass
+description: Clickable hotbar items like a server selector compass.
+icon: wand-magic-sparkles
 ---
 
-# Items
+# Item
 
-The item module handles **hotbar items**: items like a server selector compass that do something
-when right clicked. Group several into an **item layout**, like the lobby hotbar, and give it to a
-player in one call.
+An `Item` is a hotbar item that does something when the player right clicks with it, like a
+server selector compass. To give a player several at once, put them in an [ItemLayout](item-layout.md).
 
 ```java
 ItemModule items = Kiban.getInstance().getModule(ItemModule.class);
 ```
 
-## Items
+## Making an item
 
 Extend `Item` and implement three methods:
 
@@ -57,14 +56,7 @@ Kiban recognises an item by its name and meta, so two items need different names
 stored by class name, so registering the same class twice replaces the first one.
 {% endhint %}
 
-### What the module does for you
-
-* **Right click**: runs `onPlayerInteract`.
-* **Right clicking a player**: runs `onPlayerInteractEntity` (optional) and cancels the event.
-* **Dropping**: blocked, unless the item has the `CAN_DROP` metadata.
-* Attributes, enchantment glints and extra tooltips are hidden, and the amount is always 1.
-
-### Per-player items
+## Per-player items
 
 `createItem` and `isValid` get the player, so an item can change for each one:
 
@@ -99,7 +91,7 @@ public class VisibilityToggleItem extends Item {
 
 Use `getItem(player)` rather than `createItem` when you hand the item out yourself, so it gets the same flags.
 
-### Staff-only items
+## Staff-only items
 
 ```java
 @Override
@@ -108,7 +100,7 @@ public boolean isValid(Player player) {
 }
 ```
 
-### Letting players drop it
+## Letting players drop it
 
 ```java
 @Override
@@ -117,7 +109,7 @@ public List<ItemMetadata> getMetadata() {
 }
 ```
 
-### Clicking players
+## Clicking players
 
 ```java
 public class FriendRequestItem extends Item {
@@ -142,64 +134,3 @@ public class FriendRequestItem extends Item {
     }
 }
 ```
-
-## Layouts
-
-An `ItemLayout` is a full hotbar. When you apply it to a player, Kiban:
-
-1. closes their open inventory,
-2. sets their game mode,
-3. selects the main slot,
-4. puts each valid item in its slot.
-
-Pass the main slot and game mode to the constructor:
-
-```java
-public class LobbyLayout extends ItemLayout {
-
-    public LobbyLayout() {
-        super(0, GameMode.ADVENTURE); // hold slot 0, adventure mode
-    }
-
-    @Override
-    public Map<Integer, Item> getItems() {
-        Map<Integer, Item> items = new HashMap<>();
-
-        items.put(0, new ServerSelectorItem());
-        items.put(4, new FriendRequestItem());
-        items.put(7, new VisibilityToggleItem());
-        items.put(8, new StaffToolsItem()); // only staff get it, through its isValid
-
-        return items;
-    }
-
-    @Override
-    public boolean isValid(Player player) {
-        return true;
-    }
-}
-```
-
-Give it to a player, for example when they join:
-
-```java
-@EventHandler
-public void onJoin(PlayerJoinEvent event) {
-    Player player = event.getPlayer();
-
-    player.getInventory().clear();
-    Kiban.getInstance().getModule(ItemModule.class).setItemLayout(player.getUniqueId(), new LobbyLayout());
-}
-```
-
-{% hint style="info" %}
-`setItemLayout` doesn't clear the inventory first. Clear it yourself if other items might be there.
-The layout isn't applied if its `isValid` returns `false`.
-{% endhint %}
-
-| Method | What it does |
-| --- | --- |
-| `setItemLayout(uuid, layout)` | Apply a layout and remember it |
-| `getItemLayout(uuid)` | The player's current layout, or `null` |
-| `removeItemLayout(uuid)` | Forget the player's layout. Their items stay |
-| `getItem(player, itemStack)` | Which registered `Item` an item stack is, or `null` |

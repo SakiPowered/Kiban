@@ -19,10 +19,10 @@ commands, scoreboards, NPCs and more. All text supports
 <tbody>
 <tr><td><strong>Menus</strong></td><td>Chest menus, paginated menus, framed box menus and native dialog screens, with a set of ready-made buttons.</td><td><a href="modules/menus/README.md">Menus</a></td></tr>
 <tr><td><strong>Commands</strong></td><td>Annotation-based commands with sub-commands, flags, tab completion and custom argument types.</td><td><a href="modules/commands.md">Commands</a></td></tr>
-<tr><td><strong>Entities</strong></td><td>Packet-based NPCs and holograms, with skins, equipment, clickable lines and particle animations.</td><td><a href="modules/entities.md">Entities</a></td></tr>
+<tr><td><strong>Entities</strong></td><td>Mannequin NPCs and TextDisplay/ItemDisplay holograms, with skins, equipment, clickable lines and particle animations.</td><td><a href="modules/entities/README.md">Entities</a></td></tr>
 <tr><td><strong>Scoreboard</strong></td><td>Flicker-free sidebars with animated titles.</td><td><a href="modules/scoreboard.md">Scoreboard</a></td></tr>
 <tr><td><strong>Tablist</strong></td><td>A full 4 × 20 custom tablist with skins, ping bars, header and footer.</td><td><a href="modules/tablist.md">Tablist</a></td></tr>
-<tr><td><strong>Timers</strong></td><td>Per-player cooldowns and timers, shown on Lunar Client's cooldown HUD.</td><td><a href="modules/timers.md">Timers</a></td></tr>
+<tr><td><strong>Timers</strong></td><td>Per-player cooldowns and timers, shown on Lunar Client's cooldown HUD.</td><td><a href="modules/timers/README.md">Timers</a></td></tr>
 </tbody>
 </table>
 
@@ -32,13 +32,13 @@ The full list of modules:
 | --- | --- |
 | [Boss bars](modules/boss-bars.md) | Global and per-player boss bars, including timed and countdown bars |
 | [Commands](modules/commands.md) | Annotation-based commands with sub-commands, flags and custom parameter types |
-| [Entities](modules/entities.md) | NPCs and holograms |
-| [Items](modules/items.md) | Clickable hotbar items and item layouts |
+| [Entities](modules/entities/README.md) | [NPCs](modules/entities/npcs.md) (Mannequins) and [holograms](modules/entities/holograms.md) (TextDisplay and ItemDisplay) |
+| [Items](modules/items/README.md) | Clickable hotbar [items](modules/items/item.md) and [item layouts](modules/items/item-layout.md) |
 | [Menus](modules/menus/README.md) | Normal, paginated, box, hopper and confirm menus, plus native [dialogs](modules/menus/dialogs.md) |
 | [Nametags](modules/nametags.md) | Per-viewer prefixes and suffixes, with Lunar Client (Apollo) support |
 | [Scoreboard](modules/scoreboard.md) | Sidebar scoreboard with animated titles |
 | [Tablist](modules/tablist.md) | Custom tablist |
-| [Timers](modules/timers.md) | Player timers and cooldowns |
+| [Timers](modules/timers/README.md) | [Player timers](modules/timers/player-timers.md) and server-wide [custom timers](modules/timers/custom-timers.md) |
 | [Visibility](modules/visibility.md) | Decide which players can see each other |
 | [Chat prompts](utilities/prompts.md) | Ask a player to type a value in chat |
 | [Utilities](utilities/item-builder.md) | `ItemBuilder`, `ChatUtil`, `TimeUtil` and more |

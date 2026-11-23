@@ -83,4 +83,4 @@ public class LobbyVisibilityAdapter implements VisibilityAdapter {
 }
 ```
 
-Pair this with the [visibility toggle item](items.md#per-player-items) for a lobby "hide players" button.
+Pair this with the [visibility toggle item](items/item.md#per-player-items) for a lobby "hide players" button.

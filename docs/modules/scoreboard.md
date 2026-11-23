@@ -82,7 +82,7 @@ shows at most 15 lines, and anything past that is cut off.
 
 ### Showing timers
 
-[Timers](timers.md) aren't added to the sidebar for you. Add a line for each active timer:
+[Timers](timers/README.md) aren't added to the sidebar for you. Add a line for each active timer:
 
 ```java
 TimerModule timers = Kiban.getInstance().getModule(TimerModule.class);

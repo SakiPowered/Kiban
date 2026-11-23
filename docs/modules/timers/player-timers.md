@@ -1,13 +1,13 @@
 ---
-description: Per-player timers and cooldowns, with Lunar Client cooldown support.
-icon: stopwatch
+description: Per-player timers like combat tags and ender pearl cooldowns.
+icon: user-clock
 ---
 
-# Timers
+# PlayerTimerType
 
-Timers count down for one player, like a combat tag, an ender pearl cooldown or a spawn
-protection timer. Kiban tracks them, runs your code when they start and end, and shows them on
-Lunar Client's cooldown HUD if Apollo is installed.
+A `PlayerTimerType` is a timer that counts down for one player, like a combat tag, an ender pearl
+cooldown or spawn protection. One object describes the timer, and Kiban creates a timer from it
+for each player who gets it. If Apollo is installed, it also shows on Lunar Client's cooldown HUD.
 
 ```java
 TimerModule timers = Kiban.getInstance().getModule(TimerModule.class);
@@ -18,9 +18,6 @@ Every duration is in **milliseconds**. Use `TimeUnit.SECONDS.toMillis(15)` to av
 {% endhint %}
 
 ## Making a timer type
-
-Extend `PlayerTimerType`. One object describes the timer, and Kiban creates a timer from it for
-each player.
 
 ```java
 public class CombatTimer extends PlayerTimerType {
@@ -71,7 +68,7 @@ public class CombatTimer extends PlayerTimerType {
 | `getId()` | A unique id. Used in commands and as the Lunar Client cooldown name |
 | `getIcon()` | The item shown on Lunar Client's cooldown HUD. Return `null` to not show it there |
 | `getDuration()` | The default length, in milliseconds |
-| `getScoreboardText()` | A label you can use when [showing the timer on your scoreboard](scoreboard.md#showing-timers) |
+| `getScoreboardText()` | A label you can use when [showing the timer on your scoreboard](../scoreboard.md#showing-timers) |
 | `isScoreboardDisplay()` | Whether it should show on the scoreboard. Defaults to `true` |
 | `getScoreboardPriority()` | For sorting timers on your scoreboard |
 | `onTimerAdd(player, duration)` | Runs when the timer starts |
@@ -172,49 +169,3 @@ timers.removeTimer(uuid, combat);
 | `getAllTimerTypes()` | Every registered type |
 | `getTimerTypeByName(id)` | Find a type by its id |
 | `unregister(type)` | Remove a type |
-
-## Events
-
-| Event | When | Cancellable |
-| --- | --- | --- |
-| `TimerAddEvent` | A timer is about to start. You can change its duration or pause it | Yes |
-| `TimerRemoveEvent` | A timer is removed early | No |
-| `TimerExpireEvent` | A timer runs out | No |
-
-```java
-@EventHandler
-public void onTimerAdd(TimerAddEvent event) {
-    if (event.getTimer() instanceof CombatTimer && Ranks.isVip(event.getPlayer())) {
-        event.setDuration(TimeUnit.SECONDS.toMillis(10)); // shorter combat tag for VIPs
-    }
-}
-```
-
-## Custom timers
-
-Custom timers are server-wide countdowns, like an event timer, made in-game by staff:
-
-| Command | What it does |
-| --- | --- |
-| `/customtimer create <name> <duration> <text...>` | Start a countdown. Duration is like `10m` or `1h30m` |
-| `/customtimer delete <name>` | Stop it |
-| `/customtimer list` | List running countdowns |
-
-From code:
-
-```java
-timers.addCustomTimer("koth", new CustomTimer(TimeUnit.MINUTES.toMillis(15), "koth", "<gold>KOTH", true));
-
-for (CustomTimer timer : timers.getAllCustomTimers().values()) {
-    lines.add(timer.getText() + ": <white>" + TimeUtil.formatIntoMMSS(timer.getRemaining()));
-}
-```
-
-## Built-in commands
-
-| Command | Permission |
-| --- | --- |
-| `/timer add <timer> <duration> [player]` | `kiban.command.timer.add` |
-| `/timer remove <timer> [player]` | `kiban.command.timer.remove` |
-
-For example, `/timer add combat 30s Notch`.
