@@ -31,11 +31,14 @@ Setup guides and examples for every module are in the [documentation](docs/READM
 
 ## Quick start
 
+Maven
 ```xml
-<repository>
-    <id>saki</id>
-    <url>https://repo.saki.gg/releases</url>
-</repository>
+<repositories>
+    <repository>
+        <id>saki-releases</id>
+        <url>https://repo.saki.gg/releases</url>
+    </repository>
+</repositories>
 ```
 
 ```xml
@@ -45,6 +48,32 @@ Setup guides and examples for every module are in the [documentation](docs/READM
     <version>1.0-SNAPSHOT</version>
     <scope>provided</scope>
 </dependency>
+```
+Gradle Kotlin
+```kotlin
+repositories {
+    maven {
+        name = "sakiReleases"
+        url = uri("https://repo.saki.gg/releases")
+    }
+}
+
+dependencies {
+    compileOnly("gg.saki.kiban:core:1.0-SNAPSHOT")
+}
+```
+Gradle Groovy
+```groovy
+repositories {
+    maven {
+        name "sakiReleases"
+        url "https://repo.saki.gg/releases"
+    }
+}
+
+dependencies {
+    compileOnly 'gg.saki.kiban:core:1.0-SNAPSHOT'
+}
 ```
 
 Add `depend: [Kiban]` to your `plugin.yml`. See [Installation](docs/getting-started/installation.md) for building from source.

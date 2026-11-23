@@ -1,5 +1,5 @@
 ---
-description: Chest, paginated, box, hopper and confirm menus.
+description: Chest, paginated, box and confirm menus.
 icon: table-cells
 ---
 
@@ -11,8 +11,7 @@ A menu is an inventory screen made of [buttons](buttons.md). Kiban has these kin
 | --- | --- |
 | [`Menu`](#menu) | A normal chest menu with buttons in fixed slots |
 | [`PaginatedMenu`](#paginatedmenu) | A list too long for one screen, with page arrows |
-| [`BoxMenu`](#boxmenu) | A paginated menu inside a black glass frame |
-| [`HopperMenu`](#hoppermenu) | A small five-slot menu |
+| [`BoxMenu`](#boxmenu) | A paginated menu inside a black glass frame ||
 | [`ConfirmMenu`](#confirmmenu) | A yes/no question |
 | [`DialogMenu`](dialogs.md) | The native dialog screen with text fields, sliders and toggles (1.21.6+) |
 | [`ItemEditorMenu`](item-editor.md) | A menu where staff drag in items to build a layout |
@@ -343,38 +342,6 @@ public class CosmeticsMenu extends BoxMenu {
 ```
 
 21 buttons fit on each page. `BoxMenu.SLOTS` holds the slot numbers of the middle area if you need them.
-
-## HopperMenu
-
-A five-slot hopper inventory. `HopperMenu.FANCY_SLOTS` has centered layouts for 1 to 5 buttons:
-
-```java
-public class VoteMenu extends HopperMenu {
-
-    @Override
-    public String getTitle(Player player) {
-        return "<dark_gray>Vote for a map";
-    }
-
-    @Override
-    public Map<Integer, Button> getButtons(Player player) {
-        List<GameMap> maps = Maps.getVoteOptions(); // 3 maps
-        int[] slots = HopperMenu.FANCY_SLOTS[maps.size() - 1]; // {1, 2, 3}
-
-        Map<Integer, Button> buttons = new HashMap<>();
-
-        for (int i = 0; i < maps.size(); i++) {
-            GameMap map = maps.get(i);
-            buttons.put(slots[i], new ItemButton(map.getIcon(), event -> {
-                Votes.vote((Player) event.getWhoClicked(), map);
-                return true;
-            }));
-        }
-
-        return buttons;
-    }
-}
-```
 
 ## ConfirmMenu
 

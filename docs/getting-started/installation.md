@@ -73,7 +73,7 @@ Kiban is published to the Saki repository at `https://repo.saki.gg/releases`. Yo
 ```xml
 <repositories>
     <repository>
-        <id>saki</id>
+        <id>saki-releases</id>
         <url>https://repo.saki.gg/releases</url>
     </repository>
 </repositories>
@@ -92,7 +92,10 @@ Kiban is published to the Saki repository at `https://repo.saki.gg/releases`. Yo
 {% tab title="Gradle (Kotlin)" %}
 ```kotlin
 repositories {
-    maven("https://repo.saki.gg/releases")
+    maven {
+        name = "sakiReleases"
+        url = uri("https://repo.saki.gg/releases")
+    }
 }
 
 dependencies {
@@ -104,7 +107,10 @@ dependencies {
 {% tab title="Gradle (Groovy)" %}
 ```groovy
 repositories {
-    maven { url 'https://repo.saki.gg/releases' }
+    maven {
+        name "sakiReleases"
+        url "https://repo.saki.gg/releases"
+    }
 }
 
 dependencies {
