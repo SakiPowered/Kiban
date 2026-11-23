@@ -32,6 +32,13 @@ Setup guides and examples for every module are in the [documentation](docs/READM
 ## Quick start
 
 ```xml
+<repository>
+    <id>saki</id>
+    <url>https://repo.saki.gg/releases</url>
+</repository>
+```
+
+```xml
 <dependency>
     <groupId>gg.saki.kiban</groupId>
     <artifactId>core</artifactId>

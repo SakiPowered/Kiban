@@ -11,7 +11,7 @@ icon: download
 | --- | --- |
 | [Paper](https://papermc.io/downloads) 1.21.11, 26.1 or 26.2 | Spigot is not supported |
 | Java 21 | |
-| [PacketEvents](https://modrinth.com/plugin/packetevents) | **Required.** Kiban won't load without it |
+| [PacketEvents](https://modrinth.com/plugin/packetevents) ([GitHub](https://github.com/retrooper/packetevents)) | **Required.** Kiban won't load without it |
 | [Apollo](https://lunarclient.dev/apollo/introduction) | Optional. Adds Lunar Client nametags and cooldowns |
 | WorldEdit | Optional |
 
@@ -21,13 +21,16 @@ icon: download
 {% step %}
 ### Install PacketEvents
 
-Download PacketEvents and put it in your server's `plugins` folder.
+Download the Spigot/Paper build of PacketEvents from [Modrinth](https://modrinth.com/plugin/packetevents)
+or [GitHub releases](https://github.com/retrooper/packetevents/releases), and put it in your
+server's `plugins` folder.
 {% endstep %}
 
 {% step %}
 ### Install Kiban
 
-Put `Kiban.jar` in the same `plugins` folder. See [Building it yourself](#building-it-yourself) to make the jar.
+Download the latest `dist` jar from the [Saki repository](https://repo.saki.gg/#/releases/gg/saki/kiban/dist)
+and put it in the same `plugins` folder. You can also [build it yourself](#building-it-yourself).
 {% endstep %}
 
 {% step %}
@@ -58,12 +61,24 @@ mvn clean install
 ```
 
 The plugin is built to `dist/target/Kiban.jar`. `mvn install` also puts Kiban in your local Maven
-repository, so your own plugins can depend on it.
+repository, so you can depend on your own build with `mavenLocal()`.
 
 ## Adding Kiban to your plugin
 
+Kiban is published to the Saki repository at `https://repo.saki.gg/releases`. You can
+[browse it here](https://repo.saki.gg/#/releases/gg/saki/kiban).
+
 {% tabs %}
 {% tab title="Maven" %}
+```xml
+<repositories>
+    <repository>
+        <id>saki</id>
+        <url>https://repo.saki.gg/releases</url>
+    </repository>
+</repositories>
+```
+
 ```xml
 <dependency>
     <groupId>gg.saki.kiban</groupId>
@@ -77,7 +92,7 @@ repository, so your own plugins can depend on it.
 {% tab title="Gradle (Kotlin)" %}
 ```kotlin
 repositories {
-    mavenLocal()
+    maven("https://repo.saki.gg/releases")
 }
 
 dependencies {
@@ -89,7 +104,7 @@ dependencies {
 {% tab title="Gradle (Groovy)" %}
 ```groovy
 repositories {
-    mavenLocal()
+    maven { url 'https://repo.saki.gg/releases' }
 }
 
 dependencies {
