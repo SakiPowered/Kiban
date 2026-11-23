@@ -27,7 +27,7 @@ Paper only. Spigot is not supported.
 
 ## Documentation
 
-Setup guides and examples for every module are in the [documentation](docs/README.md).
+Setup guides and examples for every module are in the [documentation](https://docs.saki.gg/).
 
 ## Quick start
 
