@@ -1,6 +1,6 @@
 $schema: https://api.gitbook.com/gitbook-docs.yaml
 site:
-  title: Kiban
+  title: SakiPowered
   structure:
     - type: space
       key: space-kiban
