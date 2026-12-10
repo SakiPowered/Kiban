@@ -50,7 +50,7 @@ public class ItemBuilder {
     public ItemBuilder name(String displayName) {
         Component name = ChatUtil.translate(displayName).decoration(TextDecoration.ITALIC, false);
 
-        this.editMeta(it -> it.displayName(name));
+        this.editMeta(it -> it.setDisplayName(ChatUtil.itemLegacy(name)));
         return this;
     }
 
@@ -122,16 +122,18 @@ public class ItemBuilder {
                 .map(line -> line.decoration(TextDecoration.ITALIC, false))
                 .collect(Collectors.toList());
 
-        this.editMeta(meta -> meta.lore(lines));
+        List<String> legacy = lines.stream().map(ChatUtil::itemLegacy).collect(Collectors.toList());
+
+        this.editMeta(meta -> meta.setLore(legacy));
         return this;
     }
 
     private List<Component> currentLore() {
         ItemMeta meta = this.item.getItemMeta();
 
-        List<Component> lore = meta == null ? null : meta.lore();
+        List<String> lore = meta == null ? null : meta.getLore();
 
-        return lore == null ? new ArrayList<>() : new ArrayList<>(lore);
+        return lore == null ? new ArrayList<>() : lore.stream().map(ChatUtil::fromLegacy).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public ItemBuilder loreWithComponents(Collection<String> lines, List<Component> extra) {

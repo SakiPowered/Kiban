@@ -1,7 +1,5 @@
 package gg.saki.kiban.util.bukkit;
 
-import io.papermc.paper.registry.RegistryAccess;
-import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.enchantments.Enchantment;
@@ -77,7 +75,7 @@ public class EnchantType {
     }
 
     public static Registry<Enchantment> registry() {
-        return RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT);
+        return Registry.ENCHANTMENT;
     }
 
     private static Optional<EnchantType> doResolve(String rawId) {

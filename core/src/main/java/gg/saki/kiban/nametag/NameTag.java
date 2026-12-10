@@ -15,6 +15,7 @@ import com.lunarclient.apollo.player.ApolloPlayer;
 import gg.saki.kiban.util.UnicodeUtil;
 import lombok.Data;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scoreboard.DisplaySlot;
@@ -26,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -154,7 +156,7 @@ public class NameTag {
         Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> {
             this.healthObjective = this.scoreboard.registerNewObjective("Health", "health");
             this.healthObjective.setDisplaySlot(DisplaySlot.BELOW_NAME);
-            this.healthObjective.displayName(ChatUtil.translate("<dark_red>" + UnicodeUtil.HEART));
+            this.healthObjective.setDisplayName(ChatUtil.legacy("<dark_red>" + UnicodeUtil.HEART));
         });
     }
 
@@ -186,13 +188,13 @@ public class NameTag {
     }
 
     private void applyStyling(Team team, NameTagEntry entry) {
-        team.prefix(ChatUtil.translate(entry.getPrefix()));
-        team.suffix(ChatUtil.translate(entry.getSuffix()));
+        team.setPrefix(ChatUtil.legacy(entry.getPrefix()));
+        team.setSuffix(ChatUtil.legacy(entry.getSuffix()));
 
         NamedTextColor color = ColorUtil.getFirstTextColor(ChatUtil.legacy(entry.getPrefix()));
 
         if (color != null) {
-            team.color(color);
+            team.setColor(ChatColor.valueOf(NamedTextColor.NAMES.keyOrThrow(color).toUpperCase(Locale.ROOT)));
         }
     }
 

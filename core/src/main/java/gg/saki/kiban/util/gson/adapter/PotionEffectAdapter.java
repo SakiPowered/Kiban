@@ -32,11 +32,6 @@ public class PotionEffectAdapter extends TypeAdapter<PotionEffect> {
         out.name("particles").value(value.hasParticles());
         out.name("icon").value(value.hasIcon());
 
-        if (value.getHiddenPotionEffect() != null) {
-            out.name("hidden");
-            this.write(out, value.getHiddenPotionEffect());
-        }
-
         out.endObject();
     }
 
@@ -55,7 +50,6 @@ public class PotionEffectAdapter extends TypeAdapter<PotionEffect> {
         boolean ambient = false;
         boolean particles = true;
         Boolean icon = null;
-        PotionEffect hidden = null;
 
         while (in.hasNext()) {
             switch (in.nextName()) {
@@ -80,9 +74,6 @@ public class PotionEffectAdapter extends TypeAdapter<PotionEffect> {
                 case "icon":
                     icon = in.nextBoolean();
                     break;
-                case "hidden":
-                    hidden = this.read(in);
-                    break;
                 default:
                     in.skipValue();
                     break;
@@ -95,6 +86,6 @@ public class PotionEffectAdapter extends TypeAdapter<PotionEffect> {
             throw new JsonParseException("Potion effect is missing its type");
         }
 
-        return new PotionEffect(type, duration, amplifier, ambient, particles, icon != null ? icon : particles, hidden);
+        return new PotionEffect(type, duration, amplifier, ambient, particles, icon != null ? icon : particles);
     }
 }

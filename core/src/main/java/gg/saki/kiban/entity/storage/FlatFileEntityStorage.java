@@ -79,7 +79,6 @@ public class FlatFileEntityStorage implements EntityStorage {
             writer.write(GsonUtil.instance.toJson(entity));
         } catch (IOException e) {
             Kiban.getInstance().getLogger().log(Level.SEVERE, "Failed to save " + file.getName(), e);
-            return;
         }
     }
 

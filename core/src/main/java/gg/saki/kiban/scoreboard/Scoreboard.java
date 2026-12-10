@@ -3,7 +3,6 @@ package gg.saki.kiban.scoreboard;
 import lombok.Getter;
 import lombok.Setter;
 import net.kyori.adventure.text.Component;
-import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import net.kyori.adventure.text.format.NamedTextColor;
 import gg.saki.kiban.Kiban;
 import gg.saki.kiban.scoreboard.adapter.ScoreboardAdapter;
@@ -25,6 +24,8 @@ import java.util.stream.IntStream;
 @Getter
 public class Scoreboard {
 
+    public static final String OBJECTIVE = "Kiban";
+
     private final List<String> scores = new ArrayList<>();
     private final List<ScoreboardEntry> entries = new ArrayList<>();
 
@@ -37,17 +38,16 @@ public class Scoreboard {
 
     public Scoreboard(Player player) {
         this.scoreboard = player.getScoreboard();
-        Objective existing = this.scoreboard.getObjective("Kiban");
+        Objective existing = this.scoreboard.getObjective(OBJECTIVE);
 
         if (existing != null) {
             existing.unregister();
         }
 
-        this.objective = this.scoreboard.registerNewObjective("Kiban", "dummy");
+        this.objective = this.scoreboard.registerNewObjective(OBJECTIVE, "dummy");
 
-        this.objective.numberFormat(NumberFormat.blank());
         this.objective.setDisplaySlot(DisplaySlot.SIDEBAR);
-        this.objective.displayName(Component.empty());
+        this.objective.setDisplayName("");
     }
 
     public void destroy() {
@@ -76,7 +76,7 @@ public class Scoreboard {
         List<String> scores = new ArrayList<>(adapter.getScores(player));
 
         if (title != null && !title.equals(this.lastTitle)) {
-            objective.displayName(ChatUtil.translate(title));
+            objective.setDisplayName(ChatUtil.legacy(title));
             this.lastTitle = title;
         }
 

@@ -10,9 +10,11 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.minimessage.tag.standard.StandardTags;
+import net.kyori.adventure.text.serializer.bungeecord.BungeeComponentSerializer;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 
 import java.awt.Color;
@@ -76,7 +78,7 @@ public class ChatUtil {
     }
 
     public void send(CommandSender sender, Component component) {
-        sender.sendMessage(component);
+        sender.spigot().sendMessage(BungeeComponentSerializer.get().serialize(component));
     }
 
     public void registerSkull(String name, String base64) {
@@ -96,6 +98,14 @@ public class ChatUtil {
 
     public String legacy(Component component) {
         return LEGACY.serialize(component);
+    }
+
+    public String itemLegacy(Component component) {
+        return ChatColor.RESET + LEGACY.serialize(component);
+    }
+
+    public Component fromLegacy(String text) {
+        return text == null ? Component.empty() : LEGACY.deserialize(text);
     }
 
     public String plain(Component component) {

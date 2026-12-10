@@ -17,7 +17,7 @@ public class ConnectionListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     private void onAsyncPreLogin(AsyncPlayerPreLoginEvent event) {
         if (!Kiban.getInstance().isAlive()) {
-            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, ChatUtil.translate("<red>You connected too fast, please reconnect."));
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, ChatUtil.legacy("<red>You connected too fast, please reconnect."));
             return;
         }
 
@@ -27,10 +27,10 @@ public class ConnectionListener implements Listener {
             return;
         }
 
-        event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, ChatUtil.translate("<red>You connected too fast, please reconnect."));
+        event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, ChatUtil.legacy("<red>You connected too fast, please reconnect."));
 
         Bukkit.getServer().getScheduler().runTask(Kiban.getInstance(), () -> {
-            player.kick(ChatUtil.translate("<red>Duplicated login"));
+            player.kickPlayer(ChatUtil.legacy("<red>Duplicated login"));
         });
 
     }

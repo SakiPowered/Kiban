@@ -5,6 +5,9 @@ import gg.saki.kiban.module.KibanModule;
 import gg.saki.kiban.scoreboard.adapter.ScoreboardAdapter;
 import gg.saki.kiban.scoreboard.adapter.ScoreboardAdapterBuilder;
 import gg.saki.kiban.scoreboard.adapter.animation.ScoreboardAnimation;
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.PacketListenerCommon;
+import gg.saki.kiban.scoreboard.listener.BlankScorePacketListener;
 import gg.saki.kiban.scoreboard.listener.ScoreboardListener;
 import gg.saki.kiban.scoreboard.thread.ScoreboardThread;
 import lombok.Getter;
@@ -38,8 +41,11 @@ public class ScoreboardModule extends KibanModule<Kiban> {
 
     private final ScoreboardThread thread = new ScoreboardThread();
 
+    private PacketListenerCommon blankScoreListener;
+
     @Override
     public void onEnable(Kiban kiban) {
+        this.blankScoreListener = PacketEvents.getAPI().getEventManager().registerListener(new BlankScorePacketListener());
         this.thread.start();
     }
 
@@ -48,6 +54,11 @@ public class ScoreboardModule extends KibanModule<Kiban> {
         if (this.animationTask != null) {
             this.animationTask.cancel();
             this.animationTask = null;
+        }
+
+        if (this.blankScoreListener != null) {
+            PacketEvents.getAPI().getEventManager().unregisterListener(this.blankScoreListener);
+            this.blankScoreListener = null;
         }
 
         this.scoreboards.clear();
